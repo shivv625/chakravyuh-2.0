@@ -2,17 +2,15 @@
 
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   Sparkles,
   Clock,
   Trophy,
   MapPin,
   Users,
-  Shield,
   ArrowRight,
   MessageCircle,
-  Mail,
+  Instagram,
   Flame,
 } from 'lucide-react';
 import { CustomCursor } from '@/components/common/CustomCursor';
@@ -175,13 +173,16 @@ export default function ComingSoonPage() {
                 <ArrowRight className="w-4 h-4 text-dark-chocolate" />
               </a>
 
-              {/* Contact Email Link */}
+              {/* Official Instagram Link */}
               <a
-                href={`mailto:${SITE_CONFIG.CONTACT.EMAIL}?subject=Inquiry%20Chakravyuh%202.0`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
+                href="https://www.instagram.com/chakravyuh_hackathon/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
-                <Mail className="w-4 h-4 text-gold-highlight" />
-                <span>Contact Commanders</span>
+                <Instagram className="w-4 h-4 text-gold-highlight" />
+                <span>Follow on Instagram</span>
+                <ArrowRight className="w-4 h-4 text-gold-highlight" />
               </a>
             </div>
           </div>
@@ -197,24 +198,11 @@ export default function ComingSoonPage() {
         </div>
       </main>
 
-      {/* 5. Footer & Discreet Internal Portal Preview Link */}
-      <footer className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gold-rich/30 text-xs text-cream-parchment/75">
-        <p className="font-body">
+      {/* 5. Clean Centered Footer */}
+      <footer className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center border-t border-gold-rich/30 text-xs text-cream-parchment/75">
+        <p className="font-body text-center">
           © 2026 Chakravyuh 2.0 · GITA Autonomous College, Bhubaneswar. All rights reserved.
         </p>
-
-        {/* Discreet Internal Preview Link for Organizers & Development Team */}
-        <div className="flex items-center gap-4">
-          <Link
-            href="/portal"
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-dark-chocolate/70 hover:bg-dark-chocolate text-gold-highlight/80 hover:text-gold-highlight border border-gold-rich/40 hover:border-gold-highlight rounded-md font-mono text-[11px] transition-all shadow-xs"
-            title="Internal Preview of the Full Chakravyuh Portal"
-          >
-            <Shield className="w-3.5 h-3.5 text-gold-highlight" />
-            <span>Enter War Portal (Preview)</span>
-            <ArrowRight className="w-3 h-3 text-gold-highlight" />
-          </Link>
-        </div>
       </footer>
     </div>
   );
