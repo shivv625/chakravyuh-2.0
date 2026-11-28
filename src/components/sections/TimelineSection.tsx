@@ -331,7 +331,7 @@ export const TimelineSection: React.FC = () => {
   return (
     <section
       id="timeline"
-      className="relative py-18 md:py-26 bg-light-surface-container-low text-navy-ink border-t-4 border-gold-rich overflow-hidden"
+      className="relative pt-24 pb-28 md:pt-32 md:pb-36 lg:pt-36 lg:pb-40 scroll-mt-20 md:scroll-mt-24 bg-light-surface-container-low text-navy-ink border-t-4 border-gold-rich overflow-hidden"
     >
       {/* Ancient Kurukshetra Battlefield Panoramic Map */}
       <div className="absolute inset-0 pointer-events-none opacity-80">

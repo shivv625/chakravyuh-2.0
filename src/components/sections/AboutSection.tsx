@@ -31,7 +31,7 @@ export const AboutSection: React.FC = () => {
   }, []);
 
   return (
-    <section id="about" className="py-16 md:py-24 bg-cream-parchment border-t-2 border-gold-rich">
+    <section id="about" className="pt-16 pb-28 md:pt-24 md:pb-36 scroll-mt-20 md:scroll-mt-24 bg-cream-parchment border-t-2 border-gold-rich">
       <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-14">
         {/* Story + Arched Arjuna Artwork */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
