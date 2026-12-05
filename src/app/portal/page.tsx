@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { RibbonBannerSection } from '@/components/sections/RibbonBannerSection';
@@ -15,13 +16,58 @@ import { ContactSection } from '@/components/sections/ContactSection';
 import { RegistrationModal } from '@/components/sections/RegistrationModal';
 import { IntroVideoTransition } from '@/components/common/IntroVideoTransition';
 import { CustomCursor } from '@/components/common/CustomCursor';
+import { ConfirmedRegistration } from '@/lib/registration';
+
+function PortalReturnWatcher({
+  onConfirmedReturn,
+}: {
+  onConfirmedReturn: (data: ConfirmedRegistration) => void;
+}) {
+  const searchParams = useSearchParams();
+  const handledRef = useRef(false);
+
+  useEffect(() => {
+    if (handledRef.current) return;
+    const regStatus = searchParams.get('registration');
+    if (regStatus === 'success') {
+      try {
+        const raw = sessionStorage.getItem('chakravyuh_confirmed_team');
+        if (raw) {
+          handledRef.current = true;
+          const parsed: ConfirmedRegistration = JSON.parse(raw);
+          sessionStorage.setItem('chakravyuh_intro_shown', 'true');
+          onConfirmedReturn(parsed);
+        }
+      } catch {
+        // Ignore parse error
+      }
+    }
+  }, [searchParams, onConfirmedReturn]);
+
+  return null;
+}
 
 export default function PortalPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [coordinatorsModalOpen, setCoordinatorsModalOpen] = useState(false);
+  const [confirmedTeam, setConfirmedTeam] = useState<ConfirmedRegistration | null>(null);
+
+  const handleConfirmedReturn = useCallback((data: ConfirmedRegistration) => {
+    setConfirmedTeam(data);
+    setModalOpen(true);
+  }, []);
+
+  const handleOpenRegistration = () => {
+    setConfirmedTeam(null);
+    setModalOpen(true);
+  };
 
   return (
     <div className="relative min-h-screen bg-cream-parchment text-navy-ink selection:bg-gold-highlight selection:text-dark-chocolate">
+      <Suspense fallback={null}>
+        <PortalReturnWatcher onConfirmedReturn={handleConfirmedReturn} />
+      </Suspense>
+
       {/* 1. Cinematic Intro Video Loading Overlay (Plays smoothly on load, skippable, seamless reveal) */}
       <IntroVideoTransition />
 
@@ -30,16 +76,16 @@ export default function PortalPage() {
 
       {/* 3. Sticky Responsive Navbar */}
       <Navbar
-        onRegisterClick={() => setModalOpen(true)}
+        onRegisterClick={handleOpenRegistration}
         onCoordinatorsClick={() => setCoordinatorsModalOpen(true)}
       />
 
       {/* 4. Main Section Sequence — GlimpseSection is placed above Guidelines/FAQs, ending at ContactSection */}
       <main>
-        <HeroSection onRegisterClick={() => setModalOpen(true)} />
+        <HeroSection onRegisterClick={handleOpenRegistration} />
         <RibbonBannerSection />
         <AboutSection />
-        <ProblemStatementsSection onRegisterClick={() => setModalOpen(true)} />
+        <ProblemStatementsSection onRegisterClick={handleOpenRegistration} />
         <TimelineSection />
         <GlimpseSection />
         <GuidelinesSection />
@@ -53,10 +99,11 @@ export default function PortalPage() {
         onClose={() => setCoordinatorsModalOpen(false)}
       />
 
-      {/* 6. Registration Modal Overlay (Opened on Register buttons across the site) */}
+      {/* 6. Registration Modal Overlay (Opened on Register buttons or on payment return) */}
       <RegistrationModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
+        confirmedData={confirmedTeam}
       />
     </div>
   );

@@ -1,96 +1,265 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { SITE_CONFIG } from '@/content/site';
 import { RibbonButton } from '@/components/common/RibbonButton';
-import { X, CheckCircle2, Trophy, Shield, ArrowRight, ArrowLeft } from 'lucide-react';
+import {
+  isValidEmail,
+  isValidGithub,
+  isValidPhone,
+  MemberInput,
+  RegistrationPayload,
+  ConfirmedRegistration,
+} from '@/lib/registration';
+import {
+  X,
+  CheckCircle2,
+  Trophy,
+  Shield,
+  ArrowRight,
+  ArrowLeft,
+  CreditCard,
+  Copy,
+  Check,
+  Mail,
+  AlertCircle,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  confirmedData?: ConfirmedRegistration | null;
 }
+
+const createEmptyMember = (): MemberInput => ({
+  name: '',
+  phone: '',
+  email: '',
+  rollNo: '',
+});
 
 export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   isOpen,
   onClose,
+  confirmedData,
 }) => {
+  const router = useRouter();
   const [step, setStep] = useState<number>(1);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [gatePassCode, setGatePassCode] = useState<string>('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
-  const [form, setForm] = useState({
-    // Step 1: Team & Track
+  const feeInr = Math.max(
+    1,
+    Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR || 400)
+  );
+
+  const [form, setForm] = useState<RegistrationPayload>({
+    // Step 1: Team Name, College Name, PS Dropdown, Team Size
     teamName: '',
-    track: SITE_CONFIG.TRACKS[0]?.id || 'ai-ml',
+    collegeName: '',
+    problemStatementId: SITE_CONFIG.PROBLEM_STATEMENTS[0]?.id || 'ps-01',
     teamSize: 3,
 
-    // Step 2: Leader Info
-    leaderName: '',
-    leaderEmail: '',
-    leaderPhone: '',
-    college: '',
-    studentId: '',
+    // Step 2: Team Leader Details
+    leader: {
+      name: '',
+      phone: '',
+      email: '',
+      rollNo: '',
+      github: '',
+    },
 
-    // Step 3: Members & Links
-    member2Name: '',
-    member2Email: '',
-    member3Name: '',
-    member3Email: '',
-    member4Name: '',
-    member4Email: '',
-    member5Name: '',
-    member5Email: '',
-    githubLink: '',
-    ideaSummary: '',
+    // Step 3: Mentioned Number of Members (teamSize - 1)
+    members: [createEmptyMember(), createEmptyMember()],
 
     // Step 4: Consent
     consent: false,
   });
 
+  // Jump automatically to Step 6 confirmation view if returning from payment, or Step 1 on fresh open
+  useEffect(() => {
+    if (!isOpen) return;
+    if (confirmedData) {
+      setStep(6);
+      try {
+        confetti({
+          particleCount: 110,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#F2B84B', '#D9961F', '#E8761E', '#3A1D0E'],
+        });
+      } catch {
+        // Ignore if unavailable
+      }
+    } else if (step === 6) {
+      setStep(1);
+    }
+  }, [isOpen, confirmedData, step]);
+
+  // Synchronize additional member slots (teamSize - 1) whenever teamSize changes
+  const handleTeamSizeChange = (size: 3 | 4 | 5) => {
+    const neededAdditional = size - 1;
+    setForm((prev) => {
+      const nextMembers = [...prev.members];
+      while (nextMembers.length < neededAdditional) {
+        nextMembers.push(createEmptyMember());
+      }
+      return {
+        ...prev,
+        teamSize: size,
+        members: nextMembers.slice(0, neededAdditional),
+      };
+    });
+  };
+
   if (!isOpen) return null;
 
+  // Validate individual field
+  const validateField = (key: string, value: string): string => {
+    const v = value.trim();
+    if (!v) return 'Enter valid input';
+    if (key.endsWith('email') || key === 'leader.email') {
+      return isValidEmail(v) ? '' : 'Enter valid input';
+    }
+    if (key.endsWith('phone') || key === 'leader.phone') {
+      return isValidPhone(v) ? '' : 'Enter valid input';
+    }
+    if (key === 'leader.github') {
+      return isValidGithub(v) ? '' : 'Enter valid input';
+    }
+    if (v.length < 2) return 'Enter valid input';
+    return '';
+  };
+
+  const handleFieldBlur = (key: string, value: string) => {
+    setTouched((prev) => ({ ...prev, [key]: true }));
+    const err = validateField(key, value);
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[key] = err;
+      else delete next[key];
+      return next;
+    });
+  };
+
+  const validateStep = (targetStep: number): boolean => {
+    const newErrors: Record<string, string> = {};
+    const newTouched: Record<string, boolean> = {};
+
+    if (targetStep === 1) {
+      if (form.teamName.trim().length < 2) newErrors['teamName'] = 'Enter valid input';
+      if (form.collegeName.trim().length < 2) newErrors['collegeName'] = 'Enter valid input';
+      if (!form.problemStatementId) newErrors['problemStatementId'] = 'Enter valid input';
+      newTouched['teamName'] = true;
+      newTouched['collegeName'] = true;
+      newTouched['problemStatementId'] = true;
+    }
+
+    if (targetStep === 2) {
+      if (form.leader.name.trim().length < 2) newErrors['leader.name'] = 'Enter valid input';
+      if (!isValidPhone(form.leader.phone)) newErrors['leader.phone'] = 'Enter valid input';
+      if (!isValidEmail(form.leader.email)) newErrors['leader.email'] = 'Enter valid input';
+      if (form.leader.rollNo.trim().length < 2) newErrors['leader.rollNo'] = 'Enter valid input';
+      if (!isValidGithub(form.leader.github)) newErrors['leader.github'] = 'Enter valid input';
+      ['leader.name', 'leader.phone', 'leader.email', 'leader.rollNo', 'leader.github'].forEach(
+        (k) => {
+          newTouched[k] = true;
+        }
+      );
+    }
+
+    if (targetStep === 3) {
+      form.members.forEach((m, idx) => {
+        if (m.name.trim().length < 2) newErrors[`members.${idx}.name`] = 'Enter valid input';
+        if (!isValidPhone(m.phone)) newErrors[`members.${idx}.phone`] = 'Enter valid input';
+        if (!isValidEmail(m.email)) newErrors[`members.${idx}.email`] = 'Enter valid input';
+        if (m.rollNo.trim().length < 2) newErrors[`members.${idx}.rollNo`] = 'Enter valid input';
+        newTouched[`members.${idx}.name`] = true;
+        newTouched[`members.${idx}.phone`] = true;
+        newTouched[`members.${idx}.email`] = true;
+        newTouched[`members.${idx}.rollNo`] = true;
+      });
+    }
+
+    if (targetStep === 4) {
+      if (!form.consent) newErrors['consent'] = 'Enter valid input';
+      newTouched['consent'] = true;
+    }
+
+    setTouched((prev) => ({ ...prev, ...newTouched }));
+    setErrors((prev) => ({ ...prev, ...newErrors }));
+
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleNext = () => {
-    setStep((prev) => Math.min(prev + 1, 4));
+    if (!validateStep(step)) return;
+    setStep((prev) => Math.min(prev + 1, 5));
   };
 
   const handleBack = () => {
     setStep((prev) => Math.max(prev - 1, 1));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
+  const handleRedirectToRazorpay = () => {
+    setIsRedirecting(true);
     try {
-      const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      const code = data.gatePass || `CV2-${Math.floor(100000 + Math.random() * 900000)}`;
-      setGatePassCode(code);
-    } catch {
-      const fallbackCode = `CV2-${Math.floor(100000 + Math.random() * 900000)}`;
-      setGatePassCode(fallbackCode);
+      sessionStorage.setItem(
+        'chakravyuh_pending_registration',
+        JSON.stringify({
+          registration: form,
+          returnPath: window.location.pathname || '/portal',
+        })
+      );
+    } catch (err) {
+      console.error('Failed to persist pending registration:', err);
     }
+    router.push('/payment');
+  };
 
-    setIsSubmitting(false);
-    setStep(5); // Success step
-
-    // Launch celebration confetti
+  const handleCopyTeamId = async (id: string) => {
     try {
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#F2B84B', '#D9961F', '#E8761E', '#3A1D0E'],
-      });
+      await navigator.clipboard.writeText(id);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
     } catch {
-      // Ignore if unavailable
+      // Ignore clipboard failures
     }
   };
+
+  const selectedPS = SITE_CONFIG.PROBLEM_STATEMENTS.find(
+    (p) => p.id === (confirmedData?.registration.problemStatementId || form.problemStatementId)
+  );
+
+  const stepTitles: Record<number, string> = {
+    1: 'Step 1 of 5 · Squad & Problem Statement',
+    2: 'Step 2 of 5 · Team Leader Details',
+    3: `Step 3 of 5 · Squad Members (${form.teamSize - 1} Warriors)`,
+    4: 'Step 4 of 5 · Team Details Confirmation',
+    5: 'Step 5 of 5 · Register Now & Reserve Pay',
+    6: 'Gate Pass & Team ID Consecrated',
+  };
+
+  const renderFieldError = (key: string) => {
+    if (!touched[key] || !errors[key]) return null;
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700 mt-0.5">
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <span>{errors[key]}</span>
+      </span>
+    );
+  };
+
+  const inputClass = (key: string) =>
+    `w-full bg-light-surface-container-lowest border-0 border-b-2 px-3 py-2 font-body text-body-md text-navy-ink focus:ring-0 transition-colors ${
+      touched[key] && errors[key]
+        ? 'border-red-600 focus:border-red-700 bg-red-50/40'
+        : 'border-gold-rich focus:border-saffron'
+    }`;
 
   return (
     <div
@@ -99,10 +268,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       aria-modal="true"
       aria-labelledby="registration-modal-title"
     >
-      <div className="relative w-full max-w-2xl bg-cream-parchment border-4 border-gold-rich rounded-lg shadow-2xl p-6 sm:p-8 my-8 text-navy-ink">
+      <div className="relative w-full max-w-2xl bg-cream-parchment border-4 border-gold-rich rounded-xl shadow-2xl p-6 sm:p-8 my-8 text-navy-ink max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
+          type="button"
           aria-label="Close modal"
           className="absolute top-5 right-5 w-9 h-9 rounded-full border border-bronze-brown flex items-center justify-center text-bronze-brown hover:bg-light-surface-container transition-colors"
         >
@@ -110,7 +280,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         </button>
 
         {/* Modal Header */}
-        <div className="flex flex-col gap-1 border-b border-gold-rich/60 pb-4 mb-6">
+        <div className="flex flex-col gap-1 border-b border-gold-rich/60 pb-4 mb-5 pr-10">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-saffron" />
             <span className="font-label text-label-sm uppercase text-bronze-brown tracking-wider font-bold">
@@ -119,16 +289,16 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           </div>
           <h3
             id="registration-modal-title"
-            className="font-headline text-headline-md text-bronze-brown font-bold"
+            className="font-headline text-xl sm:text-headline-md text-bronze-brown font-bold"
           >
-            {step === 5 ? 'Gate Pass Consecrated' : `Step ${step} of 4 · Breach The Gate`}
+            {stepTitles[step]}
           </h3>
         </div>
 
-        {/* Step Progress Pills */}
-        {step < 5 && (
+        {/* Step Progress Pills (Steps 1 - 5) */}
+        {step < 6 && (
           <div className="flex items-center gap-2 mb-6">
-            {[1, 2, 3, 4].map((s) => (
+            {[1, 2, 3, 4, 5].map((s) => (
               <div
                 key={s}
                 className={`flex-1 h-2 rounded-full transition-colors ${
@@ -139,53 +309,82 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           </div>
         )}
 
-        {/* Step 1: Squad & Track */}
+        {/* ============================================================== */}
+        {/* STEP 1: Team Name, College Name, PS Dropdown, Team Size (3-5)  */}
+        {/* ============================================================== */}
         {step === 1 && (
-          <div className="flex flex-col gap-5">
-            <label className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-4">
+            <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                Squad / Team Name *
+                Team Name *
               </span>
               <input
                 type="text"
-                required
                 value={form.teamName}
-                onChange={(e) => setForm({ ...form, teamName: e.target.value })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm({ ...form, teamName: val });
+                  if (touched['teamName']) handleFieldBlur('teamName', val);
+                }}
+                onBlur={(e) => handleFieldBlur('teamName', e.target.value)}
                 placeholder="e.g. Gandiva Warriors"
-                className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                className={inputClass('teamName')}
               />
+              {renderFieldError('teamName')}
             </label>
 
-            <label className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                Choose Astra Track *
+                College Name *
+              </span>
+              <input
+                type="text"
+                value={form.collegeName}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm({ ...form, collegeName: val });
+                  if (touched['collegeName']) handleFieldBlur('collegeName', val);
+                }}
+                onBlur={(e) => handleFieldBlur('collegeName', e.target.value)}
+                placeholder="e.g. GITA Autonomous College, Bhubaneswar"
+                className={inputClass('collegeName')}
+              />
+              {renderFieldError('collegeName')}
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
+                Problem Statement (PS) *
               </span>
               <select
-                value={form.track}
-                onChange={(e) => setForm({ ...form, track: e.target.value })}
-                className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2.5 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                value={form.problemStatementId}
+                onChange={(e) =>
+                  setForm({ ...form, problemStatementId: e.target.value })
+                }
+                className={inputClass('problemStatementId')}
               >
-                {SITE_CONFIG.TRACKS.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.code} — {t.title}
+                {SITE_CONFIG.PROBLEM_STATEMENTS.map((ps) => (
+                  <option key={ps.id} value={ps.id}>
+                    {ps.code} ({ps.astraCode}) — {ps.heading}
                   </option>
                 ))}
               </select>
+              {renderFieldError('problemStatementId')}
             </label>
 
-            <label className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5 pt-1">
               <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                Squad Size (3 to 5 Warriors) *
+                Team Size (3, 4 or 5 Members) *
               </span>
               <div className="grid grid-cols-3 gap-3">
-                {[3, 4, 5].map((size) => (
+                {([3, 4, 5] as const).map((size) => (
                   <button
                     key={size}
                     type="button"
-                    onClick={() => setForm({ ...form, teamSize: size })}
-                    className={`py-2 rounded font-label text-label-sm uppercase font-bold transition-all border ${
+                    onClick={() => handleTeamSizeChange(size)}
+                    className={`py-2.5 rounded-lg font-label text-label-sm uppercase font-bold transition-all border ${
                       form.teamSize === size
-                        ? 'bg-dark-chocolate text-gold-highlight border-gold-highlight shadow'
+                        ? 'bg-dark-chocolate text-gold-highlight border-gold-highlight shadow-md'
                         : 'bg-light-surface-container-lowest text-bronze-brown border-gold-rich hover:bg-light-surface-container'
                     }`}
                   >
@@ -193,27 +392,28 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   </button>
                 ))}
               </div>
-              <span className="font-body text-label-sm text-navy-ink/80 italic">
-                No compulsory girls participant · Open for all college students
+              <span className="font-body text-xs text-navy-ink/75 italic">
+                1 Team Leader + {form.teamSize - 1} Squad Members ({form.teamSize} total)
               </span>
-            </label>
+            </div>
 
-            <div className="flex justify-end pt-4">
+            <div className="flex justify-end pt-4 border-t border-gold-rich/40">
               <RibbonButton
                 type="button"
                 onClick={handleNext}
-                disabled={!form.teamName.trim()}
                 variant="primary"
                 size="md"
                 icon={<ArrowRight className="w-4 h-4" />}
               >
-                Next: Leader Info
+                Next: Team Leader
               </RibbonButton>
             </div>
           </div>
         )}
 
-        {/* Step 2: Leader Info */}
+        {/* ============================================================== */}
+        {/* STEP 2: Team Leader Details                                    */}
+        {/* ============================================================== */}
         {step === 2 && (
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -223,74 +423,100 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 </span>
                 <input
                   type="text"
-                  required
-                  value={form.leaderName}
-                  onChange={(e) => setForm({ ...form, leaderName: e.target.value })}
-                  placeholder="Arjuna Senapati"
-                  className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                  value={form.leader.name}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setForm({ ...form, leader: { ...form.leader, name: val } });
+                    if (touched['leader.name']) handleFieldBlur('leader.name', val);
+                  }}
+                  onBlur={(e) => handleFieldBlur('leader.name', e.target.value)}
+                  placeholder="e.g. Arjuna Senapati"
+                  className={inputClass('leader.name')}
                 />
+                {renderFieldError('leader.name')}
               </label>
 
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                  Leader Email *
+                  Leader Phone No. (10 Digits) *
                 </span>
                 <input
-                  type="email"
-                  required
-                  value={form.leaderEmail}
-                  onChange={(e) => setForm({ ...form, leaderEmail: e.target.value })}
-                  placeholder="leader@college.edu.in"
-                  className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                  type="tel"
+                  inputMode="numeric"
+                  value={form.leader.phone}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setForm({ ...form, leader: { ...form.leader, phone: val } });
+                    if (touched['leader.phone']) handleFieldBlur('leader.phone', val);
+                  }}
+                  onBlur={(e) => handleFieldBlur('leader.phone', e.target.value)}
+                  placeholder="9876543210"
+                  className={inputClass('leader.phone')}
                 />
+                {renderFieldError('leader.phone')}
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                  Leader Phone *
+                  Leader Email ID *
                 </span>
                 <input
-                  type="tel"
-                  required
-                  value={form.leaderPhone}
-                  onChange={(e) => setForm({ ...form, leaderPhone: e.target.value })}
-                  placeholder="+91 98765 43210"
-                  className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                  type="email"
+                  value={form.leader.email}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setForm({ ...form, leader: { ...form.leader, email: val } });
+                    if (touched['leader.email']) handleFieldBlur('leader.email', val);
+                  }}
+                  onBlur={(e) => handleFieldBlur('leader.email', e.target.value)}
+                  placeholder="leader@college.edu.in"
+                  className={inputClass('leader.email')}
                 />
+                {renderFieldError('leader.email')}
               </label>
 
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                  Student / Roll ID *
+                  Leader Roll No. *
                 </span>
                 <input
                   type="text"
-                  required
-                  value={form.studentId}
-                  onChange={(e) => setForm({ ...form, studentId: e.target.value })}
+                  value={form.leader.rollNo}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setForm({ ...form, leader: { ...form.leader, rollNo: val } });
+                    if (touched['leader.rollNo']) handleFieldBlur('leader.rollNo', val);
+                  }}
+                  onBlur={(e) => handleFieldBlur('leader.rollNo', e.target.value)}
                   placeholder="e.g. 230110940"
-                  className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                  className={inputClass('leader.rollNo')}
                 />
+                {renderFieldError('leader.rollNo')}
               </label>
             </div>
 
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                College / Institution Name *
+                Leader GitHub Profile URL *
               </span>
               <input
-                type="text"
-                required
-                value={form.college}
-                onChange={(e) => setForm({ ...form, college: e.target.value })}
-                placeholder="GITA Autonomous College, Bhubaneswar"
-                className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
+                type="url"
+                value={form.leader.github}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm({ ...form, leader: { ...form.leader, github: val } });
+                  if (touched['leader.github']) handleFieldBlur('leader.github', val);
+                }}
+                onBlur={(e) => handleFieldBlur('leader.github', e.target.value)}
+                placeholder="https://github.com/username"
+                className={inputClass('leader.github')}
               />
+              {renderFieldError('leader.github')}
             </label>
 
-            <div className="flex justify-between items-center pt-4">
+            <div className="flex justify-between items-center pt-4 border-t border-gold-rich/40">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
@@ -303,7 +529,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               <RibbonButton
                 type="button"
                 onClick={handleNext}
-                disabled={!form.leaderName.trim() || !form.leaderEmail.trim() || !form.college.trim()}
                 variant="primary"
                 size="md"
                 icon={<ArrowRight className="w-4 h-4" />}
@@ -314,143 +539,129 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           </div>
         )}
 
-        {/* Step 3: Squad Members & Links */}
+        {/* ============================================================== */}
+        {/* STEP 3: Remaining Squad Members Details (teamSize - 1)         */}
+        {/* ============================================================== */}
         {step === 3 && (
           <div className="flex flex-col gap-4">
-            <p className="font-body text-body-md text-navy-ink">
-              Provide information for the remaining warriors in your team ({form.teamSize} members total):
+            <p className="font-body text-sm text-navy-ink font-medium">
+              Enter details for the remaining <strong>{form.teamSize - 1}</strong> squad members (Member 2 through Member {form.teamSize}):
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                  Member 2 Name *
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={form.member2Name}
-                  onChange={(e) => setForm({ ...form, member2Name: e.target.value })}
-                  placeholder="Nakula Pandava"
-                  className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                  Member 2 Email *
-                </span>
-                <input
-                  type="email"
-                  required
-                  value={form.member2Email}
-                  onChange={(e) => setForm({ ...form, member2Email: e.target.value })}
-                  placeholder="member2@college.edu.in"
-                  className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                />
-              </label>
+            <div className="flex flex-col gap-4">
+              {form.members.map((member, idx) => {
+                const memberNumber = idx + 2;
+                const nameKey = `members.${idx}.name`;
+                const phoneKey = `members.${idx}.phone`;
+                const emailKey = `members.${idx}.email`;
+                const rollKey = `members.${idx}.rollNo`;
+
+                return (
+                  <div
+                    key={memberNumber}
+                    className="bg-light-surface-container-lowest border border-gold-rich/70 rounded-xl p-4 flex flex-col gap-3 shadow-xs"
+                  >
+                    <div className="flex items-center justify-between border-b border-gold-rich/30 pb-1.5">
+                      <span className="font-headline text-sm font-bold text-dark-chocolate uppercase">
+                        Member {memberNumber}
+                      </span>
+                      <span className="font-mono text-[11px] text-bronze-brown font-bold">
+                        Required
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <label className="flex flex-col gap-1">
+                        <span className="font-label text-xs uppercase text-bronze-brown font-bold">
+                          Name *
+                        </span>
+                        <input
+                          type="text"
+                          value={member.name}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const next = [...form.members];
+                            next[idx] = { ...next[idx], name: val };
+                            setForm({ ...form, members: next });
+                            if (touched[nameKey]) handleFieldBlur(nameKey, val);
+                          }}
+                          onBlur={(e) => handleFieldBlur(nameKey, e.target.value)}
+                          placeholder={`Member ${memberNumber} Full Name`}
+                          className={inputClass(nameKey)}
+                        />
+                        {renderFieldError(nameKey)}
+                      </label>
+
+                      <label className="flex flex-col gap-1">
+                        <span className="font-label text-xs uppercase text-bronze-brown font-bold">
+                          Phone No. (10 Digits) *
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          value={member.phone}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const next = [...form.members];
+                            next[idx] = { ...next[idx], phone: val };
+                            setForm({ ...form, members: next });
+                            if (touched[phoneKey]) handleFieldBlur(phoneKey, val);
+                          }}
+                          onBlur={(e) => handleFieldBlur(phoneKey, e.target.value)}
+                          placeholder="9876543210"
+                          className={inputClass(phoneKey)}
+                        />
+                        {renderFieldError(phoneKey)}
+                      </label>
+
+                      <label className="flex flex-col gap-1">
+                        <span className="font-label text-xs uppercase text-bronze-brown font-bold">
+                          Email ID *
+                        </span>
+                        <input
+                          type="email"
+                          value={member.email}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const next = [...form.members];
+                            next[idx] = { ...next[idx], email: val };
+                            setForm({ ...form, members: next });
+                            if (touched[emailKey]) handleFieldBlur(emailKey, val);
+                          }}
+                          onBlur={(e) => handleFieldBlur(emailKey, e.target.value)}
+                          placeholder={`member${memberNumber}@college.edu.in`}
+                          className={inputClass(emailKey)}
+                        />
+                        {renderFieldError(emailKey)}
+                      </label>
+
+                      <label className="flex flex-col gap-1">
+                        <span className="font-label text-xs uppercase text-bronze-brown font-bold">
+                          Roll No. *
+                        </span>
+                        <input
+                          type="text"
+                          value={member.rollNo}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const next = [...form.members];
+                            next[idx] = { ...next[idx], rollNo: val };
+                            setForm({ ...form, members: next });
+                            if (touched[rollKey]) handleFieldBlur(rollKey, val);
+                          }}
+                          onBlur={(e) => handleFieldBlur(rollKey, e.target.value)}
+                          placeholder="e.g. 230110941"
+                          className={inputClass(rollKey)}
+                        />
+                        {renderFieldError(rollKey)}
+                      </label>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            {form.teamSize >= 3 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                    Member 3 Name
-                  </span>
-                  <input
-                    type="text"
-                    value={form.member3Name}
-                    onChange={(e) => setForm({ ...form, member3Name: e.target.value })}
-                    placeholder="Sahadeva Pandava"
-                    className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                    Member 3 Email
-                  </span>
-                  <input
-                    type="email"
-                    value={form.member3Email}
-                    onChange={(e) => setForm({ ...form, member3Email: e.target.value })}
-                    placeholder="member3@college.edu.in"
-                    className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                  />
-                </label>
-              </div>
-            )}
-
-            {form.teamSize >= 4 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                    Member 4 Name
-                  </span>
-                  <input
-                    type="text"
-                    value={form.member4Name}
-                    onChange={(e) => setForm({ ...form, member4Name: e.target.value })}
-                    placeholder="Bhima Pandava"
-                    className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                    Member 4 Email
-                  </span>
-                  <input
-                    type="email"
-                    value={form.member4Email}
-                    onChange={(e) => setForm({ ...form, member4Email: e.target.value })}
-                    placeholder="member4@college.edu.in"
-                    className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                  />
-                </label>
-              </div>
-            )}
-
-            {form.teamSize >= 5 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                    Member 5 Name
-                  </span>
-                  <input
-                    type="text"
-                    value={form.member5Name}
-                    onChange={(e) => setForm({ ...form, member5Name: e.target.value })}
-                    placeholder="Yudhisthira Pandava"
-                    className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                    Member 5 Email
-                  </span>
-                  <input
-                    type="email"
-                    value={form.member5Email}
-                    onChange={(e) => setForm({ ...form, member5Email: e.target.value })}
-                    placeholder="member5@college.edu.in"
-                    className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-                  />
-                </label>
-              </div>
-            )}
-
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                GitHub / Portfolio / Deck Link (Optional)
-              </span>
-              <input
-                type="url"
-                value={form.githubLink}
-                onChange={(e) => setForm({ ...form, githubLink: e.target.value })}
-                placeholder="https://github.com/your-org"
-                className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2 font-body text-body-md text-navy-ink focus:border-saffron focus:ring-0"
-              />
-            </label>
-
-            <div className="flex justify-between items-center pt-4">
+            <div className="flex justify-between items-center pt-4 border-t border-gold-rich/40">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
@@ -467,39 +678,157 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 size="md"
                 icon={<ArrowRight className="w-4 h-4" />}
               >
-                Next: Consent &amp; Review
+                Next: Confirm Details
               </RibbonButton>
             </div>
           </div>
         )}
 
-        {/* Step 4: Consent & Final Breach */}
+        {/* ============================================================== */}
+        {/* STEP 4: Team Details Confirmation Page                         */}
+        {/* ============================================================== */}
         {step === 4 && (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <div className="bg-light-surface-container-lowest border border-gold-rich rounded p-4 flex flex-col gap-2 text-label-sm">
-              <div className="flex justify-between font-bold text-dark-chocolate border-b border-gold-rich/40 pb-2">
-                <span>Team: {form.teamName}</span>
-                <span className="uppercase text-saffron">{form.track}</span>
+          <div className="flex flex-col gap-4">
+            {/* Team Overview */}
+            <div className="bg-light-surface-container-lowest border-2 border-gold-rich rounded-xl p-4 flex flex-col gap-2 text-sm shadow-xs">
+              <div className="flex flex-wrap justify-between items-center gap-2 border-b border-gold-rich/40 pb-2">
+                <span className="font-display text-base font-black text-dark-chocolate">
+                  {form.teamName}
+                </span>
+                <span className="px-2.5 py-0.5 bg-dark-chocolate text-gold-highlight rounded-full font-label text-xs font-bold uppercase">
+                  {selectedPS?.code} · {form.teamSize} Warriors
+                </span>
               </div>
-              <p>Leader: {form.leaderName} ({form.leaderEmail})</p>
-              <p>College: {form.college}</p>
-              <p>Squad Size: {form.teamSize} Warriors</p>
+              <p>
+                <strong className="text-bronze-brown">College:</strong> {form.collegeName}
+              </p>
+              <p>
+                <strong className="text-bronze-brown">Problem Statement:</strong>{' '}
+                {selectedPS?.spotlightHeading || selectedPS?.heading}
+              </p>
             </div>
 
-            <label className="flex items-start gap-3 cursor-pointer pt-2">
-              <input
-                type="checkbox"
-                required
-                checked={form.consent}
-                onChange={(e) => setForm({ ...form, consent: e.target.checked })}
-                className="mt-1 w-4 h-4 text-saffron border-gold-rich rounded focus:ring-gold-rich"
-              />
-              <span className="font-body text-body-md text-navy-ink">
-                We solemnly agree to abide by the Niyam of Chakravyuh 2.0, author all codebase during the 24-hour sprint, and uphold collegiate sportsmanship.
+            {/* Leader Summary */}
+            <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-4 text-xs sm:text-sm flex flex-col gap-1">
+              <span className="font-label text-xs uppercase text-saffron font-black tracking-wider">
+                Team Leader
               </span>
-            </label>
+              <p className="font-bold text-dark-chocolate">{form.leader.name}</p>
+              <p className="text-navy-ink">
+                Phone: {form.leader.phone} · Roll No: {form.leader.rollNo}
+              </p>
+              <p className="text-navy-ink">Email: {form.leader.email}</p>
+              <p className="text-navy-ink truncate">GitHub: {form.leader.github}</p>
+            </div>
+
+            {/* Members Summary */}
+            <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-4 flex flex-col gap-2 text-xs sm:text-sm">
+              <span className="font-label text-xs uppercase text-bronze-brown font-black tracking-wider">
+                Squad Members ({form.members.length})
+              </span>
+              {form.members.map((m, idx) => (
+                <div
+                  key={idx}
+                  className="border-t border-gold-rich/25 pt-2 first:border-t-0 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
+                >
+                  <div>
+                    <strong className="text-dark-chocolate">
+                      Member {idx + 2}: {m.name}
+                    </strong>{' '}
+                    <span className="text-bronze-brown">(Roll: {m.rollNo})</span>
+                  </div>
+                  <div className="text-navy-ink/85 text-xs">
+                    {m.phone} · {m.email}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Consent Checkbox */}
+            <div className="flex flex-col gap-1 pt-1">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setForm({ ...form, consent: checked });
+                    setTouched((prev) => ({ ...prev, consent: true }));
+                    setErrors((prev) => {
+                      const next = { ...prev };
+                      if (!checked) next['consent'] = 'Enter valid input';
+                      else delete next['consent'];
+                      return next;
+                    });
+                  }}
+                  className="mt-1 w-4 h-4 text-saffron border-gold-rich rounded focus:ring-gold-rich"
+                />
+                <span className="font-body text-sm text-navy-ink">
+                  We confirm that all team details above are accurate and agree to abide by the Niyam of Chakravyuh 2.0.
+                </span>
+              </label>
+              {renderFieldError('consent')}
+            </div>
 
             <div className="flex justify-between items-center pt-4 border-t border-gold-rich/60">
+              <RibbonButton
+                type="button"
+                onClick={handleBack}
+                variant="outline"
+                size="md"
+                icon={<ArrowLeft className="w-4 h-4" />}
+              >
+                Back &amp; Edit
+              </RibbonButton>
+              <RibbonButton
+                type="button"
+                onClick={handleNext}
+                variant="primary"
+                size="md"
+                icon={<ArrowRight className="w-4 h-4" />}
+              >
+                Next: Payment Segment
+              </RibbonButton>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* STEP 5: Register Now & Redirect to Razorpay Payment Page       */}
+        {/* ============================================================== */}
+        {step === 5 && (
+          <div className="flex flex-col gap-5">
+            <div className="bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-5 flex flex-col gap-3 shadow-lg">
+              <div className="flex items-center justify-between border-b border-gold-rich/40 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <CreditCard className="w-5 h-5 text-gold-highlight" />
+                  <span className="font-headline text-base font-bold uppercase text-gold-highlight">
+                    Razorpay Registration Checkout
+                  </span>
+                </div>
+                <span className="font-headline text-xl font-black text-gold-highlight">
+                  ₹{feeInr}
+                </span>
+              </div>
+
+              <div className="text-xs sm:text-sm flex flex-col gap-1.5 text-cream-parchment/90">
+                <p>
+                  <strong className="text-gold-highlight">Team:</strong> {form.teamName} ({form.teamSize} Members)
+                </p>
+                <p>
+                  <strong className="text-gold-highlight">Problem Statement:</strong> {selectedPS?.code} — {selectedPS?.heading}
+                </p>
+                <p>
+                  <strong className="text-gold-highlight">Leader Email (SMTP Receipt):</strong> {form.leader.email}
+                </p>
+              </div>
+
+              <div className="bg-bronze-brown/40 border border-gold-rich/40 rounded-lg p-3 text-xs text-cream-parchment/85">
+                Clicking <strong>Register Now</strong> below redirects you to the Razorpay payment gateway. After payment confirmation, you will return automatically with your unique <strong>Team ID</strong> and an SMTP confirmation email.
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-3 border-t border-gold-rich/60">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
@@ -510,48 +839,104 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 Back
               </RibbonButton>
               <RibbonButton
-                type="submit"
-                disabled={!form.consent || isSubmitting}
+                type="button"
+                onClick={handleRedirectToRazorpay}
+                disabled={isRedirecting}
                 variant="saffron"
                 size="lg"
                 icon={<Shield className="w-5 h-5" />}
               >
-                {isSubmitting ? 'Breaching Gate...' : 'Consecrate Gate Pass'}
+                {isRedirecting ? 'Redirecting to Razorpay...' : 'Register Now'}
               </RibbonButton>
             </div>
-          </form>
+          </div>
         )}
 
-        {/* Step 5: Success & Consecration Screen */}
-        {step === 5 && (
-          <div className="flex flex-col items-center text-center gap-6 py-4 animate-fade-in">
-            <div className="w-20 h-20 rounded-full border-4 border-gold-highlight bg-dark-chocolate flex items-center justify-center text-gold-highlight shadow-xl">
-              <Trophy className="w-10 h-10 animate-bounce" />
+        {/* ============================================================== */}
+        {/* STEP 6: Post-Payment Landing Confirmation & Unique Team ID     */}
+        {/* ============================================================== */}
+        {step === 6 && confirmedData && (
+          <div className="flex flex-col items-center text-center gap-5 py-2 animate-fade-in">
+            <div className="w-18 h-18 rounded-full border-4 border-gold-highlight bg-dark-chocolate flex items-center justify-center text-gold-highlight shadow-xl p-4">
+              <Trophy className="w-9 h-9 animate-bounce" />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <span className="px-4 py-1 bg-dark-chocolate text-gold-highlight ribbon-pill font-label text-label-sm uppercase self-center font-bold">
-                Gate I Cleared Successfully
+            <div className="flex flex-col gap-1.5">
+              <span className="px-4 py-1 bg-dark-chocolate text-gold-highlight ribbon-pill font-label text-xs uppercase self-center font-bold">
+                Payment &amp; Registration Confirmed
               </span>
-              <h4 className="font-headline text-headline-lg text-bronze-brown font-bold">
-                Welcome To The Battlefield, {form.teamName}!
+              <h4 className="font-headline text-xl sm:text-headline-md text-bronze-brown font-bold">
+                Welcome To Chakravyuh 2.0, {confirmedData.registration.teamName}!
               </h4>
-              <p className="font-body text-body-md text-navy-ink max-w-md">
-                Your squad entry has been recorded in the Chakravyuh War Room archives. Save your warrior Gate Pass below:
-              </p>
             </div>
 
-            {/* Plaque with Gate Pass ID */}
-            <div className="bg-dark-chocolate border-2 border-gold-highlight rounded p-6 flex flex-col items-center gap-2 shadow-xl w-full max-w-sm">
-              <span className="font-label text-label-sm uppercase text-cream-parchment tracking-widest">
-                Official Warrior Gate Pass
+            {/* Unique Team ID Plaque */}
+            <div className="bg-dark-chocolate border-2 border-gold-highlight rounded-xl p-5 flex flex-col items-center gap-2 shadow-xl w-full max-w-md">
+              <span className="font-label text-xs uppercase text-cream-parchment/85 tracking-widest">
+                Official Unique Team ID
               </span>
-              <span className="font-headline text-headline-lg text-gold-highlight tracking-widest tabular-nums font-bold">
-                {gatePassCode}
+              <div className="flex items-center gap-3">
+                <span className="font-headline text-2xl sm:text-3xl text-gold-highlight tracking-widest tabular-nums font-black">
+                  {confirmedData.teamId}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyTeamId(confirmedData.teamId)}
+                  className="p-2 rounded-lg bg-bronze-brown/70 hover:bg-bronze-brown text-gold-highlight border border-gold-rich/60 transition-colors"
+                  title="Copy Unique Team ID"
+                >
+                  {copiedId ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                </button>
+              </div>
+              <span className="text-xs text-cream-parchment/75 font-mono">
+                Payment ID: {confirmedData.paymentId} · ₹{confirmedData.amountInr} Confirmed
               </span>
-              <span className="text-xs text-cream-parchment/70 font-mono">
-                Issued for GITA Autonomous College Campus
-              </span>
+            </div>
+
+            {/* SMTP Confirmation Banner */}
+            <div
+              className={`w-full max-w-md rounded-lg border px-4 py-2.5 text-xs flex items-center justify-center gap-2 ${
+                confirmedData.emailSent
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                  : 'bg-amber-50 border-gold-rich text-dark-chocolate'
+              }`}
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              <span>{confirmedData.emailStatusMessage}</span>
+            </div>
+
+            {/* Registered Team Details Summary */}
+            <div className="w-full text-left bg-light-surface-container-lowest border-2 border-gold-rich/70 rounded-xl p-4 text-xs sm:text-sm flex flex-col gap-1.5">
+              <div className="font-bold text-dark-chocolate border-b border-gold-rich/30 pb-1.5 flex justify-between">
+                <span>{confirmedData.registration.teamName}</span>
+                <span className="text-saffron">{selectedPS?.code}</span>
+              </div>
+              <p>
+                <strong>College:</strong> {confirmedData.registration.collegeName}
+              </p>
+              <p>
+                <strong>Problem Statement:</strong>{' '}
+                {selectedPS?.spotlightHeading || selectedPS?.heading}
+              </p>
+              <p>
+                <strong>Team Leader:</strong> {confirmedData.registration.leader.name} (
+                {confirmedData.registration.leader.email},{' '}
+                {confirmedData.registration.leader.phone}, Roll:{' '}
+                {confirmedData.registration.leader.rollNo})
+              </p>
+              <div className="pt-1">
+                <strong>Members ({confirmedData.registration.members.length}):</strong>
+                <ul className="mt-1 space-y-0.5 text-xs text-navy-ink/90">
+                  {confirmedData.registration.members.map((m, i) => (
+                    <li key={i} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-peacock-green shrink-0" />
+                      <span>
+                        {m.name} (Roll: {m.rollNo} · {m.phone} · {m.email})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <RibbonButton
@@ -560,7 +945,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               variant="primary"
               size="md"
             >
-              Return to Camp
+              Done &amp; Return to Site
             </RibbonButton>
           </div>
         )}
