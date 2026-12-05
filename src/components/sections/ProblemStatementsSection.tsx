@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Compass,
   Flame,
-  Globe,
+  Lightbulb,
   ChevronRight,
 } from 'lucide-react';
 
@@ -46,7 +46,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
         return <Flame className="w-4 h-4 text-gold-highlight" />;
       case 'ps-05':
       default:
-        return <Globe className="w-4 h-4 text-gold-highlight" />;
+        return <Lightbulb className="w-4 h-4 text-gold-highlight" />;
     }
   };
 
