@@ -145,11 +145,11 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
           height: `${totalPS * 45}vh`,
         }}
       >
-        {/* Sticky Screen Viewport Frame - Always fits fully in viewport without clipping bottom */}
-        <div className="sticky top-16 md:top-20 h-[calc(100vh-4rem)] md:h-[calc(100vh-5rem)] max-h-[880px] flex flex-col justify-center overflow-hidden py-2 md:py-3">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 w-full flex flex-col gap-2.5 md:gap-3.5 h-full justify-between">
+        {/* Sticky Screen Viewport Frame - Fits completely inside even compact laptop viewports without clipping bottom */}
+        <div className="sticky top-16 md:top-[74px] h-[calc(100vh-4rem)] md:h-[calc(100vh-4.75rem)] max-h-[820px] flex flex-col justify-center overflow-hidden py-1.5 md:py-2.5">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 w-full flex flex-col gap-2 md:gap-2.5 h-full min-h-0 justify-between">
           {/* Section Header with Live Scroll Tracker */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-gold-rich/40 pb-2 shrink-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 border-b border-gold-rich/40 pb-1.5 shrink-0">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-label text-label-xs uppercase text-bronze-brown font-bold tracking-widest">
@@ -197,10 +197,10 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
           </div>
 
           {/* Master-Detail 5+7 Fixed Showcase */}
-          <div className="flex-1 min-h-0 bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-3.5 md:p-5 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-3.5 md:gap-5 items-stretch overflow-hidden">
+          <div className="flex-1 min-h-0 bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-3 md:p-4 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4 items-stretch overflow-hidden">
             {/* Left 5 Cols: 5 Interactive PS Selector Cards */}
             <div
-              className="lg:col-span-5 flex flex-col justify-between gap-2 md:gap-2.5 h-full select-none"
+              className="lg:col-span-5 flex flex-col gap-1.5 md:gap-2 h-full min-h-0 select-none"
               role="tablist"
               aria-label="Select a problem statement"
             >
@@ -213,79 +213,81 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                 </span>
               </div>
 
-              {problemStatements.map((ps, idx) => {
-                const isSelected = activeIndex === idx;
+              <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5 md:gap-2">
+                {problemStatements.map((ps, idx) => {
+                  const isSelected = activeIndex === idx;
 
-                return (
-                  <button
-                    key={ps.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelectPS(idx)}
-                    className={`w-full text-left rounded-lg p-2.5 md:p-3 flex items-center gap-3 transition-all duration-300 relative group overflow-hidden ${
-                      isSelected
-                        ? 'border-2 border-gold-highlight bg-bronze-brown/85 shadow-[0_4px_20px_rgba(242,184,75,0.3)] scale-[1.01]'
-                        : 'border border-gold-rich/40 bg-dark-chocolate/80 hover:bg-bronze-brown/40 hover:border-gold-rich/70 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    {/* Active Accent Bar */}
-                    {isSelected && (
-                      <span className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-gold-highlight via-saffron to-gold-highlight" />
-                    )}
+                  return (
+                    <button
+                      key={ps.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => handleSelectPS(idx)}
+                      className={`flex-1 min-h-0 w-full text-left rounded-lg px-2.5 py-1.5 md:px-3 md:py-2 flex items-center gap-3 transition-all duration-300 relative group overflow-hidden ${
+                        isSelected
+                          ? 'border-2 border-gold-highlight bg-bronze-brown/85 shadow-[0_4px_20px_rgba(242,184,75,0.3)]'
+                          : 'border border-gold-rich/40 bg-dark-chocolate/80 hover:bg-bronze-brown/40 hover:border-gold-rich/70 opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      {/* Active Accent Bar */}
+                      {isSelected && (
+                        <span className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-gold-highlight via-saffron to-gold-highlight" />
+                      )}
 
-                    {/* Thumbnail Artwork (Larger & Clearer without full dark overlay) */}
-                    <div className="relative w-16 h-14 sm:w-20 sm:h-16 md:w-24 md:h-[74px] rounded-lg overflow-hidden border-2 border-gold-highlight/85 shrink-0 bg-dark-chocolate shadow-md">
-                      <Image
-                        src={ps.image}
-                        alt={ps.code}
-                        fill
-                        sizes="(max-width: 768px) 80px, 96px"
-                        className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-dark-chocolate/90 border border-gold-highlight/80 font-mono text-[10px] font-bold text-gold-highlight leading-none shadow-xs">
-                        {ps.code.replace('PS ', '')}
-                      </span>
-                    </div>
-
-                    {/* Content: PS Code, 1-Line Heading, and Domain/Tags */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-label text-[11px] uppercase text-gold-highlight font-bold tracking-wider shrink-0">
-                          {ps.code} · {ps.astraCode}
+                      {/* Thumbnail Artwork (Balanced size that fits 5 cards without clipping) */}
+                      <div className="relative w-16 h-12 sm:w-20 sm:h-14 rounded-md overflow-hidden border border-gold-highlight/85 shrink-0 bg-dark-chocolate shadow-sm">
+                        <Image
+                          src={ps.image}
+                          alt={ps.code}
+                          fill
+                          sizes="80px"
+                          className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <span className="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-dark-chocolate/90 border border-gold-highlight/80 font-mono text-[9px] font-bold text-gold-highlight leading-none shadow-xs">
+                          {ps.code.replace('PS ', '')}
                         </span>
                       </div>
 
-                      {/* 1-Line Heading */}
-                      <h4
-                        className={`font-display text-sm md:text-base font-bold truncate leading-tight transition-colors ${
-                          isSelected ? 'text-cream-parchment' : 'text-cream-parchment/90 group-hover:text-gold-highlight'
-                        }`}
-                      >
-                        {ps.heading}
-                      </h4>
+                      {/* Content: PS Code, 1-Line Heading, and Domain/Tags */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-label text-[10px] sm:text-[11px] uppercase text-gold-highlight font-bold tracking-wider shrink-0">
+                            {ps.code} · {ps.astraCode}
+                          </span>
+                        </div>
 
-                      {/* Domain Subtitle */}
-                      <span className="font-body text-[11px] md:text-xs text-cream-parchment/75 block truncate mt-0.5">
-                        {ps.domain}
-                      </span>
-                    </div>
+                        {/* 1-Line Heading */}
+                        <h4
+                          className={`font-display text-xs sm:text-sm md:text-[15px] font-bold truncate leading-tight transition-colors ${
+                            isSelected ? 'text-cream-parchment' : 'text-cream-parchment/90 group-hover:text-gold-highlight'
+                          }`}
+                        >
+                          {ps.heading}
+                        </h4>
 
-                    {/* Right Arrow / Chevron */}
-                    <div className="shrink-0 self-center">
-                      {isSelected ? (
-                        <ArrowRight className="w-4 h-4 text-gold-highlight transition-transform duration-200 translate-x-0.5" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-gold-rich/60 group-hover:text-gold-highlight" />
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
+                        {/* Domain Subtitle */}
+                        <span className="font-body text-[11px] text-cream-parchment/75 block truncate">
+                          {ps.domain}
+                        </span>
+                      </div>
+
+                      {/* Right Arrow / Chevron */}
+                      <div className="shrink-0 self-center">
+                        {isSelected ? (
+                          <ArrowRight className="w-4 h-4 text-gold-highlight transition-transform duration-200 translate-x-0.5" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-gold-rich/60 group-hover:text-gold-highlight" />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Right 7 Cols: Active PS Spotlight Styled as an Ancient Manuscript Parchment Scroll */}
-            <div className="lg:col-span-7 relative rounded-2xl overflow-hidden flex flex-col justify-between shadow-2xl border-2 border-gold-rich/80 bg-[#FAF2DC]">
+            <div className="lg:col-span-7 relative rounded-2xl overflow-hidden flex flex-col justify-between h-full min-h-0 shadow-2xl border-2 border-gold-rich/80 bg-[#FAF2DC]">
               {/* Clean Light-Colored Ancient Parchment Texture Background */}
               <div
                 className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-90"
@@ -296,27 +298,27 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.35)_0%,rgba(217,150,31,0.06)_65%,rgba(107,58,30,0.18)_100%)] pointer-events-none" />
 
               {/* Ornate Ancient Manuscript Corner Flourishes */}
-              <span className="absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 border-gold-rich/80 pointer-events-none z-20" />
-              <span className="absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 border-gold-rich/80 pointer-events-none z-20" />
-              <span className="absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 border-gold-rich/80 pointer-events-none z-20" />
-              <span className="absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 border-gold-rich/80 pointer-events-none z-20" />
+              <span className="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-gold-rich/80 pointer-events-none z-20" />
+              <span className="absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 border-gold-rich/80 pointer-events-none z-20" />
+              <span className="absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2 border-gold-rich/80 pointer-events-none z-20" />
+              <span className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-gold-rich/80 pointer-events-none z-20" />
 
               {/* Top Ancient Manuscript Cylindrical Roller Rod */}
-              <div className="relative px-3 pt-2 pb-1 flex items-center justify-between z-20 shrink-0">
-                <div className="w-2.5 h-3.5 sm:w-3 sm:h-4 rounded-l bg-gradient-to-r from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
-                <div className="flex-1 h-2.5 sm:h-3 mx-0.5 rounded-full bg-gradient-to-b from-[#F2B84B] via-[#FFF3D1] to-[#8B4513] border border-[#5C2E0B] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_4px_rgba(0,0,0,0.3)] relative overflow-hidden">
+              <div className="relative px-3 pt-1.5 pb-1 flex items-center justify-between z-20 shrink-0">
+                <div className="w-2.5 h-3 sm:h-3.5 rounded-l bg-gradient-to-r from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
+                <div className="flex-1 h-2 sm:h-2.5 mx-0.5 rounded-full bg-gradient-to-b from-[#F2B84B] via-[#FFF3D1] to-[#8B4513] border border-[#5C2E0B] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_4px_rgba(0,0,0,0.3)] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-gold-shimmer" />
                 </div>
-                <div className="w-2.5 h-3.5 sm:w-3 sm:h-4 rounded-r bg-gradient-to-l from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
+                <div className="w-2.5 h-3 sm:h-3.5 rounded-r bg-gradient-to-l from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
               </div>
 
               {/* Inner Dynamic Manuscript Content */}
               <div
                 key={currentPS.id}
-                className="flex-1 flex flex-col justify-between h-full relative z-10 transition-all duration-300 ease-out min-h-0"
+                className="flex-1 flex flex-col justify-between relative z-10 transition-all duration-300 ease-out min-h-0"
               >
-                {/* 1. Horizontal Concept Art Banner (Expanded for clear artwork visibility) */}
-                <div className="relative h-36 sm:h-44 md:h-52 lg:h-56 w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
+                {/* 1. Horizontal Concept Art Banner (Proportionally sized: clear artwork without pushing content below viewport) */}
+                <div className="relative h-28 sm:h-32 md:h-[18vh] md:min-h-[116px] md:max-h-[148px] w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
                   <Image
                     src={currentPS.image}
                     alt={currentPS.alt}
@@ -329,44 +331,44 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                   <div className="absolute inset-0 bg-gradient-to-t from-dark-chocolate/85 via-transparent to-dark-chocolate/25 pointer-events-none" />
 
                   {/* Top Badge Overlay */}
-                  <div className="absolute top-2.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-                    <span className="px-3 py-0.5 bg-dark-chocolate/90 text-gold-highlight font-label text-[10px] sm:text-[11px] uppercase rounded-full font-bold border border-gold-rich/70 backdrop-blur-xs shadow-xs">
+                  <div className="absolute top-2 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                    <span className="px-2.5 py-0.5 bg-dark-chocolate/90 text-gold-highlight font-label text-[10px] sm:text-[11px] uppercase rounded-full font-bold border border-gold-rich/70 backdrop-blur-xs shadow-xs">
                       {currentPS.code} · {currentPS.astraCode} · {currentPS.domain}
                     </span>
 
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-gold-highlight bg-dark-chocolate/90 flex items-center justify-center shadow-xs">
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-gold-highlight bg-dark-chocolate/90 flex items-center justify-center shadow-xs">
                       {getTrackIcon(currentPS.id)}
                     </div>
                   </div>
 
                   {/* Subtitle in Banner */}
-                  <div className="absolute bottom-2 left-3.5 right-3.5 z-10">
-                    <p className="font-label text-[11px] sm:text-label-xs uppercase text-gold-highlight font-bold tracking-wider drop-shadow-xs">
+                  <div className="absolute bottom-1.5 left-3 right-3 z-10">
+                    <p className="font-label text-[10px] sm:text-label-xs uppercase text-gold-highlight font-bold tracking-wider drop-shadow-xs">
                       {currentPS.subtitle}
                     </p>
                   </div>
                 </div>
 
                 {/* 2. Text Content & Challenge Scope on Light Ancient Parchment */}
-                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 md:px-5 md:py-3.5 flex-1 flex flex-col justify-between gap-2 min-h-0">
-                  <div className="flex flex-col gap-1">
+                <div className="px-3.5 py-2 sm:px-4 sm:py-2.5 md:px-5 md:py-3 flex-1 flex flex-col justify-between gap-1.5 min-h-0">
+                  <div className="flex flex-col gap-0.5">
                     {/* 1-Line PS Heading in Rich Dark Chocolate Calligraphic Ink */}
                     <h3 className="font-display text-base sm:text-lg md:text-xl text-dark-chocolate font-black leading-tight truncate drop-shadow-xs">
                       {currentPS.heading}
                     </h3>
 
                     {/* Brief Description */}
-                    <p className="font-body text-xs sm:text-[13px] md:text-sm text-navy-ink font-semibold leading-snug line-clamp-2">
+                    <p className="font-body text-xs sm:text-[13px] text-navy-ink font-semibold leading-snug line-clamp-2">
                       {currentPS.brief}
                     </p>
                   </div>
 
                   {/* Key Technical Objectives Box: Inscribed on Cream Parchment Tablet with High Contrast */}
-                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 shrink-0 shadow-xs backdrop-blur-xs">
+                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 shrink-0 shadow-xs backdrop-blur-xs">
                     <span className="font-label text-[10px] sm:text-label-xs uppercase text-bronze-brown block mb-1 font-black tracking-wider">
                       Key Technical Objectives &amp; Scope
                     </span>
-                    <ul className="font-body text-[11px] sm:text-xs md:text-label-sm text-navy-ink flex flex-col gap-1 font-bold">
+                    <ul className="font-body text-[11px] sm:text-xs text-navy-ink flex flex-col gap-0.5 font-bold">
                       {currentPS.challengePrompts.map((prompt, i) => (
                         <li key={i} className="flex items-start gap-1.5">
                           <span className="text-burnt-orange font-black leading-none mt-0.5">•</span>
@@ -377,13 +379,13 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                   </div>
 
                   {/* 3. Bottom Action Bar: High-Impact Buttons */}
-                  <div className="shrink-0 pt-2 border-t border-gold-rich/40 flex items-center justify-between gap-3">
+                  <div className="shrink-0 pt-1.5 border-t border-gold-rich/40 flex items-center justify-between gap-3">
                     {/* Left: Radiant Gold "Download PS Dossier" CTA */}
                     <a
                       href={currentPS.driveLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-gold-highlight via-gold-rich to-gold-highlight text-dark-chocolate hover:brightness-105 font-headline text-xs sm:text-sm uppercase font-black tracking-wider rounded-lg border-2 border-gold-rich shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 group/btn shrink-0"
+                      className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-gold-highlight via-gold-rich to-gold-highlight text-dark-chocolate hover:brightness-105 font-headline text-xs sm:text-sm uppercase font-black tracking-wider rounded-lg border-2 border-gold-rich shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 group/btn shrink-0"
                       title="Download complete Problem Statement document from Google Drive"
                     >
                       <div className="w-5 h-5 rounded-md bg-dark-chocolate/15 flex items-center justify-center">
@@ -397,7 +399,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                     <a
                       href="#register"
                       onClick={onRegisterClick}
-                      className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0 group/lock"
+                      className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0 group/lock"
                     >
                       <span>Lock This PS</span>
                       <ArrowRight className="w-4 h-4 text-gold-highlight group-hover/lock:translate-x-0.5 transition-transform" />
@@ -407,12 +409,12 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
               </div>
 
               {/* Bottom Ancient Manuscript Cylindrical Roller Rod */}
-              <div className="relative px-3 pb-2 pt-1 flex items-center justify-between z-20 shrink-0">
-                <div className="w-2.5 h-3.5 sm:w-3 sm:h-4 rounded-l bg-gradient-to-r from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
-                <div className="flex-1 h-2.5 sm:h-3 mx-0.5 rounded-full bg-gradient-to-b from-[#F2B84B] via-[#FFF3D1] to-[#8B4513] border border-[#5C2E0B] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_4px_rgba(0,0,0,0.3)] relative overflow-hidden">
+              <div className="relative px-3 pb-1.5 pt-1 flex items-center justify-between z-20 shrink-0">
+                <div className="w-2.5 h-3 sm:h-3.5 rounded-l bg-gradient-to-r from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
+                <div className="flex-1 h-2 sm:h-2.5 mx-0.5 rounded-full bg-gradient-to-b from-[#F2B84B] via-[#FFF3D1] to-[#8B4513] border border-[#5C2E0B] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_4px_rgba(0,0,0,0.3)] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 </div>
-                <div className="w-2.5 h-3.5 sm:w-3 sm:h-4 rounded-r bg-gradient-to-l from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
+                <div className="w-2.5 h-3 sm:h-3.5 rounded-r bg-gradient-to-l from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
               </div>
             </div>
           </div>
