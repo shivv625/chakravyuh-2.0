@@ -43,7 +43,7 @@ export const RibbonButton: React.FC<RibbonButtonProps> = ({
       'bg-saffron text-cream-parchment border border-gold-highlight hover:bg-burnt-orange shadow-md',
   };
 
-  const baseClasses = `relative inline-flex items-center justify-center gap-2 ribbon-pill font-label uppercase transition-all duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-rich active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none animate-gold-shimmer ${sizeStyles[size]} ${variantStyles[variant]} ${className}`;
+  const baseClasses = `relative inline-flex items-center justify-center gap-2 whitespace-nowrap ribbon-pill font-label uppercase transition-all duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-rich active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none animate-gold-shimmer ${sizeStyles[size]} ${variantStyles[variant]} ${className}`;
 
   if (href) {
     return (

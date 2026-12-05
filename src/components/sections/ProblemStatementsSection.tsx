@@ -129,20 +129,24 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
   return (
     <section
       id="tracks"
-      ref={containerRef}
-      className="relative bg-cream-parchment border-t-2 border-gold-rich"
-      style={{
-        // 45vh per PS gives effortless, quick, and responsive transitions (reduced from 100vh)
-        height: `${totalPS * 45}vh`,
-      }}
+      className="relative bg-cream-parchment border-t-2 border-gold-rich pb-20 md:pb-28"
     >
       {/* Background Kurukshetra Soft Ambient Glow */}
       <div className="absolute inset-0 pointer-events-none opacity-25">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-tr from-gold-highlight/20 via-saffron/10 to-transparent blur-3xl" />
       </div>
 
-      {/* Sticky Screen Viewport Frame - Always fits fully in viewport without clipping bottom */}
-      <div className="sticky top-16 md:top-20 h-[calc(100vh-4rem)] md:h-[calc(100vh-5rem)] max-h-[880px] flex flex-col justify-center overflow-hidden py-2 md:py-3">
+      {/* Scroll Runway Container for Sticky Problem Statements */}
+      <div
+        ref={containerRef}
+        className="relative"
+        style={{
+          // 45vh per PS gives effortless, quick, and responsive transitions (reduced from 100vh)
+          height: `${totalPS * 45}vh`,
+        }}
+      >
+        {/* Sticky Screen Viewport Frame - Always fits fully in viewport without clipping bottom */}
+        <div className="sticky top-16 md:top-20 h-[calc(100vh-4rem)] md:h-[calc(100vh-5rem)] max-h-[880px] flex flex-col justify-center overflow-hidden py-2 md:py-3">
         <div className="max-w-7xl mx-auto px-4 md:px-6 w-full flex flex-col gap-2.5 md:gap-3.5 h-full justify-between">
           {/* Section Header with Live Scroll Tracker */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-gold-rich/40 pb-2 shrink-0">
@@ -415,6 +419,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

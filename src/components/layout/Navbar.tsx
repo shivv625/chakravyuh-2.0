@@ -21,9 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
     { label: 'About', href: '#about' },
     { label: 'PS & Tracks', href: '#tracks' },
     { label: 'Timeline', href: '#timeline' },
-    { label: 'Glimpse', href: '#glimpse' },
     { label: 'Guidelines', href: '#guidelines' },
-    { label: 'Stay Connected', href: '#community' },
     { label: 'Organizers', href: '#coordinators' },
     { label: 'Contact', href: '#contact' },
   ];
@@ -37,7 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
     handleScroll();
 
     // IntersectionObserver for active section
-    const sections = ['hero', 'about', 'tracks', 'timeline', 'glimpse', 'guidelines', 'community', 'coordinators', 'contact'];
+    const sections = ['hero', 'about', 'tracks', 'timeline', 'guidelines', 'coordinators', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -129,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
+          <nav className="hidden lg:flex items-center justify-center gap-6 xl:gap-8" aria-label="Primary">
             {navLinks.map((link) => {
               const sectionId = link.href.replace('#', '');
               const isActive = activeSection === sectionId;
@@ -138,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
                   key={link.label}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`font-label text-label-sm uppercase transition-colors relative py-1 ${
+                  className={`inline-flex items-center whitespace-nowrap font-label text-label-sm uppercase leading-none transition-colors relative py-1.5 ${
                     isActive
                       ? 'text-saffron font-bold'
                       : 'text-dark-chocolate hover:text-saffron'
@@ -154,13 +152,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
           </nav>
 
           {/* Action CTAs & Mobile Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <RibbonButton
               href="#register"
               onClick={onRegisterClick}
               variant="primary"
               size="md"
-              className="hidden sm:inline-flex"
+              className="hidden sm:inline-flex whitespace-nowrap shrink-0"
             >
               Register Now
             </RibbonButton>
