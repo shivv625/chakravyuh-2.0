@@ -98,7 +98,7 @@ export const TimelineSection: React.FC = () => {
       id: 'phase-4',
       roman: 'IV',
       title: 'Final Hackathon',
-      datetime: 'Feb 2nd – 3rd 2026',
+      datetime: 'Feb 16th – 17th 2027',
       tagline: 'The 24-Hour Kurukshetra Siege',
       brief:
         'The ultimate physical showdown at GITA Autonomous College, Bhubaneswar! 24 hours of non-stop coding, hardware prototyping, mid-siege jury checkpoints, and final live stage pitches before the grand panel.',
@@ -119,7 +119,7 @@ export const TimelineSection: React.FC = () => {
       id: 'phase-5',
       roman: 'V',
       title: 'Result Announcement',
-      datetime: 'Feb 3rd 2026 · Evening',
+      datetime: 'Feb 17th 2027 · Evening',
       tagline: 'Victory & Grand Consecration',
       brief:
         'The Sudarshana Chakra of judgment descends! Champions are crowned on the grand dais, hoisting the iconic Chakravyuh trophy alongside the ₹1,00,000 cash prize pool, sponsor bounties, and incubation grants.',

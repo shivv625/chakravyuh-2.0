@@ -97,8 +97,8 @@ export const SITE_CONFIG = {
   REGISTRATION_START: "2026-12-15T10:00:00+05:30",
   REGISTRATION_DEADLINE: "2027-01-10T23:59:59+05:30",
   SHORTLIST_ANNOUNCEMENT: "2027-01-15T18:00:00+05:30",
-  EVENT_START: "2027-02-02T09:00:00+05:30",
-  EVENT_END: "2027-02-03T18:00:00+05:30",
+  EVENT_START: "2027-02-16T09:00:00+05:30",
+  EVENT_END: "2027-02-17T18:00:00+05:30",
 
   // Venue & Location
   VENUE: {
@@ -196,8 +196,8 @@ export const SITE_CONFIG = {
       gateNumber: "Gate IV",
       badge: "Kickoff",
       title: "Final Hackathon",
-      datetime: "02 FEB 2027 · 09:00 AM",
-      timestamp: "2027-02-02T09:00:00+05:30",
+      datetime: "16 FEB 2027 · 09:00 AM",
+      timestamp: "2027-02-16T09:00:00+05:30",
       description: "Campus check-in, warrior badge issuance, inaugural conch, and 24-hour sprint commences.",
       icon: "Rocket",
       accentColor: "#F2B84B", // Gold Highlight
@@ -208,8 +208,8 @@ export const SITE_CONFIG = {
       gateNumber: "Gate V",
       badge: "Checkpoint",
       title: "Mid Evaluation & Mentoring",
-      datetime: "02 FEB 2027 · 08:00 PM",
-      timestamp: "2027-02-02T20:00:00+05:30",
+      datetime: "16 FEB 2027 · 08:00 PM",
+      timestamp: "2027-02-16T20:00:00+05:30",
       description: "Architecture critique, progress checks, and deep mentorship with leading industry architects.",
       icon: "Users",
       accentColor: "#3E8E5A", // Peacock Green
@@ -220,8 +220,8 @@ export const SITE_CONFIG = {
       gateNumber: "Gate VI",
       badge: "Day 2",
       title: "Final Pitch & Demonstration",
-      datetime: "03 FEB 2027 · 02:00 PM",
-      timestamp: "2027-02-03T14:00:00+05:30",
+      datetime: "17 FEB 2027 · 02:00 PM",
+      timestamp: "2027-02-17T14:00:00+05:30",
       description: "Live working product demos before the national jury and venture scouts.",
       icon: "Gavel",
       accentColor: "#E8761E", // Saffron
@@ -232,8 +232,8 @@ export const SITE_CONFIG = {
       gateNumber: "Gate VII",
       badge: "Grand Finale",
       title: "Prize Distribution & Conclave",
-      datetime: "03 FEB 2027 · 05:30 PM",
-      timestamp: "2027-02-03T17:30:00+05:30",
+      datetime: "17 FEB 2027 · 05:30 PM",
+      timestamp: "2027-02-17T17:30:00+05:30",
       description: "Champions crowned, trophies consecrated, and ₹1,00,000 prize pool handed to victors.",
       icon: "Trophy",
       accentColor: "#F2B84B", // Gold Highlight

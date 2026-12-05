@@ -200,7 +200,7 @@ export const AboutSection: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-display text-headline-md text-gold-highlight tabular-nums leading-tight font-bold">
-                      2nd–3rd Feb
+                      16th–17th Feb
                     </h3>
                     <p className="font-body text-body-md text-cream-parchment/95 mt-1">
                       24-Hour Non-Stop Hackathon

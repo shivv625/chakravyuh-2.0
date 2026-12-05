@@ -234,20 +234,18 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                       <span className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-gold-highlight via-saffron to-gold-highlight" />
                     )}
 
-                    {/* Thumbnail Artwork (52px x 52px) */}
-                    <div className="relative w-12 h-12 md:w-13 md:h-13 rounded-md overflow-hidden border border-gold-highlight shrink-0 bg-dark-chocolate shadow-xs">
+                    {/* Thumbnail Artwork (Larger & Clearer without full dark overlay) */}
+                    <div className="relative w-16 h-14 sm:w-20 sm:h-16 md:w-24 md:h-[74px] rounded-lg overflow-hidden border-2 border-gold-highlight/85 shrink-0 bg-dark-chocolate shadow-md">
                       <Image
                         src={ps.image}
                         alt={ps.code}
                         fill
-                        sizes="52px"
-                        className="object-cover"
+                        sizes="(max-width: 768px) 80px, 96px"
+                        className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <span className="font-mono text-xs font-bold text-gold-highlight">
-                          {ps.code.replace('PS ', '')}
-                        </span>
-                      </div>
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-dark-chocolate/90 border border-gold-highlight/80 font-mono text-[10px] font-bold text-gold-highlight leading-none shadow-xs">
+                        {ps.code.replace('PS ', '')}
+                      </span>
                     </div>
 
                     {/* Content: PS Code, 1-Line Heading, and Domain/Tags */}
@@ -317,32 +315,32 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                 key={currentPS.id}
                 className="flex-1 flex flex-col justify-between h-full relative z-10 transition-all duration-300 ease-out min-h-0"
               >
-                {/* 1. Horizontal Concept Art Banner */}
-                <div className="relative h-20 sm:h-22 md:h-26 w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
+                {/* 1. Horizontal Concept Art Banner (Expanded for clear artwork visibility) */}
+                <div className="relative h-36 sm:h-44 md:h-52 lg:h-56 w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
                   <Image
                     src={currentPS.image}
                     alt={currentPS.alt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover"
+                    className="object-cover object-center"
                     priority
                   />
-                  {/* Subtle Gradient for Overlaid Meta Badges */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-dark-chocolate/90 via-dark-chocolate/35 to-transparent pointer-events-none" />
+                  {/* Subtle Bottom & Top Edge Gradient for Meta Badges while keeping center artwork bright */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark-chocolate/85 via-transparent to-dark-chocolate/25 pointer-events-none" />
 
                   {/* Top Badge Overlay */}
-                  <div className="absolute top-2 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                  <div className="absolute top-2.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
                     <span className="px-3 py-0.5 bg-dark-chocolate/90 text-gold-highlight font-label text-[10px] sm:text-[11px] uppercase rounded-full font-bold border border-gold-rich/70 backdrop-blur-xs shadow-xs">
                       {currentPS.code} · {currentPS.astraCode} · {currentPS.domain}
                     </span>
 
-                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-gold-highlight bg-dark-chocolate/90 flex items-center justify-center shadow-xs">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-gold-highlight bg-dark-chocolate/90 flex items-center justify-center shadow-xs">
                       {getTrackIcon(currentPS.id)}
                     </div>
                   </div>
 
                   {/* Subtitle in Banner */}
-                  <div className="absolute bottom-1.5 left-3 right-3 z-10">
+                  <div className="absolute bottom-2 left-3.5 right-3.5 z-10">
                     <p className="font-label text-[11px] sm:text-label-xs uppercase text-gold-highlight font-bold tracking-wider drop-shadow-xs">
                       {currentPS.subtitle}
                     </p>
@@ -350,7 +348,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                 </div>
 
                 {/* 2. Text Content & Challenge Scope on Light Ancient Parchment */}
-                <div className="p-3 sm:p-3.5 md:p-4 flex-1 flex flex-col justify-between gap-2 min-h-0">
+                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 md:px-5 md:py-3.5 flex-1 flex flex-col justify-between gap-2 min-h-0">
                   <div className="flex flex-col gap-1">
                     {/* 1-Line PS Heading in Rich Dark Chocolate Calligraphic Ink */}
                     <h3 className="font-display text-base sm:text-lg md:text-xl text-dark-chocolate font-black leading-tight truncate drop-shadow-xs">
@@ -358,14 +356,14 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                     </h3>
 
                     {/* Brief Description */}
-                    <p className="font-body text-xs sm:text-[13px] md:text-sm text-navy-ink font-semibold leading-relaxed line-clamp-2">
+                    <p className="font-body text-xs sm:text-[13px] md:text-sm text-navy-ink font-semibold leading-snug line-clamp-2">
                       {currentPS.brief}
                     </p>
                   </div>
 
                   {/* Key Technical Objectives Box: Inscribed on Cream Parchment Tablet with High Contrast */}
-                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl p-2.5 sm:p-3 shrink-0 shadow-xs backdrop-blur-xs">
-                    <span className="font-label text-[10px] sm:text-label-xs uppercase text-bronze-brown block mb-1.5 font-black tracking-wider">
+                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 shrink-0 shadow-xs backdrop-blur-xs">
+                    <span className="font-label text-[10px] sm:text-label-xs uppercase text-bronze-brown block mb-1 font-black tracking-wider">
                       Key Technical Objectives &amp; Scope
                     </span>
                     <ul className="font-body text-[11px] sm:text-xs md:text-label-sm text-navy-ink flex flex-col gap-1 font-bold">
