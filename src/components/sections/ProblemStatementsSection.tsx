@@ -10,7 +10,7 @@ import {
   BrainCircuit,
   ShieldCheck,
   Compass,
-  HeartPulse,
+  Flame,
   Globe,
   ChevronRight,
 } from 'lucide-react';
@@ -43,7 +43,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
       case 'ps-03':
         return <Compass className="w-4 h-4 text-gold-highlight" />;
       case 'ps-04':
-        return <HeartPulse className="w-4 h-4 text-gold-highlight" />;
+        return <Flame className="w-4 h-4 text-gold-highlight" />;
       case 'ps-05':
       default:
         return <Globe className="w-4 h-4 text-gold-highlight" />;
@@ -350,35 +350,37 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                 </div>
 
                 {/* 2. Text Content & Challenge Scope on Light Ancient Parchment */}
-                <div className="px-3.5 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 flex-1 flex flex-col justify-between gap-1 min-h-0 overflow-y-auto">
-                  <div className="flex flex-col gap-0.5 shrink-0">
-                    {/* 1-Line PS Heading in Rich Dark Chocolate Calligraphic Ink */}
-                    <h3 className="font-display text-base sm:text-lg md:text-xl text-dark-chocolate font-black leading-tight truncate drop-shadow-xs">
-                      {currentPS.spotlightHeading || currentPS.heading}
-                    </h3>
+                <div className="px-3.5 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 flex-1 flex flex-col justify-between gap-1.5 min-h-0">
+                  <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-evenly gap-1.5 pr-0.5">
+                    <div className="flex flex-col gap-0.5 shrink-0">
+                      {/* PS Heading in Rich Dark Chocolate Calligraphic Ink */}
+                      <h3 className="font-display text-[13.5px] sm:text-[14.5px] md:text-[15.5px] text-dark-chocolate font-black leading-tight drop-shadow-xs">
+                        {currentPS.spotlightHeading || currentPS.heading}
+                      </h3>
 
-                    {/* Brief Description */}
-                    <p className="font-body text-xs sm:text-[13px] text-navy-ink font-semibold leading-snug line-clamp-3">
-                      {currentPS.brief}
-                    </p>
+                      {/* Brief Description */}
+                      <p className="font-body text-xs sm:text-[13px] text-navy-ink font-semibold leading-snug line-clamp-3">
+                        {currentPS.brief}
+                      </p>
+                    </div>
+
+                    {/* Key Technical Objectives Box: Inscribed on Cream Parchment Tablet with High Contrast */}
+                    <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 shrink-0 shadow-xs backdrop-blur-xs">
+                      <span className="font-label text-[11px] sm:text-xs uppercase text-bronze-brown block mb-1 font-black tracking-wider">
+                        Key Technical Objectives &amp; Scope
+                      </span>
+                      <ul className="font-body text-[11.5px] sm:text-xs md:text-[13px] text-navy-ink flex flex-col gap-0.5 font-bold leading-snug">
+                        {currentPS.challengePrompts.map((prompt, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="text-burnt-orange font-black text-base leading-none mt-0.5 shrink-0">•</span>
+                            <span>{prompt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
 
-                  {/* Key Technical Objectives Box: Inscribed on Cream Parchment Tablet with High Contrast */}
-                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 shrink-0 shadow-xs backdrop-blur-xs">
-                    <span className="font-label text-[11px] sm:text-xs uppercase text-bronze-brown block mb-1 font-black tracking-wider">
-                      Key Technical Objectives &amp; Scope
-                    </span>
-                    <ul className="font-body text-xs sm:text-[12.5px] md:text-[13px] text-navy-ink flex flex-col gap-0.5 font-bold leading-snug">
-                      {currentPS.challengePrompts.map((prompt, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="text-burnt-orange font-black text-base leading-none mt-0.5 shrink-0">•</span>
-                          <span>{prompt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* 3. Bottom Action Bar: High-Impact Buttons */}
+                  {/* 3. Bottom Action Bar: Always Pinned Cleanly Above Bottom Scroll Rod */}
                   <div className="shrink-0 pt-1.5 border-t border-gold-rich/40 flex items-center justify-between gap-3">
                     {/* Left: Radiant Gold "Download PS Dossier" CTA */}
                     <a
