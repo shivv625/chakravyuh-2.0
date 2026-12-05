@@ -4,6 +4,7 @@ import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { registrationPayloadSchema } from '@/lib/registration';
 import { verifyRazorpaySignature } from '@/lib/razorpay';
+import { getRegistrationsCollection, isMongoConfigured } from '@/lib/mongodb';
 import { SITE_CONFIG } from '@/content/site';
 
 const registerRequestSchema = z.object({
@@ -176,6 +177,13 @@ export async function POST(request: Request) {
       (p) => p.id === parsed.registration.problemStatementId
     );
 
+    const registeredAt = new Date().toISOString();
+    const psCode = selectedPs?.code || 'PS';
+    const psTitle =
+      selectedPs?.spotlightHeading ||
+      selectedPs?.heading ||
+      parsed.registration.problemStatementId;
+
     let emailResult = { sent: false, message: 'Confirmation email pending.' };
     try {
       emailResult = await sendConfirmationEmail({
@@ -183,8 +191,8 @@ export async function POST(request: Request) {
         paymentId: parsed.razorpay_payment_id,
         orderId: parsed.razorpay_order_id,
         amountInr,
-        psTitle: selectedPs?.spotlightHeading || selectedPs?.heading || parsed.registration.problemStatementId,
-        psCode: selectedPs?.code || 'PS',
+        psTitle,
+        psCode,
         registration: parsed.registration,
       });
     } catch (mailError) {
@@ -193,6 +201,39 @@ export async function POST(request: Request) {
         sent: false,
         message: 'Registration confirmed, but SMTP email delivery failed. Please verify SMTP settings.',
       };
+    }
+
+    let dbSaved = false;
+    let dbMessage = 'MONGODB_URI not configured yet in .env.local.';
+    if (isMongoConfigured()) {
+      try {
+        const col = await getRegistrationsCollection();
+        await col.insertOne({
+          teamId,
+          teamName: parsed.registration.teamName,
+          collegeName: parsed.registration.collegeName,
+          problemStatementId: parsed.registration.problemStatementId,
+          problemStatementCode: psCode,
+          problemStatementTitle: psTitle,
+          teamSize: parsed.registration.teamSize,
+          leader: parsed.registration.leader,
+          members: parsed.registration.members,
+          paymentId: parsed.razorpay_payment_id,
+          orderId: parsed.razorpay_order_id,
+          paymentStatus: 'CONFIRMED',
+          paymentMode: parsed.paymentMode,
+          amountInr,
+          emailSent: emailResult.sent,
+          emailStatusMessage: emailResult.message,
+          registeredAt,
+          createdAt: new Date(),
+        });
+        dbSaved = true;
+        dbMessage = 'Saved to MongoDB Atlas';
+      } catch (dbErr) {
+        console.error('MongoDB Atlas insert error:', dbErr);
+        dbMessage = 'Failed to persist to MongoDB Atlas.';
+      }
     }
 
     return NextResponse.json({
@@ -205,7 +246,9 @@ export async function POST(request: Request) {
       amountInr,
       emailSent: emailResult.sent,
       emailStatusMessage: emailResult.message,
-      registeredAt: new Date().toISOString(),
+      dbSaved,
+      dbMessage,
+      registeredAt,
       registration: parsed.registration,
     });
   } catch (error) {
