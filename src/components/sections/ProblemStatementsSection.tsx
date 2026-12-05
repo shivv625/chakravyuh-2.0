@@ -317,8 +317,8 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                 key={currentPS.id}
                 className="flex-1 flex flex-col justify-between relative z-10 transition-all duration-300 ease-out min-h-0"
               >
-                {/* 1. Horizontal Concept Art Banner (Proportionally sized: clear artwork without pushing content below viewport) */}
-                <div className="relative h-28 sm:h-32 md:h-[18vh] md:min-h-[116px] md:max-h-[148px] w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
+                {/* 1. Horizontal Concept Art Banner (+15px taller for crisp artwork framing without clipping bottom) */}
+                <div className="relative h-[127px] sm:h-[143px] md:h-[calc(18vh+15px)] md:min-h-[131px] md:max-h-[163px] w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
                   <Image
                     src={currentPS.image}
                     alt={currentPS.alt}
@@ -364,14 +364,14 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                   </div>
 
                   {/* Key Technical Objectives Box: Inscribed on Cream Parchment Tablet with High Contrast */}
-                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 shrink-0 shadow-xs backdrop-blur-xs">
-                    <span className="font-label text-[10px] sm:text-label-xs uppercase text-bronze-brown block mb-1 font-black tracking-wider">
+                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 md:py-3 shrink-0 shadow-xs backdrop-blur-xs">
+                    <span className="font-label text-[11px] sm:text-xs uppercase text-bronze-brown block mb-1.5 font-black tracking-wider">
                       Key Technical Objectives &amp; Scope
                     </span>
-                    <ul className="font-body text-[11px] sm:text-xs text-navy-ink flex flex-col gap-0.5 font-bold">
+                    <ul className="font-body text-xs sm:text-[13px] md:text-sm text-navy-ink flex flex-col gap-1 sm:gap-1.5 font-bold leading-snug">
                       {currentPS.challengePrompts.map((prompt, i) => (
-                        <li key={i} className="flex items-start gap-1.5">
-                          <span className="text-burnt-orange font-black leading-none mt-0.5">•</span>
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-burnt-orange font-black text-base leading-none mt-0.5">•</span>
                           <span className="line-clamp-1">{prompt}</span>
                         </li>
                       ))}
