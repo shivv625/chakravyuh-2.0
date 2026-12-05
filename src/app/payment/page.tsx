@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -43,6 +43,7 @@ export default function PaymentPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
+  const hasAutoOpenedRef = useRef(false);
 
   const feeInr = Math.max(
     1,
@@ -50,6 +51,9 @@ export default function PaymentPage() {
   );
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.Razorpay) {
+      setRazorpayLoaded(true);
+    }
     try {
       const raw = sessionStorage.getItem('chakravyuh_pending_registration');
       if (raw) {
@@ -62,78 +66,81 @@ export default function PaymentPage() {
     }
   }, []);
 
-  const verifyAndFinalizeRegistration = async (paymentResult: {
-    razorpay_order_id: string;
-    razorpay_payment_id: string;
-    razorpay_signature: string;
-  }) => {
-    if (!pending) return;
-    setIsProcessing(true);
-    setErrorMsg('');
+  const verifyAndFinalizeRegistration = useCallback(
+    async (paymentResult: {
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    }) => {
+      if (!pending) return;
+      setIsProcessing(true);
+      setErrorMsg('');
 
-    try {
-      // Step 3: Verify HMAC-SHA256 payment signature on backend first
-      const verifyRes = await fetch('/api/verify-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(paymentResult),
-      });
-      const verifyData = await verifyRes.json();
+      try {
+        // Step 3: Verify HMAC-SHA256 payment signature on backend first
+        const verifyRes = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(paymentResult),
+        });
+        const verifyData = await verifyRes.json();
 
-      if (!verifyRes.ok || !verifyData.verified) {
-        setErrorMsg(
-          verifyData.error || 'Payment signature verification failed. Payment not confirmed.'
+        if (!verifyRes.ok || !verifyData.verified) {
+          setErrorMsg(
+            verifyData.error || 'Payment signature verification failed. Payment not confirmed.'
+          );
+          setIsProcessing(false);
+          return;
+        }
+
+        // Finalize squad registration, issue unique Team ID, and dispatch SMTP mail
+        const regRes = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            registration: pending.registration,
+            paymentMode: 'live',
+            ...paymentResult,
+          }),
+        });
+        const regData = await regRes.json();
+
+        if (!regRes.ok || !regData.success) {
+          setErrorMsg(regData.error || 'Failed to finalize squad registration.');
+          setIsProcessing(false);
+          return;
+        }
+
+        const confirmed: ConfirmedRegistration = {
+          teamId: regData.teamId,
+          paymentId: regData.paymentId,
+          orderId: regData.orderId,
+          paymentStatus: 'CONFIRMED',
+          paymentMode: regData.paymentMode,
+          amountInr: regData.amountInr,
+          emailSent: regData.emailSent,
+          emailStatusMessage: regData.emailStatusMessage,
+          registeredAt: regData.registeredAt,
+          registration: regData.registration,
+        };
+
+        sessionStorage.setItem('chakravyuh_confirmed_team', JSON.stringify(confirmed));
+        sessionStorage.setItem('chakravyuh_intro_shown', 'true');
+        sessionStorage.removeItem('chakravyuh_pending_registration');
+
+        const targetPath = pending.returnPath || '/portal';
+        router.push(
+          `${targetPath}?registration=success&teamId=${encodeURIComponent(regData.teamId)}`
         );
+      } catch {
+        setErrorMsg('Network error verifying payment. Please contact support with your Payment ID.');
         setIsProcessing(false);
-        return;
       }
+    },
+    [pending, router]
+  );
 
-      // Finalize squad registration, issue unique Team ID, and dispatch SMTP mail
-      const regRes = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          registration: pending.registration,
-          paymentMode: 'live',
-          ...paymentResult,
-        }),
-      });
-      const regData = await regRes.json();
-
-      if (!regRes.ok || !regData.success) {
-        setErrorMsg(regData.error || 'Failed to finalize squad registration.');
-        setIsProcessing(false);
-        return;
-      }
-
-      const confirmed: ConfirmedRegistration = {
-        teamId: regData.teamId,
-        paymentId: regData.paymentId,
-        orderId: regData.orderId,
-        paymentStatus: 'CONFIRMED',
-        paymentMode: regData.paymentMode,
-        amountInr: regData.amountInr,
-        emailSent: regData.emailSent,
-        emailStatusMessage: regData.emailStatusMessage,
-        registeredAt: regData.registeredAt,
-        registration: regData.registration,
-      };
-
-      sessionStorage.setItem('chakravyuh_confirmed_team', JSON.stringify(confirmed));
-      sessionStorage.setItem('chakravyuh_intro_shown', 'true');
-      sessionStorage.removeItem('chakravyuh_pending_registration');
-
-      const targetPath = pending.returnPath || '/portal';
-      router.push(
-        `${targetPath}?registration=success&teamId=${encodeURIComponent(regData.teamId)}`
-      );
-    } catch {
-      setErrorMsg('Network error verifying payment. Please contact support with your Payment ID.');
-      setIsProcessing(false);
-    }
-  };
-
-  const handlePayNow = async () => {
+  const handlePayNow = useCallback(async () => {
     if (!pending) return;
     setErrorMsg('');
     setIsProcessing(true);
@@ -226,7 +233,15 @@ export default function PaymentPage() {
       setErrorMsg('Network error initiating Razorpay checkout.');
       setIsProcessing(false);
     }
-  };
+  }, [feeInr, pending, razorpayLoaded, verifyAndFinalizeRegistration]);
+
+  // Auto-open Razorpay Checkout cleanly as soon as the user arrives on /payment
+  useEffect(() => {
+    if (!isInitializing && pending && razorpayLoaded && !hasAutoOpenedRef.current) {
+      hasAutoOpenedRef.current = true;
+      handlePayNow();
+    }
+  }, [isInitializing, pending, razorpayLoaded, handlePayNow]);
 
   const selectedPS = SITE_CONFIG.PROBLEM_STATEMENTS.find(
     (p) => p.id === pending?.registration.problemStatementId
