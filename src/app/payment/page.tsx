@@ -20,11 +20,14 @@ import {
 } from 'lucide-react';
 import { RibbonButton } from '@/components/common/RibbonButton';
 
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: string, callback: (resp: { error?: { description?: string; reason?: string } }) => void) => void;
+}
+
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-    };
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
   }
 }
 
@@ -36,88 +39,84 @@ interface PendingPayload {
 export default function PaymentPage() {
   const router = useRouter();
   const [pending, setPending] = useState<PendingPayload | null>(null);
-  const [orderInfo, setOrderInfo] = useState<{
-    mode: 'live' | 'sandbox';
-    orderId: string;
-    amount: number;
-    amountInr: number;
-    currency: string;
-    keyId: string | null;
-  } | null>(null);
-  const [isLoadingOrder, setIsLoadingOrder] = useState(true);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
 
+  const feeInr = Math.max(
+    1,
+    Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR || 400)
+  );
+
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem('chakravyuh_pending_registration');
-      if (!raw) {
-        setIsLoadingOrder(false);
-        return;
+      if (raw) {
+        setPending(JSON.parse(raw));
       }
-      const parsed: PendingPayload = JSON.parse(raw);
-      setPending(parsed);
-
-      fetch('/api/payment/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teamName: parsed.registration.teamName }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success) {
-            setOrderInfo(data);
-          } else {
-            setErrorMsg(data.error || 'Could not initialize payment session.');
-          }
-        })
-        .catch(() => setErrorMsg('Network error creating payment order.'))
-        .finally(() => setIsLoadingOrder(false));
     } catch {
-      setIsLoadingOrder(false);
       setErrorMsg('Invalid pending registration session.');
+    } finally {
+      setIsInitializing(false);
     }
   }, []);
 
-  const finalizeRegistration = async (paymentResult: {
-    paymentMode: 'live' | 'sandbox';
+  const verifyAndFinalizeRegistration = async (paymentResult: {
     razorpay_order_id: string;
     razorpay_payment_id: string;
-    razorpay_signature?: string;
+    razorpay_signature: string;
   }) => {
     if (!pending) return;
     setIsProcessing(true);
     setErrorMsg('');
 
     try {
-      const res = await fetch('/api/register', {
+      // Step 3: Verify HMAC-SHA256 payment signature on backend first
+      const verifyRes = await fetch('/api/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(paymentResult),
+      });
+      const verifyData = await verifyRes.json();
+
+      if (!verifyRes.ok || !verifyData.verified) {
+        setErrorMsg(
+          verifyData.error || 'Payment signature verification failed. Payment not confirmed.'
+        );
+        setIsProcessing(false);
+        return;
+      }
+
+      // Finalize squad registration, issue unique Team ID, and dispatch SMTP mail
+      const regRes = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           registration: pending.registration,
+          paymentMode: 'live',
           ...paymentResult,
         }),
       });
-      const data = await res.json();
+      const regData = await regRes.json();
 
-      if (!res.ok || !data.success) {
-        setErrorMsg(data.error || 'Failed to finalize squad registration.');
+      if (!regRes.ok || !regData.success) {
+        setErrorMsg(regData.error || 'Failed to finalize squad registration.');
         setIsProcessing(false);
         return;
       }
 
       const confirmed: ConfirmedRegistration = {
-        teamId: data.teamId,
-        paymentId: data.paymentId,
-        orderId: data.orderId,
+        teamId: regData.teamId,
+        paymentId: regData.paymentId,
+        orderId: regData.orderId,
         paymentStatus: 'CONFIRMED',
-        paymentMode: data.paymentMode,
-        amountInr: data.amountInr,
-        emailSent: data.emailSent,
-        emailStatusMessage: data.emailStatusMessage,
-        registeredAt: data.registeredAt,
-        registration: data.registration,
+        paymentMode: regData.paymentMode,
+        amountInr: regData.amountInr,
+        emailSent: regData.emailSent,
+        emailStatusMessage: regData.emailStatusMessage,
+        registeredAt: regData.registeredAt,
+        registration: regData.registration,
       };
 
       sessionStorage.setItem('chakravyuh_confirmed_team', JSON.stringify(confirmed));
@@ -126,63 +125,107 @@ export default function PaymentPage() {
 
       const targetPath = pending.returnPath || '/portal';
       router.push(
-        `${targetPath}?registration=success&teamId=${encodeURIComponent(data.teamId)}`
+        `${targetPath}?registration=success&teamId=${encodeURIComponent(regData.teamId)}`
       );
     } catch {
-      setErrorMsg('Network error finalizing registration.');
+      setErrorMsg('Network error verifying payment. Please contact support with your Payment ID.');
       setIsProcessing(false);
     }
   };
 
   const handlePayNow = async () => {
-    if (!pending || !orderInfo) return;
+    if (!pending) return;
     setErrorMsg('');
+    setIsProcessing(true);
 
-    if (orderInfo.mode === 'live' && orderInfo.keyId) {
-      if (!window.Razorpay || !razorpayLoaded) {
-        setErrorMsg('Razorpay SDK is still loading. Please try again in a moment.');
+    try {
+      // Step 1: Create Razorpay order from backend
+      const orderRes = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: Math.round(feeInr * 100),
+          currency: 'INR',
+          receipt: `rcpt_ckv2_${Date.now()}`,
+          teamName: pending.registration.teamName,
+        }),
+      });
+      const orderData = await orderRes.json();
+
+      if (!orderRes.ok || !orderData.order_id) {
+        setErrorMsg(orderData.error || 'Unable to create Razorpay order.');
+        setIsProcessing(false);
         return;
       }
 
+      const checkoutKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderData.keyId;
+      if (!checkoutKey) {
+        setErrorMsg('Razorpay public key is not configured.');
+        setIsProcessing(false);
+        return;
+      }
+
+      if (!window.Razorpay && !razorpayLoaded) {
+        setErrorMsg('Razorpay checkout script is still loading. Please try again in a second.');
+        setIsProcessing(false);
+        return;
+      }
+
+      if (!window.Razorpay) {
+        setErrorMsg('Razorpay SDK failed to load. Please refresh or disable ad-blockers.');
+        setIsProcessing(false);
+        return;
+      }
+
+      // Step 2: Open Razorpay Standard Checkout modal
       const rzp = new window.Razorpay({
-        key: orderInfo.keyId,
-        amount: orderInfo.amount,
-        currency: orderInfo.currency,
+        key: checkoutKey,
+        amount: orderData.amount,
+        currency: orderData.currency,
         name: 'CHAKRAVYUH 2.0',
         description: `Team Registration — ${pending.registration.teamName}`,
-        order_id: orderInfo.orderId,
+        order_id: orderData.order_id,
         prefill: {
           name: pending.registration.leader.name,
           email: pending.registration.leader.email,
           contact: pending.registration.leader.phone,
         },
+        notes: {
+          teamName: pending.registration.teamName,
+          collegeName: pending.registration.collegeName,
+        },
         theme: {
           color: '#3A1D0E',
+        },
+        modal: {
+          ondismiss: () => {
+            setIsProcessing(false);
+            setErrorMsg('Payment cancelled. Click Pay to retry whenever ready.');
+          },
         },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
-          await finalizeRegistration({
-            paymentMode: 'live',
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-          });
+          await verifyAndFinalizeRegistration(response);
         },
       });
-      rzp.open();
-      return;
-    }
 
-    // Sandbox confirmation when Razorpay keys aren't yet configured
-    await finalizeRegistration({
-      paymentMode: 'sandbox',
-      razorpay_order_id: orderInfo.orderId,
-      razorpay_payment_id: `pay_sandbox_${Date.now()}`,
-      razorpay_signature: 'sandbox_verified',
-    });
+      rzp.on('payment.failed', (response) => {
+        setIsProcessing(false);
+        const reason =
+          response?.error?.description ||
+          response?.error?.reason ||
+          'Payment failed in Razorpay checkout.';
+        setErrorMsg(`Payment failed: ${reason}`);
+      });
+
+      rzp.open();
+    } catch {
+      setErrorMsg('Network error initiating Razorpay checkout.');
+      setIsProcessing(false);
+    }
   };
 
   const selectedPS = SITE_CONFIG.PROBLEM_STATEMENTS.find(
@@ -214,7 +257,7 @@ export default function PaymentPage() {
               CHAKRAVYUH 2.0 · RAZORPAY CHECKOUT
             </h1>
             <p className="text-xs text-cream-parchment/75">
-              Secure Squad Registration Payment Gateway
+              Razorpay Standard Web Checkout
             </p>
           </div>
         </div>
@@ -230,10 +273,10 @@ export default function PaymentPage() {
 
       {/* Main Checkout Card */}
       <main className="max-w-xl w-full mx-auto my-8">
-        {isLoadingOrder ? (
+        {isInitializing ? (
           <div className="bg-cream-parchment text-navy-ink border-4 border-gold-rich rounded-2xl p-8 flex flex-col items-center gap-3 text-center">
             <Loader2 className="w-8 h-8 text-bronze-brown animate-spin" />
-            <p className="font-headline font-bold">Initializing Razorpay Checkout...</p>
+            <p className="font-headline font-bold">Loading Registration Session...</p>
           </div>
         ) : !pending ? (
           <div className="bg-cream-parchment text-navy-ink border-4 border-gold-rich rounded-2xl p-8 flex flex-col items-center gap-4 text-center">
@@ -256,9 +299,7 @@ export default function PaymentPage() {
                 <ShieldCheck className="w-6 h-6 text-gold-highlight" />
                 <div>
                   <span className="font-label text-[11px] uppercase tracking-widest text-gold-highlight font-bold block">
-                    {orderInfo?.mode === 'live'
-                      ? 'Razorpay Live Gateway'
-                      : 'Razorpay Sandbox Checkout'}
+                    Razorpay Verified Checkout
                   </span>
                   <span className="font-headline text-base font-bold">
                     {pending.registration.teamName}
@@ -270,7 +311,7 @@ export default function PaymentPage() {
                   Amount Payable
                 </span>
                 <span className="font-display text-2xl font-black text-gold-highlight">
-                  ₹{orderInfo?.amountInr ?? 400}
+                  ₹{feeInr}
                 </span>
               </div>
             </div>
@@ -292,15 +333,9 @@ export default function PaymentPage() {
                 </p>
                 <p>
                   <strong className="text-bronze-brown">Squad Size:</strong>{' '}
-                  {pending.registration.teamSize} Warriors (Order: {orderInfo?.orderId})
+                  {pending.registration.teamSize} Warriors
                 </p>
               </div>
-
-              {orderInfo?.mode === 'sandbox' && (
-                <div className="bg-amber-50 border border-gold-rich rounded-lg px-4 py-3 text-xs text-dark-chocolate">
-                  <strong>Sandbox Test Mode:</strong> Live Razorpay API keys are not yet configured in <code>.env.local</code>. Confirming payment here generates your Unique Team ID, triggers SMTP confirmation email (if SMTP is configured), and redirects back to the landing page.
-                </div>
-              )}
 
               {errorMsg && (
                 <div className="bg-red-50 border border-red-400 text-red-800 rounded-lg px-4 py-2.5 text-xs font-bold flex items-center gap-2">
@@ -318,16 +353,12 @@ export default function PaymentPage() {
                 {isProcessing ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Confirming Payment &amp; Generating Team ID...</span>
+                    <span>Opening Razorpay / Verifying...</span>
                   </>
                 ) : (
                   <>
                     <CreditCard className="w-5 h-5" />
-                    <span>
-                      {orderInfo?.mode === 'live'
-                        ? `Pay ₹${orderInfo.amountInr} with Razorpay`
-                        : `Confirm Payment (₹${orderInfo?.amountInr ?? 400})`}
-                    </span>
+                    <span>Pay ₹{feeInr} with Razorpay</span>
                     <CheckCircle2 className="w-5 h-5" />
                   </>
                 )}
@@ -338,7 +369,7 @@ export default function PaymentPage() {
       </main>
 
       <footer className="max-w-3xl w-full mx-auto text-center text-xs text-cream-parchment/60 pt-4 border-t border-gold-rich/20">
-        Encrypted Payment &amp; Instant Team ID Consecration · Chakravyuh 2.0
+        Powered by Razorpay Standard Checkout · Chakravyuh 2.0
       </footer>
     </div>
   );

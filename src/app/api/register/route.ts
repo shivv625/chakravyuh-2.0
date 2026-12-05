@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { registrationPayloadSchema } from '@/lib/registration';
+import { verifyRazorpaySignature } from '@/lib/razorpay';
 import { SITE_CONFIG } from '@/content/site';
 
 const registerRequestSchema = z.object({
@@ -143,21 +144,21 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = registerRequestSchema.parse(body);
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (parsed.paymentMode === 'live') {
-      if (!keySecret || !parsed.razorpay_signature) {
+      if (!parsed.razorpay_signature) {
         return NextResponse.json(
           { success: false, error: 'Missing payment verification signature.' },
           { status: 400 }
         );
       }
 
-      const expectedSig = crypto
-        .createHmac('sha256', keySecret)
-        .update(`${parsed.razorpay_order_id}|${parsed.razorpay_payment_id}`)
-        .digest('hex');
+      const verified = verifyRazorpaySignature({
+        orderId: parsed.razorpay_order_id,
+        paymentId: parsed.razorpay_payment_id,
+        signature: parsed.razorpay_signature,
+      });
 
-      if (expectedSig !== parsed.razorpay_signature) {
+      if (!verified) {
         return NextResponse.json(
           { success: false, error: 'Invalid Razorpay payment signature.' },
           { status: 400 }
