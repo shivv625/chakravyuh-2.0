@@ -146,10 +146,10 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
         }}
       >
         {/* Sticky Screen Viewport Frame - Fits completely inside even compact laptop viewports without clipping bottom */}
-        <div className="sticky top-16 md:top-[74px] h-[calc(100vh-4rem)] md:h-[calc(100vh-4.75rem)] max-h-[820px] flex flex-col justify-center overflow-hidden py-1.5 md:py-2.5">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 w-full flex flex-col gap-2 md:gap-2.5 h-full min-h-0 justify-between">
+        <div className="sticky top-16 md:top-[70px] h-[calc(100vh-4rem)] md:h-[calc(100vh-4.375rem)] max-h-[820px] flex flex-col justify-center overflow-hidden py-1 md:py-2">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 w-full flex flex-col gap-1.5 md:gap-2 h-full min-h-0 justify-between">
           {/* Section Header with Live Scroll Tracker */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 border-b border-gold-rich/40 pb-1.5 shrink-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 border-b border-gold-rich/40 pb-1 shrink-0">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-label text-label-xs uppercase text-bronze-brown font-bold tracking-widest">
@@ -197,7 +197,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
           </div>
 
           {/* Master-Detail 5+7 Fixed Showcase */}
-          <div className="flex-1 min-h-0 bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-3 md:p-4 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4 items-stretch overflow-hidden">
+          <div className="flex-1 min-h-0 bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-2.5 md:p-3.5 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4 items-stretch overflow-hidden">
             {/* Left 5 Cols: 5 Interactive PS Selector Cards */}
             <div
               className="lg:col-span-5 flex flex-col gap-1.5 md:gap-2 h-full min-h-0 select-none"
@@ -304,7 +304,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
               <span className="absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-gold-rich/80 pointer-events-none z-20" />
 
               {/* Top Ancient Manuscript Cylindrical Roller Rod */}
-              <div className="relative px-3 pt-1.5 pb-1 flex items-center justify-between z-20 shrink-0">
+              <div className="relative px-3 pt-1 pb-0.5 flex items-center justify-between z-20 shrink-0">
                 <div className="w-2.5 h-3 sm:h-3.5 rounded-l bg-gradient-to-r from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
                 <div className="flex-1 h-2 sm:h-2.5 mx-0.5 rounded-full bg-gradient-to-b from-[#F2B84B] via-[#FFF3D1] to-[#8B4513] border border-[#5C2E0B] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_4px_rgba(0,0,0,0.3)] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-gold-shimmer" />
@@ -315,7 +315,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
               {/* Inner Dynamic Manuscript Content */}
               <div
                 key={currentPS.id}
-                className="flex-1 flex flex-col justify-between relative z-10 transition-all duration-300 ease-out min-h-0"
+                className="flex-1 flex flex-col justify-between relative z-10 transition-all duration-300 ease-out min-h-0 overflow-hidden"
               >
                 {/* 1. Horizontal Concept Art Banner (+15px taller for crisp artwork framing without clipping bottom) */}
                 <div className="relative h-[127px] sm:h-[143px] md:h-[calc(18vh+15px)] md:min-h-[131px] md:max-h-[163px] w-full overflow-hidden border-y border-gold-rich/70 bg-dark-chocolate shrink-0 shadow-sm">
@@ -350,29 +350,29 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                 </div>
 
                 {/* 2. Text Content & Challenge Scope on Light Ancient Parchment */}
-                <div className="px-3.5 py-2 sm:px-4 sm:py-2.5 md:px-5 md:py-3 flex-1 flex flex-col justify-between gap-1.5 min-h-0">
-                  <div className="flex flex-col gap-0.5">
+                <div className="px-3.5 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 flex-1 flex flex-col justify-between gap-1 min-h-0 overflow-y-auto">
+                  <div className="flex flex-col gap-0.5 shrink-0">
                     {/* 1-Line PS Heading in Rich Dark Chocolate Calligraphic Ink */}
                     <h3 className="font-display text-base sm:text-lg md:text-xl text-dark-chocolate font-black leading-tight truncate drop-shadow-xs">
-                      {currentPS.heading}
+                      {currentPS.spotlightHeading || currentPS.heading}
                     </h3>
 
                     {/* Brief Description */}
-                    <p className="font-body text-xs sm:text-[13px] text-navy-ink font-semibold leading-snug line-clamp-2">
+                    <p className="font-body text-xs sm:text-[13px] text-navy-ink font-semibold leading-snug line-clamp-3">
                       {currentPS.brief}
                     </p>
                   </div>
 
                   {/* Key Technical Objectives Box: Inscribed on Cream Parchment Tablet with High Contrast */}
-                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 md:py-3 shrink-0 shadow-xs backdrop-blur-xs">
-                    <span className="font-label text-[11px] sm:text-xs uppercase text-bronze-brown block mb-1.5 font-black tracking-wider">
+                  <div className="bg-cream-parchment/95 border-2 border-gold-rich/60 rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 shrink-0 shadow-xs backdrop-blur-xs">
+                    <span className="font-label text-[11px] sm:text-xs uppercase text-bronze-brown block mb-1 font-black tracking-wider">
                       Key Technical Objectives &amp; Scope
                     </span>
-                    <ul className="font-body text-xs sm:text-[13px] md:text-sm text-navy-ink flex flex-col gap-1 sm:gap-1.5 font-bold leading-snug">
+                    <ul className="font-body text-xs sm:text-[12.5px] md:text-[13px] text-navy-ink flex flex-col gap-0.5 font-bold leading-snug">
                       {currentPS.challengePrompts.map((prompt, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <span className="text-burnt-orange font-black text-base leading-none mt-0.5">•</span>
-                          <span className="line-clamp-1">{prompt}</span>
+                          <span className="text-burnt-orange font-black text-base leading-none mt-0.5 shrink-0">•</span>
+                          <span>{prompt}</span>
                         </li>
                       ))}
                     </ul>
@@ -409,7 +409,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
               </div>
 
               {/* Bottom Ancient Manuscript Cylindrical Roller Rod */}
-              <div className="relative px-3 pb-1.5 pt-1 flex items-center justify-between z-20 shrink-0">
+              <div className="relative px-3 pb-1 pt-0.5 flex items-center justify-between z-20 shrink-0">
                 <div className="w-2.5 h-3 sm:h-3.5 rounded-l bg-gradient-to-r from-[#8B4513] via-[#D9961F] to-[#F2B84B] border border-dark-chocolate/50 shadow-xs shrink-0" />
                 <div className="flex-1 h-2 sm:h-2.5 mx-0.5 rounded-full bg-gradient-to-b from-[#F2B84B] via-[#FFF3D1] to-[#8B4513] border border-[#5C2E0B] shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_2px_4px_rgba(0,0,0,0.3)] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />

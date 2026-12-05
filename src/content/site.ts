@@ -42,6 +42,7 @@ export interface ProblemStatement {
   id: string;
   code: string;
   heading: string;
+  spotlightHeading?: string;
   domain: string;
   astraCode: string;
   subtitle: string;
@@ -290,22 +291,25 @@ export const SITE_CONFIG = {
     {
       id: "ps-01",
       code: "PS 01",
-      heading: "Autonomous Multi-Agent Defense Swarm",
-      domain: "AI & Machine Learning",
+      heading: "AI-Powered Predictive Infrastructure Digital Twin",
+      spotlightHeading: "Intelligent Infrastructure Digital Twin",
+      domain: "AI, Simulation & Digital Twin",
       astraCode: "Astra 01",
-      subtitle: "Brahmashira · Autonomous Defense",
-      brief: "Build an autonomous multi-agent framework for real-time anomaly detection, cross-sensor telemetry analysis, and automated threat mitigation across mission-critical networks.",
+      subtitle: "Astra 01 · Predictive Infrastructure Resilience",
+      brief: "Build an AI-powered digital twin of critical infrastructure that continuously monitors asset health, detects hidden anomalies, predicts potential failures, and simulates future scenarios to enable proactive maintenance and prevent critical failures.",
       challengePrompts: [
-        "Multi-agent coordination protocol with decentralized consensus under high network jitter",
-        "Real-time multimodal telemetry anomaly detection with under 200ms inference",
-        "Self-healing recovery playbooks with cryptographic audit trails and human override",
+        "Real-time multi-sensor telemetry integration and digital twin state synchronization.",
+        "AI-driven anomaly detection, fault diagnosis, and component health monitoring.",
+        "Predictive failure analysis with degradation forecasting and Remaining Useful Life (RUL) estimation.",
+        "What-if simulations for changing loads, environmental conditions, and component degradation.",
+        "Intelligent maintenance recommendations with measurable prediction accuracy and risk assessment.",
       ],
-      tags: ["Multi-Agent", "GenAI", "Cyber Defense"],
-      image: "/assets/track_aiml.jpg",
-      alt: "Radiant golden cyber chakra core with neural data strands",
+      tags: ["Digital Twin", "Predictive AI", "Simulation"],
+      image: "/assets/track_digital_twin.jpg",
+      alt: "Engineer inspecting holographic digital twin telemetry of electrical power substation transformer",
       driveLink: "https://drive.google.com/drive/folders/1yZ8N-chakravyuh2-ps-aiml?usp=sharing",
       difficulty: "Advanced",
-      deliverable: "Working Agent Swarm Prototype + Architecture Spec + Live Pitch",
+      deliverable: "Working Digital Twin Prototype + Predictive AI Model + Simulation Dashboard",
     },
     {
       id: "ps-02",
