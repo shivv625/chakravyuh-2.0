@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   BrainCircuit,
   ShieldCheck,
-  Landmark,
+  Compass,
   HeartPulse,
   Globe,
   ChevronRight,
@@ -41,7 +41,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
       case 'ps-02':
         return <ShieldCheck className="w-4 h-4 text-gold-highlight" />;
       case 'ps-03':
-        return <Landmark className="w-4 h-4 text-gold-highlight" />;
+        return <Compass className="w-4 h-4 text-gold-highlight" />;
       case 'ps-04':
         return <HeartPulse className="w-4 h-4 text-gold-highlight" />;
       case 'ps-05':
