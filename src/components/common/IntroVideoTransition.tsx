@@ -48,12 +48,12 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
       return;
     }
 
-    // Safety timeout: Trimmed video is 6.1s. Transition automatically after 7.5s if not already ended.
+    // Safety timeout: 8s video. Transition automatically after 11s if not already ended.
     const safetyTimer = setTimeout(() => {
       if (!exitTriggeredRef.current) {
         triggerExit();
       }
-    }, 7500);
+    }, 11000);
 
     // Guaranteed autoplay on all mobile & desktop browsers
     if (videoRef.current) {
