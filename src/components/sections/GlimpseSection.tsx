@@ -7,35 +7,35 @@ import { Trophy, Users, Clock, Award, History } from 'lucide-react';
 const CHAKRAVYUH_1_IMAGES: TiltedGridImage[] = [
   {
     src: '/assets/glimpse/glimpse_1.jpg',
-    alt: 'Mentors, faculty evaluators, and engineering teams reviewing hardware prototype circuits at Chakravyuh 1.0',
+    alt: 'Participants testing a wearable microcontroller and sensor headgear prototype at Chakravyuh 1.0',
   },
   {
     src: '/assets/glimpse/glimpse_2.jpg',
-    alt: 'Packed hackathon hall with student teams coding overnight under Chakravyuh 1.0 organizing leadership',
+    alt: 'Full hackathon hall with student teams collaborating at round tables during Chakravyuh 1.0',
   },
   {
     src: '/assets/glimpse/glimpse_3.jpg',
-    alt: 'Grand organizing committee, conveners, student leads, and dignitaries outside GITA Autonomous College',
+    alt: 'Jury members and organizers felicitated on stage at Chakravyuh 1.0',
   },
   {
     src: '/assets/glimpse/glimpse_4.jpg',
-    alt: 'Inspirational keynote address by patron and academic leaders at the Chakravyuh 1.0 inauguration podium',
+    alt: 'Faculty coordinators and dignitaries posing outside GITA Autonomous College at Chakravyuh 1.0',
   },
   {
     src: '/assets/glimpse/glimpse_5.jpg',
-    alt: 'Champion participants posing with the iconic Chakravyuh 1.0 veena trophy and All India National Hackathon banner',
+    alt: '2nd Runner-Up Team Phoenix receiving the ₹20,000 prize cheque and certificate at Chakravyuh 1.0',
   },
   {
     src: '/assets/glimpse/glimpse_6.jpg',
-    alt: 'High-intensity team collaboration across laptops during the 24-hour sprint at Chakravyuh 1.0',
+    alt: '1st Runner-Up Team Innovastra receiving the ₹30,000 prize cheque and certificate at Chakravyuh 1.0',
   },
   {
     src: '/assets/glimpse/glimpse_7.jpg',
-    alt: 'Distinguished university guests and college leadership arriving for the Chakravyuh 1.0 opening ceremony',
+    alt: 'College leadership and distinguished guests presenting a framed memento on the Chakravyuh 1.0 stage',
   },
   {
     src: '/assets/glimpse/glimpse_8.jpg',
-    alt: 'Dignitaries on dais during inaugural ceremonial lamp lighting for the national hackathon',
+    alt: 'Participants enjoying campus hospitality and meals outdoors during Chakravyuh 1.0',
   },
 ];
 

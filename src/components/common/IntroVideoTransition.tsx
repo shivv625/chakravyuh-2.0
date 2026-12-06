@@ -13,8 +13,8 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
   const [mounted, setMounted] = useState(true);
   const [exiting, setExiting] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [progress, setProgress] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const userMutedRef = useRef(false);
   const exitTriggeredRef = useRef(false);
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -118,10 +118,10 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
   };
 
   const handleTimeUpdate = () => {
-    if (!videoRef.current) return;
+    if (!videoRef.current || !progressBarRef.current) return;
     const { currentTime, duration } = videoRef.current;
     if (duration > 0) {
-      setProgress((currentTime / duration) * 100);
+      progressBarRef.current.style.width = `${(currentTime / duration) * 100}%`;
     }
   };
 
@@ -185,7 +185,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
 
       {/* 4. Top Floating Bar (Branding + Video Audio Controls) */}
       <div className="absolute top-5 inset-x-0 z-20 flex items-center justify-between px-5 sm:px-8 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2 px-4 py-1.5 rounded-full bg-dark-chocolate/90 border border-gold-rich/80 shadow-lg backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center gap-2 px-4 py-1.5 rounded-full bg-dark-chocolate/95 border border-gold-rich/80 shadow-lg">
           <span className="font-label text-xs uppercase tracking-widest text-gold-highlight font-bold">
             CHAKRAVYUH 2.0 · ARENA KICKOFF
           </span>
@@ -195,7 +195,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
           type="button"
           onClick={toggleSound}
           aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
-          className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-chocolate/90 hover:bg-bronze-brown border border-gold-rich/80 text-gold-highlight backdrop-blur-md transition-all shadow-lg group cursor-pointer"
+          className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-chocolate/95 hover:bg-bronze-brown border border-gold-rich/80 text-gold-highlight transition-all shadow-lg group cursor-pointer"
         >
           {isMuted ? (
             <>
@@ -227,7 +227,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
             e.stopPropagation();
             triggerExit(true);
           }}
-          className="pointer-events-auto ml-auto inline-flex items-center gap-2.5 px-6 py-2.5 bg-dark-chocolate/95 hover:bg-gold-highlight hover:text-dark-chocolate text-gold-highlight border-2 border-gold-rich ribbon-pill font-label text-xs sm:text-sm uppercase tracking-widest font-bold shadow-2xl transition-all duration-300 cursor-pointer backdrop-blur-md hover:scale-105 active:scale-95"
+          className="pointer-events-auto ml-auto inline-flex items-center gap-2.5 px-6 py-2.5 bg-dark-chocolate/95 hover:bg-gold-highlight hover:text-dark-chocolate text-gold-highlight border-2 border-gold-rich ribbon-pill font-label text-xs sm:text-sm uppercase tracking-widest font-bold shadow-2xl transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95"
         >
           <span>Skip Intro</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -237,8 +237,9 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
       {/* 6. Glowing Gold Edge Progress Bar */}
       <div className="absolute bottom-0 inset-x-0 h-1.5 bg-black/80 z-30 overflow-hidden">
         <div
+          ref={progressBarRef}
           className="h-full bg-gradient-to-r from-saffron via-gold-highlight to-gold-rich transition-all duration-150 ease-linear shadow-[0_0_10px_#F2B84B]"
-          style={{ width: `${progress}%` }}
+          style={{ width: '0%' }}
         />
       </div>
     </div>
