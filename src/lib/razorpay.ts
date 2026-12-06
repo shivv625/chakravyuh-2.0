@@ -7,8 +7,8 @@ export interface RazorpayConfig {
 }
 
 export function getRazorpayConfig(): RazorpayConfig | null {
-  const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
+  const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
   if (!keyId || !keySecret) return null;
   return { keyId, keySecret };
 }
@@ -16,10 +16,12 @@ export function getRazorpayConfig(): RazorpayConfig | null {
 export function getRazorpayClient(): { client: Razorpay; config: RazorpayConfig } {
   const config = getRazorpayConfig();
   if (!config) {
-    const authErr = new Error('Razorpay API credentials are missing or invalid.') as Error & {
+    const authErr = new Error('Razorpay API credentials are missing in environment variables.') as Error & {
       statusCode?: number;
+      code?: string;
     };
     authErr.statusCode = 401;
+    authErr.code = 'MISSING_CREDENTIALS';
     throw authErr;
   }
 
@@ -36,7 +38,7 @@ export function verifyRazorpaySignature(params: {
   paymentId: string;
   signature: string;
 }): boolean {
-  const secret = process.env.RAZORPAY_KEY_SECRET;
+  const secret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
   if (!secret || !params.orderId || !params.paymentId || !params.signature) {
     return false;
   }

@@ -131,6 +131,7 @@ export const SITE_CONFIG = {
   DOCUMENTS: {
     RULEBOOK_PDF_URL: "/rulebook.pdf", // Placeholder in public/rulebook.pdf
     SPONSORSHIP_BROCHURE_URL: "/sponsorship-brochure.pdf",
+    BROCHURE_URL: "https://drive.google.com/drive/folders/1f4F0OjmPFtDey511NOAwlKqXQM6pqeGM?usp=drive_link",
     PS_DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1yZ8N-chakravyuh2-ps-docs?usp=sharing",
   },
 

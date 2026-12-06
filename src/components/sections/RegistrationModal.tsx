@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { SITE_CONFIG } from '@/content/site';
 import { RibbonButton } from '@/components/common/RibbonButton';
 import {
+  getRegistrationFeeBreakdown,
   isValidEmail,
   isValidGithub,
   isValidPhone,
@@ -24,6 +25,7 @@ import {
   Check,
   Mail,
   AlertCircle,
+  ExternalLink,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -52,10 +54,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [copiedId, setCopiedId] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
-  const feeInr = Math.max(
-    1,
-    Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR || 400)
-  );
+  const { baseFeeInr, gstInr, totalInr } = getRegistrationFeeBreakdown();
 
   const [form, setForm] = useState<RegistrationPayload>({
     // Step 1: Team Name, College Name, PS Dropdown, Team Size
@@ -82,7 +81,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   // Jump automatically to Step 6 confirmation view if returning from payment, or Step 1 on fresh open
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setIsRedirecting(false);
+      return;
+    }
     if (confirmedData) {
       setStep(6);
       try {
@@ -807,7 +809,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   </span>
                 </div>
                 <span className="font-headline text-xl font-black text-gold-highlight">
-                  ₹{feeInr}
+                  ₹{baseFeeInr}
                 </span>
               </div>
 
@@ -821,10 +823,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <p>
                   <strong className="text-gold-highlight">Leader Email (SMTP Receipt):</strong> {form.leader.email}
                 </p>
+                <p>
+                  <strong className="text-gold-highlight">Fee Breakdown:</strong> ₹{baseFeeInr} Registration Fee{gstInr > 0 ? ` + ₹${gstInr} GST = ₹${totalInr} Total on Razorpay` : ''}
+                </p>
               </div>
 
               <div className="bg-bronze-brown/40 border border-gold-rich/40 rounded-lg p-3 text-xs text-cream-parchment/85">
-                Clicking <strong>Register Now</strong> below redirects you to the Razorpay payment gateway. After payment confirmation, you will return automatically with your unique <strong>Team ID</strong> and an SMTP confirmation email.
+                Clicking <strong>Pay ₹{baseFeeInr}</strong> below redirects you directly to Razorpay ({gstInr > 0 ? `₹${totalInr} including ₹${gstInr} GST` : `₹${totalInr}`}). After payment confirmation, you will return automatically with your unique <strong>Team ID</strong> and personalized emails sent to all participants.
               </div>
             </div>
 
@@ -846,7 +851,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 size="lg"
                 icon={<Shield className="w-5 h-5" />}
               >
-                {isRedirecting ? 'Redirecting to Razorpay...' : 'Register Now'}
+                {isRedirecting ? 'Redirecting to Razorpay...' : `Pay ₹${baseFeeInr}`}
               </RibbonButton>
             </div>
           </div>
@@ -936,6 +941,63 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                     </li>
                   ))}
                 </ul>
+              </div>
+            </div>
+
+            {/* Brochure & Official Social Handles Card */}
+            <div className="w-full bg-dark-chocolate text-cream-parchment border-2 border-gold-rich rounded-xl p-4 flex flex-col gap-3 text-center">
+              <div className="flex flex-col gap-1">
+                <span className="font-label text-[11px] uppercase tracking-widest text-gold-highlight font-bold">
+                  Official Brochure &amp; Community Channels
+                </span>
+                <p className="text-xs text-cream-parchment/85">
+                  Download the Chakravyuh 2.0 brochure and connect with our official channels for announcements.
+                </p>
+              </div>
+
+              <a
+                href={SITE_CONFIG.DOCUMENTS.BROCHURE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-gold-highlight via-gold-rich to-gold-highlight text-dark-chocolate font-headline text-xs uppercase font-black tracking-wider hover:brightness-105 transition-all shadow-md"
+              >
+                <span>Open Official Brochure</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <a
+                  href={SITE_CONFIG.COMMUNITIES.WHATSAPP_JOIN_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-md bg-[#25D366] text-[#0A2914] text-xs font-bold hover:brightness-105 transition-all"
+                >
+                  WhatsApp Community
+                </a>
+                <a
+                  href={SITE_CONFIG.COMMUNITIES.INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-md bg-[#E1306C] text-white text-xs font-bold hover:brightness-105 transition-all"
+                >
+                  Instagram
+                </a>
+                <a
+                  href={SITE_CONFIG.COMMUNITIES.LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-md bg-[#0A66C2] text-white text-xs font-bold hover:brightness-105 transition-all"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href={SITE_CONFIG.COMMUNITIES.GITHUB_ORG_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-md bg-bronze-brown border border-gold-rich/60 text-gold-highlight text-xs font-bold hover:bg-bronze-brown/80 transition-all"
+                >
+                  GitHub
+                </a>
               </div>
             </div>
 

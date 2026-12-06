@@ -1,17 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getRazorpayClient } from '@/lib/razorpay';
+import { getRegistrationFeeBreakdown } from '@/lib/registration';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
 
-    const defaultInr = Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR || 400);
-    const rawAmount =
-      body.amount !== undefined && body.amount !== null
-        ? Number(body.amount)
-        : Math.round(defaultInr * 100);
+    const fee = getRegistrationFeeBreakdown();
+    const amountPaise = fee.totalPaise;
 
-    if (!Number.isFinite(rawAmount) || Math.round(rawAmount) < 100) {
+    if (!Number.isFinite(amountPaise) || amountPaise < 100) {
       return NextResponse.json(
         {
           success: false,
@@ -21,7 +19,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const amountPaise = Math.round(rawAmount);
     const currency = typeof body.currency === 'string' && body.currency.trim()
       ? body.currency.trim().toUpperCase()
       : 'INR';
@@ -39,6 +36,9 @@ export async function POST(request: Request) {
       notes: {
         teamName,
         event: 'Chakravyuh 2.0',
+        baseFeeInr: String(fee.baseFeeInr),
+        gstInr: String(fee.gstInr),
+        totalInr: String(fee.totalInr),
       },
     });
 
@@ -49,18 +49,24 @@ export async function POST(request: Request) {
       orderId: order.id,
       amount: Number(order.amount),
       amountInr: Number(order.amount) / 100,
+      baseFeeInr: fee.baseFeeInr,
+      gstInr: fee.gstInr,
       currency: order.currency,
       keyId: config.keyId,
     });
   } catch (err: unknown) {
-    const errorObj = err as { statusCode?: number; error?: { description?: string }; message?: string };
+    const errorObj = err as { statusCode?: number; code?: string; error?: { description?: string }; message?: string };
     const statusCode = errorObj?.statusCode;
 
     if (statusCode === 401) {
+      const message =
+        errorObj?.code === 'MISSING_CREDENTIALS'
+          ? 'Razorpay API credentials are missing. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local and restart the server.'
+          : 'Razorpay authentication failed. Verify that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local are an active matching pair from your Razorpay Dashboard, then restart the server.';
       return NextResponse.json(
         {
           success: false,
-          error: 'Razorpay authentication failed. Verify API credentials.',
+          error: message,
         },
         { status: 401 }
       );

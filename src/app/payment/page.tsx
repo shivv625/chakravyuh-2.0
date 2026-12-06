@@ -7,6 +7,7 @@ import Image from 'next/image';
 import Script from 'next/script';
 import { SITE_CONFIG } from '@/content/site';
 import {
+  getRegistrationFeeBreakdown,
   RegistrationPayload,
   ConfirmedRegistration,
 } from '@/lib/registration';
@@ -44,11 +45,9 @@ export default function PaymentPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const hasAutoOpenedRef = useRef(false);
+  const isOpeningRef = useRef(false);
 
-  const feeInr = Math.max(
-    1,
-    Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR || 400)
-  );
+  const { baseFeeInr, gstInr, totalInr, totalPaise } = getRegistrationFeeBreakdown();
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.Razorpay) {
@@ -128,7 +127,7 @@ export default function PaymentPage() {
         sessionStorage.setItem('chakravyuh_intro_shown', 'true');
         sessionStorage.removeItem('chakravyuh_pending_registration');
 
-        const targetPath = pending.returnPath || '/portal';
+        const targetPath = pending.returnPath && pending.returnPath !== '/' ? pending.returnPath : '/portal';
         router.push(
           `${targetPath}?registration=success&teamId=${encodeURIComponent(regData.teamId)}`
         );
@@ -140,18 +139,67 @@ export default function PaymentPage() {
     [pending, router]
   );
 
+  const ensureRazorpayScript = useCallback(async (): Promise<boolean> => {
+    if (typeof window === 'undefined') return false;
+    if (window.Razorpay) {
+      setRazorpayLoaded(true);
+      return true;
+    }
+
+    return new Promise((resolve) => {
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+      );
+      if (existing) {
+        if (window.Razorpay) {
+          setRazorpayLoaded(true);
+          resolve(true);
+          return;
+        }
+        const onLoad = () => {
+          setRazorpayLoaded(Boolean(window.Razorpay));
+          resolve(Boolean(window.Razorpay));
+        };
+        const onErr = () => resolve(false);
+        existing.addEventListener('load', onLoad, { once: true });
+        existing.addEventListener('error', onErr, { once: true });
+        setTimeout(() => resolve(Boolean(window.Razorpay)), 4000);
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => {
+        setRazorpayLoaded(Boolean(window.Razorpay));
+        resolve(Boolean(window.Razorpay));
+      };
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }, []);
+
   const handlePayNow = useCallback(async () => {
-    if (!pending) return;
+    if (!pending || isOpeningRef.current) return;
+    isOpeningRef.current = true;
     setErrorMsg('');
     setIsProcessing(true);
 
     try {
+      const sdkReady = await ensureRazorpayScript();
+      if (!sdkReady || !window.Razorpay) {
+        setErrorMsg('Razorpay SDK failed to load. Please disable ad-blockers and try again.');
+        setIsProcessing(false);
+        isOpeningRef.current = false;
+        return;
+      }
+
       // Step 1: Create Razorpay order from backend
       const orderRes = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: Math.round(feeInr * 100),
+          amount: totalPaise,
           currency: 'INR',
           receipt: `rcpt_ckv2_${Date.now()}`,
           teamName: pending.registration.teamName,
@@ -162,50 +210,54 @@ export default function PaymentPage() {
       if (!orderRes.ok || !orderData.order_id) {
         setErrorMsg(orderData.error || 'Unable to create Razorpay order.');
         setIsProcessing(false);
+        isOpeningRef.current = false;
         return;
       }
 
-      const checkoutKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderData.keyId;
+      // Always prefer the exact key returned by the order-creation endpoint so key and order_id never mismatch
+      const checkoutKey = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
       if (!checkoutKey) {
         setErrorMsg('Razorpay public key is not configured.');
         setIsProcessing(false);
+        isOpeningRef.current = false;
         return;
       }
 
-      if (!window.Razorpay && !razorpayLoaded) {
-        setErrorMsg('Razorpay checkout script is still loading. Please try again in a second.');
-        setIsProcessing(false);
-        return;
-      }
-
-      if (!window.Razorpay) {
-        setErrorMsg('Razorpay SDK failed to load. Please refresh or disable ad-blockers.');
-        setIsProcessing(false);
-        return;
-      }
+      const rawPhone = pending.registration.leader.phone.replace(/\D/g, '');
+      const normalizedContact =
+        rawPhone.length === 10 ? `+91${rawPhone}` : pending.registration.leader.phone;
 
       // Step 2: Open Razorpay Standard Checkout modal
+      const checkoutDescription =
+        gstInr > 0
+          ? `Team Registration (₹${baseFeeInr} + ₹${gstInr} GST) — ${pending.registration.teamName}`
+          : `Team Registration — ${pending.registration.teamName}`;
+
       const rzp = new window.Razorpay({
         key: checkoutKey,
         amount: orderData.amount,
         currency: orderData.currency,
         name: 'CHAKRAVYUH 2.0',
-        description: `Team Registration — ${pending.registration.teamName}`,
+        description: checkoutDescription,
         order_id: orderData.order_id,
         prefill: {
           name: pending.registration.leader.name,
           email: pending.registration.leader.email,
-          contact: pending.registration.leader.phone,
+          contact: normalizedContact,
         },
         notes: {
           teamName: pending.registration.teamName,
           collegeName: pending.registration.collegeName,
+          registrationFee: `₹${baseFeeInr}`,
+          gst: `₹${gstInr}`,
+          totalPayable: `₹${totalInr}`,
         },
         theme: {
           color: '#3A1D0E',
         },
         modal: {
           ondismiss: () => {
+            isOpeningRef.current = false;
             setIsProcessing(false);
             setErrorMsg('Payment cancelled. Click Pay to retry whenever ready.');
           },
@@ -215,11 +267,13 @@ export default function PaymentPage() {
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          isOpeningRef.current = false;
           await verifyAndFinalizeRegistration(response);
         },
       });
 
       rzp.on('payment.failed', (response) => {
+        isOpeningRef.current = false;
         setIsProcessing(false);
         const reason =
           response?.error?.description ||
@@ -230,10 +284,11 @@ export default function PaymentPage() {
 
       rzp.open();
     } catch {
+      isOpeningRef.current = false;
       setErrorMsg('Network error initiating Razorpay checkout.');
       setIsProcessing(false);
     }
-  }, [feeInr, pending, razorpayLoaded, verifyAndFinalizeRegistration]);
+  }, [baseFeeInr, ensureRazorpayScript, gstInr, pending, totalInr, totalPaise, verifyAndFinalizeRegistration]);
 
   // Auto-open Razorpay Checkout cleanly as soon as the user arrives on /payment
   useEffect(() => {
@@ -253,6 +308,10 @@ export default function PaymentPage() {
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
         onLoad={() => setRazorpayLoaded(true)}
+        onReady={() => setRazorpayLoaded(true)}
+        onError={() =>
+          setErrorMsg('Failed to load Razorpay Checkout script. Please disable any ad-blocker and refresh.')
+        }
       />
 
       {/* Header */}
@@ -326,8 +385,13 @@ export default function PaymentPage() {
                   Amount Payable
                 </span>
                 <span className="font-display text-2xl font-black text-gold-highlight">
-                  ₹{feeInr}
+                  ₹{totalInr}
                 </span>
+                {gstInr > 0 && (
+                  <span className="text-[11px] text-cream-parchment/80 block">
+                    ₹{baseFeeInr} + ₹{gstInr} GST
+                  </span>
+                )}
               </div>
             </div>
 
@@ -350,6 +414,22 @@ export default function PaymentPage() {
                   <strong className="text-bronze-brown">Squad Size:</strong>{' '}
                   {pending.registration.teamSize} Warriors
                 </p>
+                <div className="border-t border-gold-rich/30 mt-1.5 pt-2 flex flex-col gap-0.5 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-navy-ink/80">Registration Fee:</span>
+                    <span className="font-bold">₹{baseFeeInr}</span>
+                  </div>
+                  {gstInr > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-navy-ink/80">GST:</span>
+                      <span className="font-bold">₹{gstInr}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm text-dark-chocolate font-black pt-1 border-t border-gold-rich/20">
+                    <span>Total on Razorpay:</span>
+                    <span>₹{totalInr}</span>
+                  </div>
+                </div>
               </div>
 
               {errorMsg && (
@@ -368,12 +448,17 @@ export default function PaymentPage() {
                 {isProcessing ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Opening Razorpay / Verifying...</span>
+                    <span>Opening Razorpay (₹{totalInr})...</span>
                   </>
                 ) : (
                   <>
                     <CreditCard className="w-5 h-5" />
-                    <span>Pay ₹{feeInr} with Razorpay</span>
+                    <span>Pay ₹{baseFeeInr}</span>
+                    {gstInr > 0 && (
+                      <span className="text-xs font-bold opacity-85">
+                        (+ ₹{gstInr} GST = ₹{totalInr})
+                      </span>
+                    )}
                     <CheckCircle2 className="w-5 h-5" />
                   </>
                 )}

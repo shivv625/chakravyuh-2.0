@@ -6,8 +6,6 @@ import {
   Sparkles,
   CheckCircle2,
   Clock,
-  MapPin,
-  Users,
 } from 'lucide-react';
 
 interface PhaseItem {
@@ -16,15 +14,12 @@ interface PhaseItem {
   title: string;
   datetime: string;
   tagline: string;
-  brief: string;
   objectives: string[];
   status: 'active' | 'upcoming' | 'grand';
   x: number; // Desktop SVG coordinate (0 - 1200)
   y: number; // Desktop SVG coordinate (0 - 240)
   image: string;
   alt: string;
-  venue: string;
-  squadRule: string;
 }
 
 export const TimelineSection: React.FC = () => {
@@ -35,31 +30,25 @@ export const TimelineSection: React.FC = () => {
       id: 'phase-1',
       roman: 'I',
       title: 'Registration Open',
-      datetime: '1st Dec 2026 · 7:00 PM',
+      datetime: '7th Dec 2027 · 10:00 AM',
       tagline: 'Conch Blow of Warfare',
-      brief:
-        'The conch sounds across Bharat! Registrations officially open on Devfolio. Form your squad of 3 to 5 warriors, register your credentials, and prepare your initial strategy for the 5 Astra problem statements.',
       objectives: [
         'Squad formation: 3 to 5 members per team',
         'Cross-department & inter-college squads welcome',
-        'Free entry — 100% sponsored registration',
+        'Registration fee is ₹499',
       ],
       status: 'active',
       x: 200,
       y: 70,
       image: '/assets/phase_01_conch.jpg',
       alt: 'Ancient warrior blowing a golden Shankha conch',
-      venue: 'Devfolio War Portal (Online)',
-      squadRule: '3–5 Members · Inter-College Allowed',
     },
     {
       id: 'phase-2',
       roman: 'II',
       title: 'Registration Closes',
-      datetime: '5th Jan 2026 · 11:59 PM',
+      datetime: '10th Jan · 11:59 PM',
       tagline: 'Sealing the Gates',
-      brief:
-        'The royal Bhojpatra battle scroll is sealed! Final deadline to submit your complete squad roster, mentor references, and problem statement domain preference. Late entries will not breach the gates of Chakravyuh.',
       objectives: [
         'Final squad roster lock on portal',
         'Initial approach synopsis & domain lock',
@@ -70,29 +59,23 @@ export const TimelineSection: React.FC = () => {
       y: 170,
       image: '/assets/phase_02_scroll.jpg',
       alt: 'Royal Bhojpatra war scroll sealed with wax',
-      venue: 'Portal Closes at 11:59 PM IST',
-      squadRule: 'Rosters Locked · No Changes Allowed',
     },
     {
       id: 'phase-3',
       roman: 'III',
       title: 'Shortlisting Team Announcement',
-      datetime: '16th Jan 2026',
+      datetime: 'Will be announced soon',
       tagline: 'Chosen Warriors of the Arena',
-      brief:
-        'The Grand Jury of industry veterans and academic conveners publishes the elite shortlisted squads. Finalists receive official travel advisories, campus briefing documents, and direct access to mentorship channels.',
       objectives: [
-        'Top 100+ nationwide squads shortlisted',
+        'Top 30 teams will be shortlisted',
         'Physical attendance confirmation at GITA Autonomous College',
-        'Access to problem statement mentors & Discord war room',
+        'Team verification process',
       ],
       status: 'upcoming',
       x: 600,
       y: 70,
       image: '/assets/phase_03_archers.jpg',
       alt: 'Golden Gandiva bow and arrows',
-      venue: 'Discord War Room & Portal',
-      squadRule: 'Top 100+ Finalist Squads Selected',
     },
     {
       id: 'phase-4',
@@ -100,20 +83,16 @@ export const TimelineSection: React.FC = () => {
       title: 'Final Hackathon',
       datetime: 'Feb 16th – 17th 2027',
       tagline: 'The 24-Hour Kurukshetra Siege',
-      brief:
-        'The ultimate physical showdown at GITA Autonomous College, Bhubaneswar! 24 hours of non-stop coding, hardware prototyping, mid-siege jury checkpoints, and final live stage pitches before the grand panel.',
       objectives: [
         '24-Hour continuous offline hackathon sprint',
         'Complimentary meals, refreshments, and rest zones',
-        'Multi-stage jury evaluations & architecture audits',
+        'Free exciting goodies',
       ],
       status: 'grand',
       x: 800,
       y: 170,
       image: '/assets/phase_04_battle.jpg',
       alt: 'Ancient Indian sandstone war pavilion',
-      venue: 'GITA Autonomous College, Bhubaneswar',
-      squadRule: 'Physical Presence at Campus Mandatory',
     },
     {
       id: 'phase-5',
@@ -121,20 +100,16 @@ export const TimelineSection: React.FC = () => {
       title: 'Result Announcement',
       datetime: 'Feb 17th 2027 · Evening',
       tagline: 'Victory & Grand Consecration',
-      brief:
-        'The Sudarshana Chakra of judgment descends! Champions are crowned on the grand dais, hoisting the iconic Chakravyuh trophy alongside the ₹1,00,000 cash prize pool, sponsor bounties, and incubation grants.',
       objectives: [
-        '₹1,00,000 Cash Prize pool distributed live',
-        'Prestigious Chakravyuh 2.0 trophies & medallions',
-        'Incubation pathways & interview opportunities',
+        '₹1,00,000 Prize Pool',
+        'Prestigious Chakravyuh 2.0 Memento Award',
+        'Recognition from the college',
       ],
       status: 'grand',
       x: 1000,
       y: 70,
       image: '/assets/phase_05_victory.jpg',
       alt: 'Radiant golden victory crown and Sudarshana Chakra',
-      venue: 'Grand Central Dais, GITA Campus',
-      squadRule: 'All Finalists & Champions Felicitated',
     },
   ];
 
@@ -276,25 +251,6 @@ export const TimelineSection: React.FC = () => {
               ◈ ROYAL BATTLE DIRECTIVE ◈
             </span>
             <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gold-highlight to-transparent" />
-          </div>
-
-          {/* Tactical Mission Briefing Order */}
-          <div className="border-l-2 border-gold-highlight pl-2.5 py-1 bg-black/30 rounded-r-lg mb-2.5 shadow-inner">
-            <p className="font-body text-xs text-cream-parchment/95 leading-relaxed">
-              {p.brief}
-            </p>
-          </div>
-
-          {/* Venue & Squad Rule Badges */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2.5">
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-black/35 border border-gold-rich/35 text-[11px] text-cream-parchment/90">
-              <MapPin className="w-3 h-3 text-gold-highlight shrink-0" />
-              <span className="truncate">{p.venue}</span>
-            </div>
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-black/35 border border-gold-rich/35 text-[11px] text-cream-parchment/90">
-              <Users className="w-3 h-3 text-gold-highlight shrink-0" />
-              <span className="truncate">{p.squadRule}</span>
-            </div>
           </div>
 
           {/* Mandatory Action Directives Protocol */}
@@ -611,21 +567,6 @@ export const TimelineSection: React.FC = () => {
                     isSelected ? 'max-h-[500px] opacity-100 mt-1 pt-2 border-t border-gold-rich/30' : 'max-h-0 opacity-0'
                   }`}
                 >
-                  <p className="border-l-2 border-gold-highlight pl-2 bg-black/25 py-1 rounded-r text-xs text-cream-parchment/90 leading-relaxed mb-2">
-                    {phase.brief}
-                  </p>
-
-                  <div className="flex flex-col gap-1 text-[11px] text-cream-parchment/85 mb-2">
-                    <div className="flex items-center gap-1.5 text-gold-highlight font-semibold">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" />
-                      <span>{phase.venue}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-gold-highlight font-semibold">
-                      <Users className="w-3.5 h-3.5 shrink-0" />
-                      <span>{phase.squadRule}</span>
-                    </div>
-                  </div>
-
                   <div className="space-y-1 bg-black/25 p-2 rounded border border-gold-rich/20">
                     <span className="font-label text-[10px] uppercase text-gold-highlight font-bold block mb-0.5">
                       Action Protocol:

@@ -83,3 +83,24 @@ export const registrationPayloadSchema = z
     message: 'Member count must match team size minus team leader',
     path: ['members'],
   });
+
+export interface FeeBreakdown {
+  baseFeeInr: number;
+  gstInr: number;
+  totalInr: number;
+  totalPaise: number;
+}
+
+export function getRegistrationFeeBreakdown(): FeeBreakdown {
+  const rawBase = Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR ?? 4);
+  const rawGst = Number(process.env.NEXT_PUBLIC_REGISTRATION_GST_INR ?? 1);
+  const baseFeeInr = Number.isFinite(rawBase) && rawBase >= 1 ? Math.round(rawBase) : 4;
+  const gstInr = Number.isFinite(rawGst) && rawGst >= 0 ? Math.round(rawGst) : 1;
+  const totalInr = baseFeeInr + gstInr;
+  return {
+    baseFeeInr,
+    gstInr,
+    totalInr,
+    totalPaise: totalInr * 100,
+  };
+}
