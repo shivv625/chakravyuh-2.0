@@ -490,7 +490,7 @@ export const SITE_CONFIG = {
     {
       id: "faq-8",
       question: "Is there an entry fee to apply for CHAKRAVYUH 2.0?",
-      answer: "No, initial online registration and idea submission are 100% free. Only the top 125 teams selected for the on-campus round pay a nominal ₹400 per person fee, which fully covers accommodation, meals, drinks, high-speed WiFi, and 24-hour campus facilities.",
+      answer: "Yes, the registration fee is ₹499. Selected teams attending the on-campus round receive accommodation, meals, drinks, high-speed WiFi, and 36-hour campus facilities.",
     },
     {
       id: "faq-9",
