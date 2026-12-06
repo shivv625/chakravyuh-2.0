@@ -57,10 +57,21 @@ export default function PortalPage() {
     audioRef,
     isMuted,
     isPlaying,
+    startAudioNow,
     toggleMute,
     handleAudioPlay,
     handleAudioPause,
-  } = useSiteAudio();
+  } = useSiteAudio(!introActive);
+
+  const handleIntroComplete = useCallback(
+    (triggeredByUser?: boolean) => {
+      setIntroActive(false);
+      if (triggeredByUser) {
+        startAudioNow();
+      }
+    },
+    [startAudioNow]
+  );
 
   const handleConfirmedReturn = useCallback((data: ConfirmedRegistration) => {
     setConfirmedTeam(data);
@@ -78,12 +89,8 @@ export default function PortalPage() {
         <PortalReturnWatcher onConfirmedReturn={handleConfirmedReturn} />
       </Suspense>
 
-      {/* 1. Cinematic Intro Video Loading Overlay (Plays immediately on load/reload, skippable) */}
-      <IntroVideoTransition
-        onComplete={() => setIntroActive(false)}
-        isAudioMuted={isMuted || !isPlaying}
-        onToggleAudio={toggleMute}
-      />
+      {/* 1. Cinematic Intro Video Loading Overlay (Uses video's own audio, then transitions to landing audio) */}
+      <IntroVideoTransition onComplete={handleIntroComplete} />
 
       {/* 1b. Continuous Battleground Theme Audio + Website Mute/Unmute Control */}
       <SiteAudioPlayer

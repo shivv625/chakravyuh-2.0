@@ -68,7 +68,7 @@ export const TimelineSection: React.FC = () => {
       objectives: [
         'Top 30 teams will be shortlisted',
         'Physical attendance confirmation at GITA Autonomous College',
-        'Team verification process',
+        'Get Ready for 36 hrs Hackathon Sprint',
       ],
       status: 'upcoming',
       x: 600,

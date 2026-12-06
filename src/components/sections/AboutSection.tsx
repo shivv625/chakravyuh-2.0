@@ -57,37 +57,37 @@ export const AboutSection: React.FC = () => {
             {/* Stats Strip */}
             <div
               ref={statsRef}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-5 border-t border-gold-rich/60"
+              className="grid grid-cols-2 sm:flex sm:items-end sm:justify-between gap-x-6 gap-y-4 pt-5 border-t border-gold-rich/60"
             >
-              <div>
-                <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
+              <div className="flex flex-col items-start">
+                <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '800+' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
+                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Participants
                 </p>
               </div>
-              <div>
-                <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
+              <div className="flex flex-col items-start">
+                <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '160+' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
+                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Teams
                 </p>
               </div>
-              <div>
-                <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
+              <div className="flex flex-col items-start">
+                <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '₹1,00,000' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
+                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Prize Pool
                 </p>
               </div>
-              <div>
-                <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
+              <div className="flex flex-col items-start">
+                <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '40+' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
+                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Colleges
                 </p>
               </div>
@@ -97,13 +97,13 @@ export const AboutSection: React.FC = () => {
           {/* Arched Arjuna Bow Artwork */}
           <div className="lg:col-span-5 flex justify-center">
             <div className="relative w-full max-w-sm rounded-t-full border-4 border-gold-rich p-2 bg-light-surface-container-low shadow-xl">
-              <div className="rounded-t-full overflow-hidden border border-bronze-brown relative h-96">
+              <div className="rounded-t-full overflow-hidden border border-bronze-brown relative h-[420px]">
                 <Image
                   src="/assets/arjuna_bow_arched.jpg"
-                  alt="Arjuna drawing his golden bow toward the sunlit sky"
+                  alt="Arjuna aiming his golden bow toward the radiant Chakravyuh 2.0 chakra in the sky"
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"
-                  className="object-cover"
+                  className="object-cover object-center"
                 />
               </div>
               <div className="py-3 text-center bg-dark-chocolate text-gold-highlight">

@@ -3,46 +3,49 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
-export type AutoplayStatus = 'checking' | 'allowed' | 'blocked';
-
-export function useSiteAudio() {
+export function useSiteAudio(enabled: boolean) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const userMutedRef = useRef(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [autoplayStatus, setAutoplayStatus] = useState<AutoplayStatus>('checking');
 
-  const tryPlay = useCallback(async (forceUnmute = false) => {
-    const audio = audioRef.current;
-    if (!audio) return false;
-    if (userMutedRef.current && !forceUnmute) return false;
+  const tryPlay = useCallback(
+    async (forceUnmute = false) => {
+      if (!enabled && !forceUnmute) return false;
+      const audio = audioRef.current;
+      if (!audio) return false;
+      if (userMutedRef.current && !forceUnmute) return false;
 
-    try {
-      audio.volume = 0.6;
-      audio.muted = false;
-      if (!audio.paused) {
+      try {
+        audio.volume = 0.6;
+        audio.muted = false;
+        if (!audio.paused) {
+          setIsMuted(false);
+          setIsPlaying(true);
+          return true;
+        }
+        await audio.play();
         setIsMuted(false);
         setIsPlaying(true);
-        setAutoplayStatus('allowed');
         return true;
+      } catch {
+        setIsPlaying(false);
+        return false;
       }
-      await audio.play();
-      setIsMuted(false);
-      setIsPlaying(true);
-      setAutoplayStatus('allowed');
-      return true;
-    } catch (err: unknown) {
-      const name = (err as { name?: string })?.name;
-      if (name === 'NotAllowedError') {
-        setAutoplayStatus('blocked');
-      }
-      setIsPlaying(false);
-      return false;
-    }
-  }, []);
+    },
+    [enabled]
+  );
 
+  // Start landing page theme as soon as enabled transitions to true (after intro exits)
   useEffect(() => {
     const audio = audioRef.current;
+    if (!enabled) {
+      if (audio && !audio.paused) {
+        audio.pause();
+      }
+      return;
+    }
+
     tryPlay(false);
 
     const handleCanPlay = () => {
@@ -80,36 +83,26 @@ export function useSiteAudio() {
       window.removeEventListener('touchstart', handleUnlockGesture, { capture: true });
       window.removeEventListener('keydown', handleUnlockGesture, { capture: true });
     };
-  }, [tryPlay]);
+  }, [enabled, tryPlay]);
 
-  // Synchronous play call inside click handler so Safari/Chrome/Edge/Brave always allow unmuted audio
-  const unlockAudio = useCallback((): Promise<boolean> => {
+  // Synchronous trigger safe to call inside the intro exit click handler
+  const startAudioNow = useCallback(() => {
     userMutedRef.current = false;
     const audio = audioRef.current;
-    if (!audio) return Promise.resolve(false);
-
+    if (!audio) return;
     audio.volume = 0.6;
     audio.muted = false;
-    audio.currentTime = 0;
-
-    try {
-      const playPromise = audio.play();
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setIsMuted(false);
+        setIsPlaying(true);
+      }).catch(() => {
+        setIsPlaying(false);
+      });
+    } else {
       setIsMuted(false);
       setIsPlaying(true);
-      setAutoplayStatus('allowed');
-
-      if (playPromise && typeof playPromise.then === 'function') {
-        return playPromise
-          .then(() => true)
-          .catch(() => {
-            setIsPlaying(false);
-            return false;
-          });
-      }
-      return Promise.resolve(true);
-    } catch {
-      setIsPlaying(false);
-      return Promise.resolve(false);
     }
   }, []);
 
@@ -137,7 +130,6 @@ export function useSiteAudio() {
     const audio = audioRef.current;
     if (!audio) return;
     setIsPlaying(true);
-    setAutoplayStatus('allowed');
     setIsMuted(audio.muted);
   }, []);
 
@@ -149,8 +141,7 @@ export function useSiteAudio() {
     audioRef,
     isMuted,
     isPlaying,
-    autoplayStatus,
-    unlockAudio,
+    startAudioNow,
     toggleMute,
     handleAudioPlay,
     handleAudioPause,

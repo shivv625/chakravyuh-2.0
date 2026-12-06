@@ -4,37 +4,43 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, ArrowRight } from 'lucide-react';
 
 interface IntroVideoTransitionProps {
-  onComplete?: () => void;
-  isAudioMuted?: boolean;
-  onToggleAudio?: (e?: React.MouseEvent) => void;
+  onComplete?: (triggeredByUser?: boolean) => void;
 }
 
 export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
   onComplete,
-  isAudioMuted,
-  onToggleAudio,
 }) => {
   const [mounted, setMounted] = useState(true);
   const [exiting, setExiting] = useState(false);
-  const [localMuted, setLocalMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const userMutedRef = useRef(false);
   const exitTriggeredRef = useRef(false);
+  const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  const effectiveMuted = isAudioMuted !== undefined ? isAudioMuted : localMuted;
-
-  const triggerExit = useCallback(() => {
+  const triggerExit = useCallback((triggeredByUser = false) => {
     if (exitTriggeredRef.current) return;
     exitTriggeredRef.current = true;
     setExiting(true);
 
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
+
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.pause();
+    }
+
     if (onCompleteRef.current) {
-      onCompleteRef.current();
+      onCompleteRef.current(triggeredByUser);
     }
 
     setTimeout(() => {
@@ -50,7 +56,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
         if (params.get('registration') === 'success') {
           setMounted(false);
           if (onCompleteRef.current) {
-            onCompleteRef.current();
+            onCompleteRef.current(false);
           }
           return;
         }
@@ -59,27 +65,57 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
       // Ignore URL parsing issues
     }
 
-    // Safety timeout: 8s video. Transition automatically after 11s if not already ended.
-    const safetyTimer = setTimeout(() => {
+    // Initial fallback safety timer until metadata reports exact video duration
+    safetyTimerRef.current = setTimeout(() => {
       if (!exitTriggeredRef.current) {
-        triggerExit();
+        triggerExit(false);
       }
-    }, 11000);
+    }, 15000);
 
     const videoEl = videoRef.current;
     if (videoEl) {
       videoEl.currentTime = 0;
-      videoEl.muted = true;
+      videoEl.volume = 0.85;
+      videoEl.muted = false;
+
+      // Attempt unmuted playback first using the video's embedded audio track
       const playPromise = videoEl.play();
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Video playback fallback
-        });
+        playPromise
+          .then(() => {
+            setIsMuted(false);
+          })
+          .catch(() => {
+            // Browser blocked unmuted autoplay on fresh load; fall back to muted playback so video starts cleanly
+            if (videoEl) {
+              videoEl.muted = true;
+              setIsMuted(true);
+              videoEl.play().catch(() => {});
+            }
+          });
       }
     }
 
-    return () => clearTimeout(safetyTimer);
+    return () => {
+      if (safetyTimerRef.current) {
+        clearTimeout(safetyTimerRef.current);
+      }
+    };
   }, [triggerExit]);
+
+  const handleLoadedMetadata = () => {
+    const videoEl = videoRef.current;
+    if (!videoEl || !Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+    }
+    safetyTimerRef.current = setTimeout(() => {
+      if (!exitTriggeredRef.current) {
+        triggerExit(false);
+      }
+    }, Math.ceil((videoEl.duration + 2.5) * 1000));
+  };
 
   const handleTimeUpdate = () => {
     if (!videoRef.current) return;
@@ -89,16 +125,24 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
     }
   };
 
-  const handleToggleSound = (e: React.MouseEvent) => {
+  const toggleSound = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (onToggleAudio) {
-      onToggleAudio(e);
-      return;
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    if (videoEl.muted) {
+      userMutedRef.current = false;
+      videoEl.muted = false;
+      videoEl.volume = 0.85;
+      setIsMuted(false);
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+      }
+    } else {
+      userMutedRef.current = true;
+      videoEl.muted = true;
+      setIsMuted(true);
     }
-    if (!videoRef.current) return;
-    const newMuted = !videoRef.current.muted;
-    videoRef.current.muted = newMuted;
-    setLocalMuted(newMuted);
   };
 
   if (!mounted) return null;
@@ -106,22 +150,22 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
   return (
     <div
       aria-label="Welcome intro video - click anywhere to enter"
-      onClick={triggerExit}
+      onClick={() => triggerExit(true)}
       className={`fixed inset-0 z-[100] w-screen h-screen overflow-hidden bg-black transition-all duration-700 ease-out select-none cursor-pointer ${
         exiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
       }`}
     >
-      {/* 1. True Edge-to-Edge Fullscreen Video (visuals; soundtrack handled continuously by SiteAudioPlayer) */}
+      {/* 1. True Edge-to-Edge Fullscreen Video with its own embedded audio */}
       <video
         ref={videoRef}
         src="/assets/chakravyuh_intro.mp4"
         autoPlay
-        muted
         playsInline
         preload="auto"
+        onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
-        onEnded={triggerExit}
-        onError={triggerExit}
+        onEnded={() => triggerExit(false)}
+        onError={() => triggerExit(false)}
         className="absolute inset-0 w-full h-full object-cover"
       />
 
@@ -139,7 +183,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
         }`}
       />
 
-      {/* 4. Top Floating Bar (Branding + Audio Controls) */}
+      {/* 4. Top Floating Bar (Branding + Video Audio Controls) */}
       <div className="absolute top-5 inset-x-0 z-20 flex items-center justify-between px-5 sm:px-8 pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-2 px-4 py-1.5 rounded-full bg-dark-chocolate/90 border border-gold-rich/80 shadow-lg backdrop-blur-md">
           <span className="font-label text-xs uppercase tracking-widest text-gold-highlight font-bold">
@@ -149,12 +193,11 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
 
         <button
           type="button"
-          data-audio-toggle="true"
-          onClick={handleToggleSound}
-          aria-label={effectiveMuted ? 'Unmute audio' : 'Mute audio'}
+          onClick={toggleSound}
+          aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
           className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-chocolate/90 hover:bg-bronze-brown border border-gold-rich/80 text-gold-highlight backdrop-blur-md transition-all shadow-lg group cursor-pointer"
         >
-          {effectiveMuted ? (
+          {isMuted ? (
             <>
               <VolumeX className="w-4 h-4 text-gold-highlight group-hover:scale-110 transition-transform" />
               <span className="font-label text-xs uppercase text-cream-parchment font-semibold hidden sm:inline">
@@ -182,7 +225,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            triggerExit();
+            triggerExit(true);
           }}
           className="pointer-events-auto ml-auto inline-flex items-center gap-2.5 px-6 py-2.5 bg-dark-chocolate/95 hover:bg-gold-highlight hover:text-dark-chocolate text-gold-highlight border-2 border-gold-rich ribbon-pill font-label text-xs sm:text-sm uppercase tracking-widest font-bold shadow-2xl transition-all duration-300 cursor-pointer backdrop-blur-md hover:scale-105 active:scale-95"
         >
