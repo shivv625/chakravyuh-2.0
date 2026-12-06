@@ -98,6 +98,7 @@
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(242, 184, 75, 0.45), transparent);
   transform: translateX(-150%);
   animation: goldShimmer 3s ease-in-out infinite;

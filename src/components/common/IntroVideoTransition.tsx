@@ -1,51 +1,62 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, ArrowRight, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX, ArrowRight } from 'lucide-react';
 
 interface IntroVideoTransitionProps {
   onComplete?: () => void;
+  isAudioMuted?: boolean;
+  onToggleAudio?: (e?: React.MouseEvent) => void;
 }
 
-export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onComplete }) => {
+export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
+  onComplete,
+  isAudioMuted,
+  onToggleAudio,
+}) => {
   const [mounted, setMounted] = useState(true);
   const [exiting, setExiting] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
+  const [localMuted, setLocalMuted] = useState(true);
   const [progress, setProgress] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const exitTriggeredRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
 
-  const triggerExit = () => {
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const effectiveMuted = isAudioMuted !== undefined ? isAudioMuted : localMuted;
+
+  const triggerExit = useCallback(() => {
     if (exitTriggeredRef.current) return;
     exitTriggeredRef.current = true;
     setExiting(true);
 
-    if (onComplete) {
-      onComplete();
+    if (onCompleteRef.current) {
+      onCompleteRef.current();
     }
 
     setTimeout(() => {
       setMounted(false);
-      sessionStorage.setItem('chakravyuh_intro_shown', 'true');
     }, 700);
-  };
+  }, []);
 
   useEffect(() => {
-    // 0. Skip immediately if already seen in this session
+    // Only skip intro when returning directly from Razorpay checkout (?registration=success)
     try {
-      if (typeof window !== 'undefined' && sessionStorage.getItem('chakravyuh_intro_shown') === 'true') {
-        setMounted(false);
-        return;
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('registration') === 'success') {
+          setMounted(false);
+          if (onCompleteRef.current) {
+            onCompleteRef.current();
+          }
+          return;
+        }
       }
     } catch {
-      // Ignore storage errors in private browsing
-    }
-
-    // Check prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      setMounted(false);
-      return;
+      // Ignore URL parsing issues
     }
 
     // Safety timeout: 8s video. Transition automatically after 11s if not already ended.
@@ -55,25 +66,20 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
       }
     }, 11000);
 
-    // Guaranteed autoplay on all mobile & desktop browsers
-    if (videoRef.current) {
-      const playPromise = videoRef.current.play();
+    const videoEl = videoRef.current;
+    if (videoEl) {
+      videoEl.currentTime = 0;
+      videoEl.muted = true;
+      const playPromise = videoEl.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          // Fallback to strict muted autoplay if required by browser policy
-          if (videoRef.current) {
-            videoRef.current.muted = true;
-            setIsMuted(true);
-            videoRef.current.play().catch(() => {
-              // If still blocked, allow user click anywhere to trigger
-            });
-          }
+          // Video playback fallback
         });
       }
     }
 
     return () => clearTimeout(safetyTimer);
-  }, []);
+  }, [triggerExit]);
 
   const handleTimeUpdate = () => {
     if (!videoRef.current) return;
@@ -83,12 +89,16 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
     }
   };
 
-  const toggleSound = (e: React.MouseEvent) => {
+  const handleToggleSound = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (onToggleAudio) {
+      onToggleAudio(e);
+      return;
+    }
     if (!videoRef.current) return;
     const newMuted = !videoRef.current.muted;
     videoRef.current.muted = newMuted;
-    setIsMuted(newMuted);
+    setLocalMuted(newMuted);
   };
 
   if (!mounted) return null;
@@ -101,12 +111,12 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
         exiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100 pointer-events-auto'
       }`}
     >
-      {/* 1. True Edge-to-Edge Fullscreen Video */}
+      {/* 1. True Edge-to-Edge Fullscreen Video (visuals; soundtrack handled continuously by SiteAudioPlayer) */}
       <video
         ref={videoRef}
         src="/assets/chakravyuh_intro.mp4"
         autoPlay
-        muted={isMuted}
+        muted
         playsInline
         preload="auto"
         onTimeUpdate={handleTimeUpdate}
@@ -131,22 +141,20 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
 
       {/* 4. Top Floating Bar (Branding + Audio Controls) */}
       <div className="absolute top-5 inset-x-0 z-20 flex items-center justify-between px-5 sm:px-8 pointer-events-none">
-        {/* Left/Center Crest Badge */}
         <div className="pointer-events-auto flex items-center gap-2 px-4 py-1.5 rounded-full bg-dark-chocolate/90 border border-gold-rich/80 shadow-lg backdrop-blur-md">
-          <Sparkles className="w-3.5 h-3.5 text-gold-highlight animate-spin" style={{ animationDuration: '4s' }} />
           <span className="font-label text-xs uppercase tracking-widest text-gold-highlight font-bold">
             CHAKRAVYUH 2.0 · ARENA KICKOFF
           </span>
         </div>
 
-        {/* Right Audio Toggle Button */}
         <button
           type="button"
-          onClick={toggleSound}
-          aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
+          data-audio-toggle="true"
+          onClick={handleToggleSound}
+          aria-label={effectiveMuted ? 'Unmute audio' : 'Mute audio'}
           className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-chocolate/90 hover:bg-bronze-brown border border-gold-rich/80 text-gold-highlight backdrop-blur-md transition-all shadow-lg group cursor-pointer"
         >
-          {isMuted ? (
+          {effectiveMuted ? (
             <>
               <VolumeX className="w-4 h-4 text-gold-highlight group-hover:scale-110 transition-transform" />
               <span className="font-label text-xs uppercase text-cream-parchment font-semibold hidden sm:inline">
@@ -170,7 +178,6 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
           GITA Autonomous College · BPUT Odisha
         </span>
 
-        {/* Enter Arena CTA */}
         <button
           type="button"
           onClick={(e) => {
@@ -179,7 +186,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({ onCo
           }}
           className="pointer-events-auto ml-auto inline-flex items-center gap-2.5 px-6 py-2.5 bg-dark-chocolate/95 hover:bg-gold-highlight hover:text-dark-chocolate text-gold-highlight border-2 border-gold-rich ribbon-pill font-label text-xs sm:text-sm uppercase tracking-widest font-bold shadow-2xl transition-all duration-300 cursor-pointer backdrop-blur-md hover:scale-105 active:scale-95"
         >
-          <span>Enter Arena</span>
+          <span>Skip Intro</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </button>
       </div>

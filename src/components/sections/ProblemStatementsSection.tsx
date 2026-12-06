@@ -37,11 +37,11 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
   const getTrackIcon = (id: string) => {
     switch (id) {
       case 'ps-01':
-        return <BrainCircuit className="w-4 h-4 text-gold-highlight" />;
-      case 'ps-02':
-        return <ShieldCheck className="w-4 h-4 text-gold-highlight" />;
-      case 'ps-03':
         return <Compass className="w-4 h-4 text-gold-highlight" />;
+      case 'ps-02':
+        return <BrainCircuit className="w-4 h-4 text-gold-highlight" />;
+      case 'ps-03':
+        return <ShieldCheck className="w-4 h-4 text-gold-highlight" />;
       case 'ps-04':
         return <Flame className="w-4 h-4 text-gold-highlight" />;
       case 'ps-05':
@@ -249,11 +249,11 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                         </span>
                       </div>
 
-                      {/* Content: PS Code, 1-Line Heading, and Domain/Tags */}
+                      {/* Content: Astra Code, 1-Line Heading, and Track */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-label text-[10px] sm:text-[11px] uppercase text-gold-highlight font-bold tracking-wider shrink-0">
-                            {ps.code} · {ps.astraCode}
+                            {ps.astraCode}
                           </span>
                         </div>
 
@@ -333,19 +333,12 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                   {/* Top Badge Overlay */}
                   <div className="absolute top-2 left-3 right-3 flex items-center justify-between gap-2 z-10">
                     <span className="px-2.5 py-0.5 bg-dark-chocolate/90 text-gold-highlight font-label text-[10px] sm:text-[11px] uppercase rounded-full font-bold border border-gold-rich/70 backdrop-blur-xs shadow-xs">
-                      {currentPS.code} · {currentPS.astraCode} · {currentPS.domain}
+                      {currentPS.domain}
                     </span>
 
                     <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-gold-highlight bg-dark-chocolate/90 flex items-center justify-center shadow-xs">
                       {getTrackIcon(currentPS.id)}
                     </div>
-                  </div>
-
-                  {/* Subtitle in Banner */}
-                  <div className="absolute bottom-1.5 left-3 right-3 z-10">
-                    <p className="font-label text-[10px] sm:text-label-xs uppercase text-gold-highlight font-bold tracking-wider drop-shadow-xs">
-                      {currentPS.subtitle}
-                    </p>
                   </div>
                 </div>
 
@@ -398,14 +391,14 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                     </a>
 
                     {/* Right: Royal "Lock This PS" Button */}
-                    <a
-                      href="#register"
+                    <button
+                      type="button"
                       onClick={onRegisterClick}
-                      className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0 group/lock"
+                      className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0 group/lock cursor-pointer"
                     >
                       <span>Lock This PS</span>
                       <ArrowRight className="w-4 h-4 text-gold-highlight group-hover/lock:translate-x-0.5 transition-transform" />
-                    </a>
+                    </button>
                   </div>
                 </div>
               </div>

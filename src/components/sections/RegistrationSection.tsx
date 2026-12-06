@@ -5,7 +5,7 @@ import { SITE_CONFIG } from '@/content/site';
 import { QRFrame } from '@/components/common/QRFrame';
 import { RibbonButton } from '@/components/common/RibbonButton';
 import { RegistrationModal } from './RegistrationModal';
-import { Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 
 interface RegistrationSectionProps {
   modalOpen: boolean;
@@ -59,9 +59,8 @@ export const RegistrationSection: React.FC<RegistrationSectionProps> = ({
         <div className="max-w-5xl mx-auto px-4 md:px-6 text-center flex flex-col items-center gap-8">
           {/* Top Pill */}
           <div className="inline-flex items-center gap-2 px-5 py-1.5 bg-dark-chocolate text-gold-highlight border border-gold-rich ribbon-pill">
-            <Sparkles className="w-4 h-4 text-gold-highlight" />
             <span className="font-label text-label-sm uppercase tracking-widest font-bold">
-              Limited Seats · 125 Teams Max
+              Limited Seats · 160+ Teams Max
             </span>
           </div>
 

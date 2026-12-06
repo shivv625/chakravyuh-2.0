@@ -45,7 +45,29 @@ export const RibbonButton: React.FC<RibbonButtonProps> = ({
 
   const baseClasses = `relative inline-flex items-center justify-center gap-2 whitespace-nowrap ribbon-pill font-label uppercase transition-all duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-rich active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none animate-gold-shimmer ${sizeStyles[size]} ${variantStyles[variant]} ${className}`;
 
+  const handleHashClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (href && href.startsWith('#')) {
+      const targetId = href.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        e.preventDefault();
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    if (onClick) {
+      onClick();
+    }
+  };
+
   if (href) {
+    if (href.startsWith('#')) {
+      return (
+        <a href={href} className={baseClasses} onClick={handleHashClick}>
+          {icon && <span className="shrink-0">{icon}</span>}
+          <span>{children}</span>
+        </a>
+      );
+    }
     return (
       <Link href={href} className={baseClasses} onClick={onClick}>
         {icon && <span className="shrink-0">{icon}</span>}

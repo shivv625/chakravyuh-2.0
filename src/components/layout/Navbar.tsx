@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
           {/* Action CTAs & Mobile Toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <RibbonButton
-              href="#register"
+              type="button"
               onClick={onRegisterClick}
               variant="primary"
               size="md"

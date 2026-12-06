@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useEffect, useRef } from 'react';
 import TeamLanyardRail, { LanyardMember } from '@/components/ui/team-lanyard-rail';
 import { SITE_CONFIG } from '@/content/site';
-import { X, Phone, Mail, Shield, Sparkles } from 'lucide-react';
+import { X, Phone, Mail, Shield } from 'lucide-react';
 
 interface CoordinatorsModalProps {
   isOpen: boolean;
@@ -561,7 +561,6 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-label text-xs uppercase tracking-widest text-bronze-brown font-bold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-gold-rich" />
                   GITA Autonomous College &amp; BPUT, Odisha
                 </span>
               </div>
@@ -627,18 +626,18 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-bronze-brown font-label">
             <span className="font-bold text-dark-chocolate uppercase">Direct War Room Helplines:</span>
             <a
-              href="tel:+919437012840"
+              href={`tel:${SITE_CONFIG.CONTACT.PRIMARY_PHONE}`}
               className="inline-flex items-center gap-1.5 hover:text-gold-rich transition-colors font-semibold"
             >
               <Phone className="w-3.5 h-3.5 text-gold-rich" />
-              <span>+91 94370 12840 (Faculty)</span>
+              <span>{SITE_CONFIG.CONTACT.PRIMARY_PHONE}</span>
             </a>
             <a
-              href="tel:+918249155312"
+              href={`tel:${SITE_CONFIG.CONTACT.SECONDARY_PHONE}`}
               className="inline-flex items-center gap-1.5 hover:text-gold-rich transition-colors font-semibold"
             >
               <Phone className="w-3.5 h-3.5 text-gold-rich" />
-              <span>+91 82491 55312 (Student Lead)</span>
+              <span>{SITE_CONFIG.CONTACT.SECONDARY_PHONE}</span>
             </a>
             <a
               href={`mailto:${SITE_CONFIG.CONTACT.EMAIL}`}

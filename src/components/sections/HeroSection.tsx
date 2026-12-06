@@ -129,13 +129,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
           glareRef.current.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 248, 230, 0.38) 0%, rgba(242, 184, 75, 0.14) 38%, transparent 72%)`;
         }
 
-        // C. Centerpiece Counter-Parallax & Subtle Spatial Relief
+        // C. Centerpiece Counter-Parallax (2D/translate3d without preserve-3d hit-test issues)
         if (centerpieceRef.current) {
           const cMoveX = -cur.x * 10;
           const cMoveY = -cur.y * 8;
-          const cRotY = -cur.x * 1.8;
-          const cRotX = cur.y * 1.4;
-          centerpieceRef.current.style.transform = `translate3d(${cMoveX}px, ${cMoveY}px, 20px) rotateX(${cRotX}deg) rotateY(${cRotY}deg)`;
+          centerpieceRef.current.style.transform = `translate3d(${cMoveX}px, ${cMoveY}px, 0)`;
         }
 
         // D. Prize Pool Chakra Halo (Anchored concentric to crest)
@@ -181,7 +179,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
       id="hero"
       ref={heroRef}
       className="relative min-h-screen flex flex-col justify-between pt-28 pb-12 overflow-hidden sunburst-bg select-none"
-      style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
+      style={{ perspective: '1200px' }}
     >
       {/* 1. Backdrop Artwork Layer with Immersive 3D Tilt & Pan */}
       <div
@@ -223,8 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
       {/* 5. Centerpiece Logo, Headline, Prize Crest & Countdown (with subtle 3D depth) */}
       <div
         ref={centerpieceRef}
-        className="relative z-20 max-w-5xl mx-auto px-4 md:px-6 py-6 text-center flex flex-col items-center gap-4 will-change-transform"
-        style={{ transformStyle: 'preserve-3d' }}
+        className="relative z-30 max-w-5xl mx-auto px-4 md:px-6 py-6 text-center flex flex-col items-center gap-4 will-change-transform"
       >
         {/* Eyebrow Ribbon */}
         <div className="inline-flex items-center gap-3 px-5 py-1.5 bg-dark-chocolate text-gold-highlight border border-gold-rich ribbon-pill">
@@ -278,9 +275,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
         <Countdown targetDate={SITE_CONFIG.EVENT_START} />
 
         {/* CTAs */}
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
+        <div className="relative z-30 flex flex-wrap items-center justify-center gap-4 pt-3">
           <RibbonButton
-            href="#register"
+            type="button"
             onClick={onRegisterClick}
             variant="primary"
             size="lg"

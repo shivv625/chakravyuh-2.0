@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import {
-  Sparkles,
   CheckCircle2,
   Clock,
 } from 'lucide-react';
@@ -23,7 +22,7 @@ interface PhaseItem {
 }
 
 export const TimelineSection: React.FC = () => {
-  const [activePhaseIndex, setActivePhaseIndex] = useState<number>(0);
+  const [activePhaseIndex, setActivePhaseIndex] = useState<number | null>(null);
 
   const phases: PhaseItem[] = [
     {
@@ -39,7 +38,7 @@ export const TimelineSection: React.FC = () => {
       ],
       status: 'active',
       x: 200,
-      y: 70,
+      y: 48,
       image: '/assets/phase_01_conch.jpg',
       alt: 'Ancient warrior blowing a golden Shankha conch',
     },
@@ -52,11 +51,11 @@ export const TimelineSection: React.FC = () => {
       objectives: [
         'Final squad roster lock on portal',
         'Initial approach synopsis & domain lock',
-        'Verification of student IDs and GitHub handles',
+        'Verification of student IDs',
       ],
       status: 'upcoming',
       x: 400,
-      y: 170,
+      y: 122,
       image: '/assets/phase_02_scroll.jpg',
       alt: 'Royal Bhojpatra war scroll sealed with wax',
     },
@@ -73,7 +72,7 @@ export const TimelineSection: React.FC = () => {
       ],
       status: 'upcoming',
       x: 600,
-      y: 70,
+      y: 48,
       image: '/assets/phase_03_archers.jpg',
       alt: 'Golden Gandiva bow and arrows',
     },
@@ -82,15 +81,15 @@ export const TimelineSection: React.FC = () => {
       roman: 'IV',
       title: 'Final Hackathon',
       datetime: 'Feb 16th – 17th 2027',
-      tagline: 'The 24-Hour Kurukshetra Siege',
+      tagline: 'The 36-Hour Kurukshetra Siege',
       objectives: [
-        '24-Hour continuous offline hackathon sprint',
+        '36 hrs hackathon - 24 hrs of building',
         'Complimentary meals, refreshments, and rest zones',
         'Free exciting goodies',
       ],
       status: 'grand',
       x: 800,
-      y: 170,
+      y: 122,
       image: '/assets/phase_04_battle.jpg',
       alt: 'Ancient Indian sandstone war pavilion',
     },
@@ -107,13 +106,14 @@ export const TimelineSection: React.FC = () => {
       ],
       status: 'grand',
       x: 1000,
-      y: 70,
+      y: 48,
       image: '/assets/phase_05_victory.jpg',
       alt: 'Radiant golden victory crown and Sudarshana Chakra',
     },
   ];
 
-  const currentPhase = phases[activePhaseIndex];
+  const activeRathIndex = activePhaseIndex ?? 0;
+  const currentPhase = phases[activeRathIndex];
 
   // Helper renderer for each desktop ancient manuscript roll card
   const renderManuscriptCard = (idx: number) => {
@@ -123,9 +123,10 @@ export const TimelineSection: React.FC = () => {
     return (
       <article
         key={p.id}
-        onClick={() => setActivePhaseIndex(idx)}
+        onClick={() => setActivePhaseIndex(isSelected ? null : idx)}
         onMouseEnter={() => setActivePhaseIndex(idx)}
-        className={`col-span-4 rounded-2xl p-3 sm:p-3.5 shadow-xl cursor-pointer select-none group relative overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
+        onMouseLeave={() => setActivePhaseIndex(null)}
+        className={`col-span-4 rounded-2xl p-2.5 sm:p-3 shadow-xl cursor-pointer select-none group relative overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${
           isSelected
             ? 'bg-gradient-to-b from-[#2E1508] via-[#1B0A03] to-[#291206] border-2 border-gold-highlight shadow-[0_25px_60px_rgba(10,4,1,0.95),0_0_35px_rgba(242,184,75,0.35),inset_0_0_25px_rgba(242,184,75,0.12)] z-30 scale-[1.02]'
             : 'bg-gradient-to-b from-[#1C0D05] via-[#140803] to-[#1A0B04] border-2 border-gold-rich/50 hover:border-gold-highlight/80 z-20'
@@ -176,9 +177,9 @@ export const TimelineSection: React.FC = () => {
         </div>
 
         {/* Card Header Section (Visible in both rolled and unrolled state) */}
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="relative z-10 flex items-center gap-2.5">
           {/* Visible Thematic Thumbnail Image */}
-          <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 border-gold-highlight/80 shrink-0 shadow-md bg-black/40">
+          <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 border-gold-highlight/80 shrink-0 shadow-md bg-black/40">
             <Image
               src={p.image}
               alt={p.alt}
@@ -287,7 +288,7 @@ export const TimelineSection: React.FC = () => {
   return (
     <section
       id="timeline"
-      className="relative pt-24 pb-28 md:pt-32 md:pb-36 lg:pt-36 lg:pb-40 scroll-mt-20 md:scroll-mt-24 bg-light-surface-container-low text-navy-ink border-t-4 border-gold-rich overflow-hidden"
+      className="relative py-10 md:py-12 lg:py-14 scroll-mt-20 md:scroll-mt-24 bg-light-surface-container-low text-navy-ink border-t-4 border-gold-rich overflow-hidden"
     >
       {/* Ancient Kurukshetra Battlefield Panoramic Map */}
       <div className="absolute inset-0 pointer-events-none opacity-80">
@@ -303,11 +304,10 @@ export const TimelineSection: React.FC = () => {
       {/* Atmospheric Kurukshetra Golden Dust Scrim */}
       <div className="absolute inset-0 bg-gradient-to-b from-cream-parchment/40 via-cream-parchment/70 to-cream-parchment/50 pointer-events-none" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-8 md:gap-10">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-4 md:gap-5">
         {/* Section Header */}
-        <div className="text-center flex flex-col items-center gap-3">
+        <div className="text-center flex flex-col items-center gap-1.5">
           <div className="inline-flex items-center gap-2 px-4 py-1 bg-dark-chocolate border border-gold-rich ribbon-pill font-label text-label-xs uppercase text-gold-highlight tracking-widest font-bold shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-gold-highlight animate-pulse" />
             <span>Kurukshetra Battle Progression</span>
           </div>
 
@@ -315,8 +315,8 @@ export const TimelineSection: React.FC = () => {
             Roadmap Timeline
           </h2>
 
-          <p className="font-body text-body-sm md:text-body-md text-navy-ink/80 max-w-xl text-pretty">
-            Hover over any ancient battle roll to unroll its sacred directives and dispatch the celestial Rath along the Kurukshetra war trail.
+          <p className="font-headline text-xs sm:text-sm uppercase tracking-widest text-bronze-brown font-bold max-w-xl text-pretty">
+            36 Hour National Level Hackathon
           </p>
         </div>
 
@@ -325,15 +325,15 @@ export const TimelineSection: React.FC = () => {
         {/* ============================================================== */}
         <div className="hidden md:block relative w-full max-w-6xl mx-auto">
           {/* Top Row: Phase I (x=200), Phase III (x=600), Phase V (x=1000) */}
-          <div className="grid grid-cols-12 gap-5 items-start relative z-20">
+          <div className="grid grid-cols-12 gap-4 items-start relative z-20">
             {[0, 2, 4].map((idx) => renderManuscriptCard(idx))}
           </div>
 
           {/* SVG BATTLEFIELD WARPATH & MYTHOLOGICAL RATH ANIMATION */}
-          <div className="relative w-full z-30 my-3 md:my-5">
+          <div className="relative w-full z-30 my-1.5 md:my-2">
             <svg
               className="w-full h-auto block overflow-visible"
-              viewBox="0 0 1200 240"
+              viewBox="0 0 1200 170"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
@@ -353,42 +353,42 @@ export const TimelineSection: React.FC = () => {
                 </linearGradient>
               </defs>
 
-              {/* Vertical Connectors from Top Cards to Wave Crests (y: 0 -> 70) */}
-              <line x1="200" y1="0" x2="200" y2="70" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
-              <line x1="600" y1="0" x2="600" y2="70" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
-              <line x1="1000" y1="0" x2="1000" y2="70" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
+              {/* Vertical Connectors from Top Cards to Wave Crests (y: 0 -> 48) */}
+              <line x1="200" y1="0" x2="200" y2="48" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
+              <line x1="600" y1="0" x2="600" y2="48" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
+              <line x1="1000" y1="0" x2="1000" y2="48" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
 
-              {/* Vertical Connectors from Wave Troughs to Bottom Cards (y: 170 -> 240) */}
-              <line x1="400" y1="170" x2="400" y2="240" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
-              <line x1="800" y1="170" x2="800" y2="240" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
+              {/* Vertical Connectors from Wave Troughs to Bottom Cards (y: 122 -> 170) */}
+              <line x1="400" y1="122" x2="400" y2="170" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
+              <line x1="800" y1="122" x2="800" y2="170" stroke="#F2B84B" strokeWidth="2.5" strokeDasharray="4 4" />
 
               {/* 1. Deep Carved Stone War Trail in Kurukshetra Sand */}
               <path
-                d="M 200 70 C 290 70, 310 170, 400 170 C 490 170, 510 70, 600 70 C 690 70, 710 170, 800 170 C 890 170, 910 70, 1000 70"
+                d="M 200 48 C 290 48, 310 122, 400 122 C 490 122, 510 48, 600 48 C 690 48, 710 122, 800 122 C 890 122, 910 48, 1000 48"
                 stroke="#1B0C04"
-                strokeWidth="32"
+                strokeWidth="28"
                 strokeLinecap="round"
               />
 
               {/* 2. Outer Ornate Golden Sandstone Embankment */}
               <path
-                d="M 200 70 C 290 70, 310 170, 400 170 C 490 170, 510 70, 600 70 C 690 70, 710 170, 800 170 C 890 170, 910 70, 1000 70"
+                d="M 200 48 C 290 48, 310 122, 400 122 C 490 122, 510 48, 600 48 C 690 48, 710 122, 800 122 C 890 122, 910 48, 1000 48"
                 stroke="url(#chariot-track-gold)"
-                strokeWidth="20"
+                strokeWidth="18"
                 strokeLinecap="round"
               />
 
               {/* 3. Battlefield Chariot Wheel Ruts (Dual Track Grooves left by the Rath) */}
               <path
-                d="M 200 70 C 290 70, 310 170, 400 170 C 490 170, 510 70, 600 70 C 690 70, 710 170, 800 170 C 890 170, 910 70, 1000 70"
+                d="M 200 48 C 290 48, 310 122, 400 122 C 490 122, 510 48, 600 48 C 690 48, 710 122, 800 122 C 890 122, 910 48, 1000 48"
                 stroke="#3D1C06"
-                strokeWidth="11"
+                strokeWidth="10"
                 strokeLinecap="round"
               />
 
               {/* 4. Glowing Radiant Saffron Energy Runepath */}
               <path
-                d="M 200 70 C 290 70, 310 170, 400 170 C 490 170, 510 70, 600 70 C 690 70, 710 170, 800 170 C 890 170, 910 70, 1000 70"
+                d="M 200 48 C 290 48, 310 122, 400 122 C 490 122, 510 48, 600 48 C 690 48, 710 122, 800 122 C 890 122, 910 48, 1000 48"
                 stroke="#F2B84B"
                 strokeWidth="2.5"
                 strokeDasharray="8 6"
@@ -397,25 +397,25 @@ export const TimelineSection: React.FC = () => {
 
               {/* 5 Milestone Sudarshana Chakra Checkpoints */}
               {phases.map((p, idx) => {
-                const isSelected = activePhaseIndex === idx;
+                const isSelected = activeRathIndex === idx;
 
                 return (
                   <g
                     key={p.id}
                     transform={`translate(${p.x}, ${p.y})`}
-                    onClick={() => setActivePhaseIndex(idx)}
+                    onClick={() => setActivePhaseIndex(activePhaseIndex === idx ? null : idx)}
                     onMouseEnter={() => setActivePhaseIndex(idx)}
                     className="cursor-pointer group/node"
                   >
                     {/* Generous Invisible Hover Hitbox for Instant Response */}
-                    <circle cx="0" cy="0" r="38" fill="transparent" />
+                    <circle cx="0" cy="0" r="34" fill="transparent" />
 
                     {/* Animated Pulsing Ring on Active Milestone */}
                     {isSelected && (
                       <circle
                         cx="0"
                         cy="0"
-                        r="28"
+                        r="26"
                         fill="none"
                         stroke="#F2B84B"
                         strokeWidth="2.5"
@@ -427,7 +427,7 @@ export const TimelineSection: React.FC = () => {
                     <circle
                       cx="0"
                       cy="0"
-                      r={isSelected ? 24 : 20}
+                      r={isSelected ? 22 : 18}
                       fill={isSelected ? '#F2B84B' : '#200E06'}
                       stroke={isSelected ? '#200E06' : '#C69214'}
                       strokeWidth="3.5"
@@ -438,7 +438,7 @@ export const TimelineSection: React.FC = () => {
                     <circle
                       cx="0"
                       cy="0"
-                      r={isSelected ? 17 : 14}
+                      r={isSelected ? 15 : 12}
                       fill={isSelected ? '#200E06' : '#3E1C0A'}
                       stroke="#F2B84B"
                       strokeWidth="1.5"
@@ -447,12 +447,12 @@ export const TimelineSection: React.FC = () => {
                     {/* Roman Numeral Center Marker */}
                     <text
                       x="0"
-                      y="5"
+                      y="4.5"
                       textAnchor="middle"
                       fill="#F2B84B"
                       fontFamily="Cinzel, serif"
                       fontWeight="800"
-                      fontSize={isSelected ? '14' : '12'}
+                      fontSize={isSelected ? '13' : '11'}
                     >
                       {p.roman}
                     </text>
@@ -466,37 +466,37 @@ export const TimelineSection: React.FC = () => {
               className="absolute pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] z-50"
               style={{
                 left: `${(currentPhase.x / 1200) * 100}%`,
-                top: `${(currentPhase.y / 240) * 100}%`,
+                top: `${(currentPhase.y / 170) * 100}%`,
                 transform: 'translate(-50%, -58%)',
               }}
             >
               {/* Divine Celestial Chariot Token with 3D Depth & Glowing Aura */}
               <div className="relative flex flex-col items-center">
                 {/* Floating Celestial Name Banner */}
-                <div className="mb-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-dark-chocolate via-[#261208] to-dark-chocolate border border-gold-highlight text-gold-highlight font-label text-[10px] uppercase font-bold tracking-wider shadow-[0_4px_12px_rgba(0,0,0,0.6)] whitespace-nowrap animate-bounce">
-                  ⚡ Kapidhwaja Rath · Phase {currentPhase.roman}
+                <div className="mb-0.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-dark-chocolate via-[#261208] to-dark-chocolate border border-gold-highlight text-gold-highlight font-label text-[10px] uppercase font-bold tracking-wider shadow-[0_4px_12px_rgba(0,0,0,0.6)] whitespace-nowrap animate-bounce">
+                  Kapidhwaja Rath · Phase {currentPhase.roman}
                 </div>
 
                 {/* Chariot Artwork & Radiant Sun Aura */}
-                <div className="relative w-28 h-22 sm:w-32 sm:h-24 filter drop-shadow-[0_10px_20px_rgba(242,184,75,0.75)]">
+                <div className="relative w-24 h-16 sm:w-28 sm:h-20 filter drop-shadow-[0_10px_20px_rgba(242,184,75,0.75)]">
                   <Image
                     src="/assets/mythological_rath.png"
                     alt="Mythological Kurukshetra Chariot (Rath)"
                     fill
-                    sizes="128px"
+                    sizes="112px"
                     className="object-contain"
                     priority
                   />
                 </div>
 
                 {/* Golden Sand Dust & Energy Wake beneath the Rath */}
-                <div className="w-24 h-3 bg-gradient-to-r from-transparent via-gold-highlight/90 to-transparent blur-[3px] rounded-full mt-[-6px]" />
+                <div className="w-20 h-2.5 bg-gradient-to-r from-transparent via-gold-highlight/90 to-transparent blur-[3px] rounded-full mt-[-6px]" />
               </div>
             </div>
           </div>
 
           {/* Bottom Row: Phase II (x=400), Phase IV (x=800) */}
-          <div className="grid grid-cols-12 gap-5 items-start relative z-20">
+          <div className="grid grid-cols-12 gap-4 items-start relative z-20">
             <div className="col-span-2" />
             {[1, 3].map((idx) => renderManuscriptCard(idx))}
             <div className="col-span-2" />
@@ -513,7 +513,7 @@ export const TimelineSection: React.FC = () => {
             return (
               <article
                 key={phase.id}
-                onClick={() => setActivePhaseIndex(idx)}
+                onClick={() => setActivePhaseIndex(isSelected ? null : idx)}
                 className={`relative rounded-2xl p-3 flex flex-col gap-2 shadow-lg cursor-pointer select-none overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
                   isSelected
                     ? 'bg-gradient-to-b from-[#2E1508] via-[#1B0A03] to-[#291206] border-2 border-gold-highlight shadow-[0_4px_20px_rgba(242,184,75,0.35)]'

@@ -8,7 +8,6 @@ import {
   Calendar,
   MapPin,
   Clock,
-  Sparkles,
   Trophy,
 } from 'lucide-react';
 
@@ -44,7 +43,7 @@ export const AboutSection: React.FC = () => {
             </div>
 
             <h2 className="font-display text-display-md-mobile md:text-display-md text-bronze-brown text-balance leading-tight">
-              Seven Rings. Twenty-Four Hours. One Breakthrough.
+              Seven Rings. Thirty-Six Hours. One Breakthrough.
             </h2>
 
             <p className="font-editorial text-body-lg text-navy-ink max-w-prose text-pretty">
@@ -52,7 +51,7 @@ export const AboutSection: React.FC = () => {
             </p>
 
             <p className="font-body text-body-md text-navy-ink max-w-prose text-pretty">
-              Conducted in proud association with Biju Patnaik University of Technology (BPUT), Odisha, this national battleground brings together 500+ student innovators for 24 non-stop hours of mentorship, rapid prototyping, and high-stakes jury defense.
+              Conducted in proud association with Biju Patnaik University of Technology (BPUT), Odisha, this national battleground brings together 800+ student innovators for a 36-hour hackathon with 24 hours of continuous building, mentorship, and high-stakes jury defense.
             </p>
 
             {/* Stats Strip */}
@@ -62,7 +61,7 @@ export const AboutSection: React.FC = () => {
             >
               <div>
                 <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
-                  {statsCounted ? '500+' : '0'}
+                  {statsCounted ? '800+' : '0'}
                 </p>
                 <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
                   Participants
@@ -70,7 +69,7 @@ export const AboutSection: React.FC = () => {
               </div>
               <div>
                 <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
-                  {statsCounted ? '125' : '0'}
+                  {statsCounted ? '160+' : '0'}
                 </p>
                 <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
                   Teams
@@ -78,10 +77,10 @@ export const AboutSection: React.FC = () => {
               </div>
               <div>
                 <p className="font-headline text-headline-md md:text-headline-lg text-bronze-brown tabular-nums font-bold">
-                  {statsCounted ? '₹1L' : '0'}
+                  {statsCounted ? '₹1,00,000' : '0'}
                 </p>
                 <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider">
-                  Prizes
+                  Prize Pool
                 </p>
               </div>
               <div>
@@ -135,7 +134,7 @@ export const AboutSection: React.FC = () => {
               </span>
             </div>
             <span className="font-label text-label-sm uppercase text-bronze-brown tracking-wider font-semibold">
-              24-Hour National Hackathon · Bhubaneswar
+              36-Hour National Hackathon · Bhubaneswar
             </span>
           </div>
 
@@ -195,7 +194,7 @@ export const AboutSection: React.FC = () => {
                       When · Dates
                     </span>
                     <span className="px-2.5 py-0.5 bg-bronze-brown border border-gold-rich rounded-sm font-label text-label-sm text-gold-highlight font-bold">
-                      24 Hours
+                      36 Hours
                     </span>
                   </div>
                   <div>
@@ -203,7 +202,7 @@ export const AboutSection: React.FC = () => {
                       16th–17th Feb
                     </h3>
                     <p className="font-body text-body-md text-cream-parchment/95 mt-1">
-                      24-Hour Non-Stop Hackathon
+                      36-Hour Hackathon · 24 Hrs Building
                     </p>
                   </div>
                 </div>

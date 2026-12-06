@@ -3,7 +3,6 @@
 import React from 'react';
 import Image from 'next/image';
 import {
-  Sparkles,
   Clock,
   Trophy,
   MapPin,
@@ -75,7 +74,6 @@ export default function ComingSoonPage() {
         <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-gradient-to-r from-dark-chocolate via-bronze-brown to-dark-chocolate border border-gold-rich text-gold-highlight font-label text-xs sm:text-sm uppercase font-bold tracking-widest shadow-md">
           <Flame className="w-4 h-4 text-saffron animate-pulse" />
           <span>The Ancient Battlefield Awakens</span>
-          <Sparkles className="w-4 h-4 text-gold-highlight animate-spin-slow" />
         </div>
 
         {/* Hero Title */}

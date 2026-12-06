@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { SITE_CONFIG } from '@/content/site';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface ChannelConfig {
   id: 'instagram' | 'linkedin' | 'whatsapp';
@@ -57,9 +57,9 @@ export const CommunitySection: React.FC = () => {
     {
       id: 'linkedin',
       platform: 'LinkedIn',
-      name: 'ai club gita',
+      name: 'chakravyuh hackathon',
       qrImage: '/assets/qr_linkedin.png',
-      alt: 'QR Code for AI Club GITA LinkedIn Page',
+      alt: 'QR Code for Chakravyuh Hackathon LinkedIn Page',
       url: SITE_CONFIG.COMMUNITIES.LINKEDIN_URL,
       actionLabel: 'Open LinkedIn',
       gradientHover: 'from-[#0A66C2]/15 via-[#0077B5]/15 to-[#004182]/15',
@@ -111,7 +111,6 @@ export const CommunitySection: React.FC = () => {
         {/* Section Header: Changed to "Stay Connected" */}
         <div className="text-center flex flex-col items-center gap-3">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-dark-chocolate text-gold-highlight border border-gold-rich/70 ribbon-pill shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-gold-highlight animate-pulse" />
             <span className="font-label text-label-xs uppercase tracking-widest font-bold">
               Official Channels
             </span>

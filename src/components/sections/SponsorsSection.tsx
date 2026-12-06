@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { SITE_CONFIG } from '@/content/site';
 import { QRFrame } from '@/components/common/QRFrame';
 import { RibbonButton } from '@/components/common/RibbonButton';
-import { Eye, Users, Handshake, Sparkles, FileText } from 'lucide-react';
+import { Eye, Users, Handshake, Award, FileText } from 'lucide-react';
 
 export const SponsorsSection: React.FC = () => {
   return (
@@ -141,7 +141,7 @@ export const SponsorsSection: React.FC = () => {
 
             <div className="flex flex-col items-center text-center gap-2 px-4 py-2">
               <div className="w-12 h-12 rounded-full border border-bronze-brown flex items-center justify-center text-bronze-brown bg-cream-parchment shadow-sm">
-                <Sparkles className="w-6 h-6" />
+                <Award className="w-6 h-6" />
               </div>
               <span className="font-label text-label-sm uppercase text-navy-ink font-bold">
                 Be Part of Impact

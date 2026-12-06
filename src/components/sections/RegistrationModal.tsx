@@ -861,46 +861,93 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         {/* STEP 6: Post-Payment Landing Confirmation & Unique Team ID     */}
         {/* ============================================================== */}
         {step === 6 && confirmedData && (
-          <div className="flex flex-col items-center text-center gap-5 py-2 animate-fade-in">
-            <div className="w-18 h-18 rounded-full border-4 border-gold-highlight bg-dark-chocolate flex items-center justify-center text-gold-highlight shadow-xl p-4">
-              <Trophy className="w-9 h-9 animate-bounce" />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <span className="px-4 py-1 bg-dark-chocolate text-gold-highlight ribbon-pill font-label text-xs uppercase self-center font-bold">
+          <div className="flex flex-col items-center text-center gap-4 py-1 animate-fade-in">
+            {/* Victory Emblem + Confirmation Header */}
+            <div className="relative flex flex-col items-center gap-2">
+              <div className="w-16 h-16 rounded-full border-4 border-gold-highlight bg-gradient-to-b from-[#3A1D0E] to-[#1D0B03] flex items-center justify-center text-gold-highlight shadow-[0_0_28px_rgba(242,184,75,0.4)]">
+                <Trophy className="w-8 h-8" />
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-4 py-1 bg-emerald-900 text-emerald-100 border border-emerald-400/70 rounded-full font-label text-[11px] uppercase tracking-widest font-bold shadow-xs">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
                 Payment &amp; Registration Confirmed
               </span>
-              <h4 className="font-headline text-xl sm:text-headline-md text-bronze-brown font-bold">
-                Welcome To Chakravyuh 2.0, {confirmedData.registration.teamName}!
+              <h4 className="font-display text-xl sm:text-2xl text-dark-chocolate font-black leading-snug">
+                Welcome to Chakravyuh 2.0, {confirmedData.registration.teamName}!
               </h4>
+              <p className="font-body text-xs sm:text-sm text-bronze-brown max-w-md">
+                Your squad&apos;s official Gate Pass is issued below. Personalized confirmation emails with your team code and brochure have been dispatched to all participants.
+              </p>
             </div>
 
-            {/* Unique Team ID Plaque */}
-            <div className="bg-dark-chocolate border-2 border-gold-highlight rounded-xl p-5 flex flex-col items-center gap-2 shadow-xl w-full max-w-md">
-              <span className="font-label text-xs uppercase text-cream-parchment/85 tracking-widest">
-                Official Unique Team ID
-              </span>
-              <div className="flex items-center gap-3">
-                <span className="font-headline text-2xl sm:text-3xl text-gold-highlight tracking-widest tabular-nums font-black">
-                  {confirmedData.teamId}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyTeamId(confirmedData.teamId)}
-                  className="p-2 rounded-lg bg-bronze-brown/70 hover:bg-bronze-brown text-gold-highlight border border-gold-rich/60 transition-colors"
-                  title="Copy Unique Team ID"
-                >
-                  {copiedId ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                </button>
+            {/* Royal Gate Pass Plaque */}
+            <div className="w-full rounded-2xl bg-gradient-to-br from-[#2B1307] via-[#1C0B04] to-[#2B1307] border-2 border-gold-highlight p-5 shadow-2xl text-cream-parchment relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-gold-rich/35 pb-4">
+                <div className="text-center sm:text-left">
+                  <span className="font-label text-[10px] uppercase text-gold-highlight/90 tracking-[0.2em] block font-bold">
+                    Official Unique Team Code
+                  </span>
+                  <div className="flex items-center justify-center sm:justify-start gap-2.5 mt-1">
+                    <span className="font-mono text-2xl sm:text-3xl text-gold-highlight tracking-[0.18em] tabular-nums font-black">
+                      {confirmedData.teamId}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTeamId(confirmedData.teamId)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bronze-brown/80 hover:bg-bronze-brown text-gold-highlight border border-gold-rich/70 text-xs font-bold transition-colors"
+                      title="Copy Unique Team ID"
+                    >
+                      {copiedId ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-black/35 border border-gold-rich/40 rounded-xl px-4 py-2.5 text-center sm:text-right">
+                  <span className="font-label text-[10px] uppercase tracking-wider text-cream-parchment/75 block">
+                    Verified Payment
+                  </span>
+                  <span className="font-headline text-lg font-black text-gold-highlight block">
+                    ₹{confirmedData.amountInr} Paid
+                  </span>
+                  <span className="font-mono text-[10px] text-cream-parchment/70 block truncate max-w-[190px]">
+                    {confirmedData.paymentId}
+                  </span>
+                </div>
               </div>
-              <span className="text-xs text-cream-parchment/75 font-mono">
-                Payment ID: {confirmedData.paymentId} · ₹{confirmedData.amountInr} Confirmed
-              </span>
+
+              {/* Squad Summary Grid inside Gate Pass */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3.5 text-left text-xs">
+                <div className="bg-black/25 border border-gold-rich/25 rounded-lg px-3 py-2">
+                  <span className="text-[10px] uppercase tracking-wider text-gold-highlight/80 font-bold block">
+                    Problem Statement
+                  </span>
+                  <span className="font-semibold text-cream-parchment">
+                    {selectedPS?.code} — {selectedPS?.spotlightHeading || selectedPS?.heading}
+                  </span>
+                </div>
+                <div className="bg-black/25 border border-gold-rich/25 rounded-lg px-3 py-2">
+                  <span className="text-[10px] uppercase tracking-wider text-gold-highlight/80 font-bold block">
+                    Institution &amp; Size
+                  </span>
+                  <span className="font-semibold text-cream-parchment">
+                    {confirmedData.registration.collegeName} ({confirmedData.registration.teamSize} Warriors)
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* SMTP Confirmation Banner */}
             <div
-              className={`w-full max-w-md rounded-lg border px-4 py-2.5 text-xs flex items-center justify-center gap-2 ${
+              className={`w-full rounded-xl border px-4 py-2.5 text-xs flex items-center justify-center gap-2 text-left ${
                 confirmedData.emailSent
                   ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
                   : 'bg-amber-50 border-gold-rich text-dark-chocolate'
@@ -910,38 +957,30 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               <span>{confirmedData.emailStatusMessage}</span>
             </div>
 
-            {/* Registered Team Details Summary */}
-            <div className="w-full text-left bg-light-surface-container-lowest border-2 border-gold-rich/70 rounded-xl p-4 text-xs sm:text-sm flex flex-col gap-1.5">
-              <div className="font-bold text-dark-chocolate border-b border-gold-rich/30 pb-1.5 flex justify-between">
-                <span>{confirmedData.registration.teamName}</span>
-                <span className="text-saffron">{selectedPS?.code}</span>
+            {/* Registered Squad Roster */}
+            <div className="w-full text-left bg-light-surface-container-lowest border-2 border-gold-rich/70 rounded-xl p-4 text-xs sm:text-sm flex flex-col gap-2">
+              <div className="font-bold text-dark-chocolate border-b border-gold-rich/30 pb-1.5 flex items-center justify-between">
+                <span>Squad Roster ({confirmedData.registration.teamSize} Members)</span>
+                <span className="font-mono text-xs text-saffron font-bold">{confirmedData.teamId}</span>
               </div>
-              <p>
-                <strong>College:</strong> {confirmedData.registration.collegeName}
-              </p>
-              <p>
-                <strong>Problem Statement:</strong>{' '}
-                {selectedPS?.spotlightHeading || selectedPS?.heading}
-              </p>
-              <p>
-                <strong>Team Leader:</strong> {confirmedData.registration.leader.name} (
-                {confirmedData.registration.leader.email},{' '}
-                {confirmedData.registration.leader.phone}, Roll:{' '}
-                {confirmedData.registration.leader.rollNo})
-              </p>
-              <div className="pt-1">
-                <strong>Members ({confirmedData.registration.members.length}):</strong>
-                <ul className="mt-1 space-y-0.5 text-xs text-navy-ink/90">
-                  {confirmedData.registration.members.map((m, i) => (
-                    <li key={i} className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-peacock-green shrink-0" />
-                      <span>
-                        {m.name} (Roll: {m.rollNo} · {m.phone} · {m.email})
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="flex items-start gap-2 bg-amber-50/70 border border-gold-rich/30 rounded-lg px-3 py-2 text-xs">
+                <span className="px-2 py-0.5 rounded bg-dark-chocolate text-gold-highlight font-bold text-[10px] uppercase shrink-0">
+                  Leader
+                </span>
+                <span className="text-navy-ink">
+                  <strong>{confirmedData.registration.leader.name}</strong> · Roll: {confirmedData.registration.leader.rollNo} · {confirmedData.registration.leader.phone} · {confirmedData.registration.leader.email}
+                </span>
               </div>
+              <ul className="space-y-1.5 text-xs text-navy-ink/90">
+                {confirmedData.registration.members.map((m, i) => (
+                  <li key={i} className="flex items-start gap-2 px-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-peacock-green shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{m.name}</strong> · Roll: {m.rollNo} · {m.phone} · {m.email}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* Brochure & Official Social Handles Card */}
@@ -951,7 +990,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   Official Brochure &amp; Community Channels
                 </span>
                 <p className="text-xs text-cream-parchment/85">
-                  Download the Chakravyuh 2.0 brochure and connect with our official channels for announcements.
+                  Access the Chakravyuh 2.0 brochure and join our official channels for announcements.
                 </p>
               </div>
 
@@ -988,15 +1027,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-md bg-[#0A66C2] text-white text-xs font-bold hover:brightness-105 transition-all"
                 >
-                  LinkedIn
-                </a>
-                <a
-                  href={SITE_CONFIG.COMMUNITIES.GITHUB_ORG_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-md bg-bronze-brown border border-gold-rich/60 text-gold-highlight text-xs font-bold hover:bg-bronze-brown/80 transition-all"
-                >
-                  GitHub
+                  LinkedIn (Chakravyuh Hackathon)
                 </a>
               </div>
             </div>

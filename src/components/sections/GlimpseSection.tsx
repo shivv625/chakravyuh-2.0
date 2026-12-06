@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { TiltedGridHero, TiltedGridImage } from '@/components/ui/tilted-grid-hero';
-import { Sparkles, Trophy, Users, Clock, Award, History } from 'lucide-react';
+import { Trophy, Users, Clock, Award, History } from 'lucide-react';
 
 const CHAKRAVYUH_1_IMAGES: TiltedGridImage[] = [
   {
@@ -99,7 +99,6 @@ export const GlimpseSection: React.FC = () => {
               {/* Top Banner Tag: Chakravyuh 1.0 */}
               <div className="flex justify-center">
                 <div className="pointer-events-auto inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-dark-chocolate/85 border border-gold-rich/60 backdrop-blur-md shadow-lg">
-                  <Sparkles className="w-3.5 h-3.5 text-gold-highlight animate-pulse" />
                   <span className="font-label text-xs uppercase tracking-widest text-gold-highlight font-bold">
                     Chakravyuh 1.0
                   </span>

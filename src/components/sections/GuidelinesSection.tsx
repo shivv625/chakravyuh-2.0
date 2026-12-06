@@ -9,7 +9,7 @@ import {
   Wrench,
   CheckCircle2,
   Lightbulb,
-  Sparkles,
+  Plus,
 } from 'lucide-react';
 
 export const GuidelinesSection: React.FC = () => {
@@ -310,7 +310,7 @@ export const GuidelinesSection: React.FC = () => {
                         {faq.question}
                       </span>
                     </span>
-                    <Sparkles
+                    <Plus
                       className={`w-5 h-5 text-bronze-brown shrink-0 transition-transform duration-300 ${
                         isOpen ? 'rotate-45 text-gold-rich scale-110' : ''
                       }`}

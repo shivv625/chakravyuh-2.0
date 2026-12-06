@@ -15,6 +15,7 @@ import { CommunitySection } from '@/components/sections/CommunitySection';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { RegistrationModal } from '@/components/sections/RegistrationModal';
 import { IntroVideoTransition } from '@/components/common/IntroVideoTransition';
+import { SiteAudioPlayer, useSiteAudio } from '@/components/common/SiteAudioPlayer';
 import { CustomCursor } from '@/components/common/CustomCursor';
 import { ConfirmedRegistration } from '@/lib/registration';
 
@@ -51,6 +52,15 @@ export default function PortalPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [coordinatorsModalOpen, setCoordinatorsModalOpen] = useState(false);
   const [confirmedTeam, setConfirmedTeam] = useState<ConfirmedRegistration | null>(null);
+  const [introActive, setIntroActive] = useState(true);
+  const {
+    audioRef,
+    isMuted,
+    isPlaying,
+    toggleMute,
+    handleAudioPlay,
+    handleAudioPause,
+  } = useSiteAudio();
 
   const handleConfirmedReturn = useCallback((data: ConfirmedRegistration) => {
     setConfirmedTeam(data);
@@ -68,8 +78,23 @@ export default function PortalPage() {
         <PortalReturnWatcher onConfirmedReturn={handleConfirmedReturn} />
       </Suspense>
 
-      {/* 1. Cinematic Intro Video Loading Overlay (Plays smoothly on load, skippable, seamless reveal) */}
-      <IntroVideoTransition />
+      {/* 1. Cinematic Intro Video Loading Overlay (Plays immediately on load/reload, skippable) */}
+      <IntroVideoTransition
+        onComplete={() => setIntroActive(false)}
+        isAudioMuted={isMuted || !isPlaying}
+        onToggleAudio={toggleMute}
+      />
+
+      {/* 1b. Continuous Battleground Theme Audio + Website Mute/Unmute Control */}
+      <SiteAudioPlayer
+        audioRef={audioRef}
+        isMuted={isMuted}
+        isPlaying={isPlaying}
+        showFloatingButton={!introActive}
+        onToggleMute={toggleMute}
+        onAudioPlay={handleAudioPlay}
+        onAudioPause={handleAudioPause}
+      />
 
       {/* 2. Custom Gold Cursor Glow on Desktop */}
       <CustomCursor />
