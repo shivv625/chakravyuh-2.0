@@ -127,7 +127,8 @@ export default function PaymentPage() {
         sessionStorage.setItem('chakravyuh_intro_shown', 'true');
         sessionStorage.removeItem('chakravyuh_pending_registration');
 
-        const targetPath = pending.returnPath && pending.returnPath !== '/' ? pending.returnPath : '/portal';
+        const targetPath =
+          pending.returnPath && pending.returnPath !== '/maintainance' ? pending.returnPath : '/';
         router.push(
           `${targetPath}?registration=success&teamId=${encodeURIComponent(regData.teamId)}`
         );
@@ -337,11 +338,11 @@ export default function PaymentPage() {
         </div>
 
         <Link
-          href={pending?.returnPath || '/portal'}
+          href={pending?.returnPath || '/'}
           className="inline-flex items-center gap-1.5 text-xs text-gold-highlight hover:underline font-bold"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Portal</span>
+          <span>Back to Website</span>
         </Link>
       </header>
 
@@ -361,8 +362,8 @@ export default function PaymentPage() {
             <p className="text-sm text-navy-ink/80">
               Please complete the squad registration form first before proceeding to payment.
             </p>
-            <RibbonButton href="/portal" variant="primary" size="md">
-              Return to Portal
+            <RibbonButton href="/" variant="primary" size="md">
+              Return to Website
             </RibbonButton>
           </div>
         ) : (

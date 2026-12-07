@@ -214,7 +214,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         'chakravyuh_pending_registration',
         JSON.stringify({
           registration: form,
-          returnPath: window.location.pathname || '/portal',
+          returnPath: window.location.pathname || '/',
         })
       );
     } catch (err) {

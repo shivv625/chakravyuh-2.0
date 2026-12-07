@@ -59,7 +59,7 @@ export const Countdown: React.FC<CountdownProps> = ({
     return (
       <div
         className={`grid grid-cols-4 gap-3 sm:gap-4 max-w-lg w-full ${className}`}
-        aria-label="Hackathon Countdown"
+        aria-label="Registration Closes Countdown"
       >
         {['Days', 'Hrs', 'Min', 'Sec'].map((label) => (
           <div
@@ -88,7 +88,7 @@ export const Countdown: React.FC<CountdownProps> = ({
   return (
     <div
       className={`grid grid-cols-4 gap-3 sm:gap-4 max-w-lg w-full ${className}`}
-      aria-label="Hackathon Countdown"
+      aria-label="Registration Closes Countdown"
     >
       {units.map((unit) => (
         <div

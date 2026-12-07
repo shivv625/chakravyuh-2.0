@@ -271,8 +271,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
           />
         </div>
 
-        {/* Live Brown Plate Countdown */}
-        <Countdown targetDate={SITE_CONFIG.EVENT_START} />
+        {/* Live Brown Plate Countdown (Registration Deadline) */}
+        <Countdown targetDate={SITE_CONFIG.REGISTRATION_DEADLINE} />
 
         {/* CTAs */}
         <div className="relative z-30 flex flex-wrap items-center justify-center gap-4 pt-3">

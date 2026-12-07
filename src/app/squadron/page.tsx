@@ -285,10 +285,10 @@ export default function AdminDashboardPage() {
           </form>
 
           <Link
-            href="/portal"
+            href="/"
             className="text-center text-xs text-bronze-brown hover:underline font-bold"
           >
-            ← Back to Website Portal
+            ← Back to Website
           </Link>
         </div>
       </div>
