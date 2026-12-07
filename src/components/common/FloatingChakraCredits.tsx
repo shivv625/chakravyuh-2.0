@@ -271,88 +271,83 @@ export const FloatingChakraCredits: React.FC = () => {
         </svg>
 
         {/* Centered & Tightly Balanced Credits Block inside the Middle Zone */}
-        <div className="relative z-10 h-full w-full flex flex-col items-center justify-center text-center px-9 py-6">
-          {/* Top Sacred Lotus Emblem */}
-          <svg
-            viewBox="0 0 36 22"
-            aria-hidden="true"
-            className="w-6 h-3.5 mb-0.5 text-[#8F5512]"
-          >
-            <path
-              d="M18 2 C21 8 22 13 18 18 C14 13 15 8 18 2 Z"
-              fill="#D48B22"
-              stroke="#5A2F08"
-              strokeWidth="0.8"
-            />
-            <path
-              d="M18 17 C12 15 8 10 9 5 C14 7 16 11 18 17 Z"
-              fill="#E5A235"
-              stroke="#5A2F08"
-              strokeWidth="0.7"
-            />
-            <path
-              d="M18 17 C24 15 28 10 27 5 C22 7 20 11 18 17 Z"
-              fill="#E5A235"
-              stroke="#5A2F08"
-              strokeWidth="0.7"
-            />
-            <path
-              d="M18 18 C10 19 4 16 3 11 C9 12 13 14 18 18 Z"
-              fill="#C67B18"
-              stroke="#5A2F08"
-              strokeWidth="0.7"
-            />
-            <path
-              d="M18 18 C26 19 32 16 33 11 C27 12 23 14 18 18 Z"
-              fill="#C67B18"
-              stroke="#5A2F08"
-              strokeWidth="0.7"
-            />
-            <line
-              x1="7"
-              y1="20"
-              x2="29"
-              y2="20"
-              stroke="#7A4914"
-              strokeWidth="0.9"
-              strokeLinecap="round"
-            />
-          </svg>
+        <div className="relative z-10 h-full w-full flex flex-col items-center justify-center text-center px-8 sm:px-9 pt-2 pb-4 sm:pb-5">
+          {/* Top Sacred Lotus Emblem with subtle flanking rules */}
+          <div className="flex items-center justify-center gap-2 w-28 sm:w-32 mb-0.5">
+            <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#8B5516]/65" />
+            <svg
+              viewBox="0 0 36 22"
+              aria-hidden="true"
+              className="w-5 h-3 sm:w-5.5 sm:h-3.5 shrink-0 text-[#8F5512]"
+            >
+              <path
+                d="M18 2 C21 8 22 13 18 18 C14 13 15 8 18 2 Z"
+                fill="#D48B22"
+                stroke="#5A2F08"
+                strokeWidth="0.8"
+              />
+              <path
+                d="M18 17 C12 15 8 10 9 5 C14 7 16 11 18 17 Z"
+                fill="#E5A235"
+                stroke="#5A2F08"
+                strokeWidth="0.7"
+              />
+              <path
+                d="M18 17 C24 15 28 10 27 5 C22 7 20 11 18 17 Z"
+                fill="#E5A235"
+                stroke="#5A2F08"
+                strokeWidth="0.7"
+              />
+              <path
+                d="M18 18 C10 19 4 16 3 11 C9 12 13 14 18 18 Z"
+                fill="#C67B18"
+                stroke="#5A2F08"
+                strokeWidth="0.7"
+              />
+              <path
+                d="M18 18 C26 19 32 16 33 11 C27 12 23 14 18 18 Z"
+                fill="#C67B18"
+                stroke="#5A2F08"
+                strokeWidth="0.7"
+              />
+            </svg>
+            <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[#8B5516]/65" />
+          </div>
 
           {/* CRAFTED BY Title */}
           <div className="flex items-center justify-center gap-1.5 mb-1.5">
-            <span className="text-[7px] text-[#5B310C]">&#9830;</span>
-            <span className="font-headline text-[9.5px] tracking-[0.2em] font-bold text-[#381B08] uppercase leading-none">
+            <span className="text-[6.5px] text-[#5B310C]">&#9830;</span>
+            <span className="font-headline text-[9px] sm:text-[9.5px] tracking-[0.2em] font-bold text-[#381B08] uppercase leading-none">
               Crafted By
             </span>
-            <span className="text-[7px] text-[#5B310C]">&#9830;</span>
+            <span className="text-[6.5px] text-[#5B310C]">&#9830;</span>
           </div>
 
           {/* Dark Pointed Ribbon Pill: LEAD DEVELOPER */}
           <div
-            className="inline-flex items-center gap-1.5 px-3.5 py-[2.5px] bg-[#3A1D0E] border border-[#C68928]/75 shadow-[0_2px_6px_rgba(40,18,4,0.35)]"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-[2px] bg-[#3A1D0E] border border-[#C68928]/75 shadow-[0_2px_6px_rgba(40,18,4,0.35)]"
             style={{
               clipPath: 'polygon(6% 0%, 94% 0%, 100% 50%, 94% 100%, 6% 100%, 0% 50%)',
             }}
           >
-            <span className="text-[6.5px] text-[#F2B84B]">&#9830;</span>
-            <span className="font-label text-[8px] uppercase tracking-[0.15em] text-[#FCE4A6] font-extrabold leading-none">
+            <span className="text-[6px] text-[#F2B84B]">&#9830;</span>
+            <span className="font-label text-[7.5px] sm:text-[8px] uppercase tracking-[0.14em] text-[#FCE4A6] font-extrabold leading-none">
               Lead Developer
             </span>
-            <span className="text-[6.5px] text-[#F2B84B]">&#9830;</span>
+            <span className="text-[6px] text-[#F2B84B]">&#9830;</span>
           </div>
 
           <span
-            className="mt-0.5 font-headline text-[18px] sm:text-[19px] leading-tight font-extrabold text-[#2A1305] tracking-[0.04em]"
+            className="mt-0.5 font-headline text-[16px] sm:text-[17.5px] leading-[1.15] font-extrabold text-[#2A1305] tracking-[0.04em]"
             style={{ fontVariant: 'small-caps' }}
           >
             Sibsankar
           </span>
 
-          {/* Compact Divider with Tiny Center Lotus */}
-          <div className="my-1 flex items-center justify-center gap-2 w-36">
+          {/* Tight Divider with Tiny Center Lotus */}
+          <div className="my-[3px] flex items-center justify-center gap-1.5 w-32 sm:w-36">
             <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#8B5516]/75" />
-            <svg viewBox="0 0 24 14" aria-hidden="true" className="w-3.5 h-2.5 shrink-0">
+            <svg viewBox="0 0 24 14" aria-hidden="true" className="w-3 h-2 shrink-0">
               <path d="M12 1 C14 5 14 9 12 12 C10 9 10 5 12 1 Z" fill="#C9821E" />
               <path d="M12 12 C7 11 5 7 6 4 C9 6 11 8 12 12 Z" fill="#DDA036" />
               <path d="M12 12 C17 11 19 7 18 4 C15 6 13 8 12 12 Z" fill="#DDA036" />
@@ -362,20 +357,20 @@ export const FloatingChakraCredits: React.FC = () => {
 
           {/* Dark Pointed Ribbon Pill: UI/UX DESIGNER */}
           <div
-            className="inline-flex items-center gap-1.5 px-3.5 py-[2.5px] bg-[#3A1D0E] border border-[#C68928]/75 shadow-[0_2px_6px_rgba(40,18,4,0.35)]"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-[2px] bg-[#3A1D0E] border border-[#C68928]/75 shadow-[0_2px_6px_rgba(40,18,4,0.35)]"
             style={{
               clipPath: 'polygon(6% 0%, 94% 0%, 100% 50%, 94% 100%, 6% 100%, 0% 50%)',
             }}
           >
-            <span className="text-[6.5px] text-[#F2B84B]">&#9830;</span>
-            <span className="font-label text-[8px] uppercase tracking-[0.15em] text-[#FCE4A6] font-bold leading-none">
+            <span className="text-[6px] text-[#F2B84B]">&#9830;</span>
+            <span className="font-label text-[7.5px] sm:text-[8px] uppercase tracking-[0.14em] text-[#FCE4A6] font-bold leading-none">
               UI/UX Designer
             </span>
-            <span className="text-[6.5px] text-[#F2B84B]">&#9830;</span>
+            <span className="text-[6px] text-[#F2B84B]">&#9830;</span>
           </div>
 
           <span
-            className="mt-0.5 font-headline text-[16.5px] sm:text-[17.5px] leading-tight font-extrabold text-[#2A1305] tracking-[0.04em]"
+            className="mt-0.5 font-headline text-[16px] sm:text-[17.5px] leading-[1.15] font-extrabold text-[#2A1305] tracking-[0.04em]"
             style={{ fontVariant: 'small-caps' }}
           >
             Pritish
