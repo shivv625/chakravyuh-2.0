@@ -211,19 +211,13 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
         }`}
       />
 
-      {/* 4. Top Floating Bar (Branding + Video Audio Controls) */}
-      <div className="absolute top-4 sm:top-5 inset-x-0 z-20 flex items-center justify-between gap-2 px-4 sm:px-8 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-dark-chocolate/95 border border-gold-rich/80 shadow-lg">
-          <span className="font-label text-[10px] sm:text-xs uppercase tracking-widest text-gold-highlight font-bold">
-            CHAKRAVYUH 2.0 · ARENA KICKOFF
-          </span>
-        </div>
-
+      {/* 4. Top Floating Bar (Video Audio Controls) */}
+      <div className="absolute top-4 sm:top-5 inset-x-0 z-20 flex items-center justify-end gap-2 px-4 sm:px-8 pointer-events-none">
         <button
           type="button"
           onClick={toggleSound}
           aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
-          className="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-dark-chocolate/95 hover:bg-bronze-brown border border-gold-rich/80 text-gold-highlight transition-all shadow-lg group cursor-pointer shrink-0"
+          className="pointer-events-auto ml-auto inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-dark-chocolate/95 hover:bg-bronze-brown border border-gold-rich/80 text-gold-highlight transition-all shadow-lg group cursor-pointer shrink-0"
         >
           {isMuted ? (
             <>
