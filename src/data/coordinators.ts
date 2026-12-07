@@ -146,7 +146,7 @@ export const COORDINATORS: Coordinator[] = [
   {
     "id": 5,
     "serial": "C20 / 005",
-    "name": "SHIBSANKAR SAMAL",
+    "name": "SIBSANKAR SAMAL",
     "role": "TECH HEAD",
     "division": "TECH & SYSTEMS",
     "bio": "Leads the technical team and oversees technology-related projects, platforms, and infrastructure. Ensures smooth technical execution, troubleshooting, and innovation in organizational activities.",

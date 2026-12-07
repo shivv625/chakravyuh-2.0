@@ -57,37 +57,37 @@ export const AboutSection: React.FC = () => {
             {/* Stats Strip */}
             <div
               ref={statsRef}
-              className="grid grid-cols-2 sm:flex sm:items-end sm:justify-between gap-x-6 gap-y-4 pt-5 border-t border-gold-rich/60"
+              className="grid grid-cols-2 sm:flex sm:items-end sm:justify-between gap-3 sm:gap-x-6 sm:gap-y-4 pt-5 border-t border-gold-rich/60"
             >
-              <div className="flex flex-col items-start">
+              <div className="flex flex-col items-center sm:items-start text-center sm:text-left max-sm:bg-light-surface-container-low/90 max-sm:border max-sm:border-gold-rich/45 max-sm:rounded-xl max-sm:p-3 max-sm:shadow-xs">
                 <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '800+' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
+                <p className="font-label text-[11px] sm:text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Participants
                 </p>
               </div>
-              <div className="flex flex-col items-start">
+              <div className="flex flex-col items-center sm:items-start text-center sm:text-left max-sm:bg-light-surface-container-low/90 max-sm:border max-sm:border-gold-rich/45 max-sm:rounded-xl max-sm:p-3 max-sm:shadow-xs">
                 <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '160+' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
+                <p className="font-label text-[11px] sm:text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Teams
                 </p>
               </div>
-              <div className="flex flex-col items-start">
-                <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
+              <div className="flex flex-col items-center sm:items-start text-center sm:text-left max-sm:bg-light-surface-container-low/90 max-sm:border max-sm:border-gold-rich/45 max-sm:rounded-xl max-sm:p-3 max-sm:shadow-xs">
+                <p className="font-headline text-xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '₹1,00,000' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
+                <p className="font-label text-[11px] sm:text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Prize Pool
                 </p>
               </div>
-              <div className="flex flex-col items-start">
+              <div className="flex flex-col items-center sm:items-start text-center sm:text-left max-sm:bg-light-surface-container-low/90 max-sm:border max-sm:border-gold-rich/45 max-sm:rounded-xl max-sm:p-3 max-sm:shadow-xs">
                 <p className="font-headline text-2xl sm:text-[24px] lg:text-[26px] xl:text-headline-lg text-bronze-brown tabular-nums font-bold leading-none whitespace-nowrap">
                   {statsCounted ? '40+' : '0'}
                 </p>
-                <p className="font-label text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
+                <p className="font-label text-[11px] sm:text-label-sm uppercase text-bronze-brown font-semibold tracking-wider mt-1.5 whitespace-nowrap">
                   Colleges
                 </p>
               </div>
@@ -97,7 +97,7 @@ export const AboutSection: React.FC = () => {
           {/* Arched Arjuna Bow Artwork */}
           <div className="lg:col-span-5 flex justify-center">
             <div className="relative w-full max-w-sm rounded-t-full border-4 border-gold-rich p-2 bg-light-surface-container-low shadow-xl">
-              <div className="rounded-t-full overflow-hidden border border-bronze-brown relative h-[420px]">
+              <div className="rounded-t-full overflow-hidden border border-bronze-brown relative h-[340px] sm:h-[420px]">
                 <Image
                   src="/assets/arjuna_bow_arched.jpg"
                   alt="Arjuna aiming his golden bow toward the radiant Chakravyuh 2.0 chakra in the sky"

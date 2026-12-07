@@ -96,7 +96,7 @@ export const GlimpseSection: React.FC = () => {
             gap={10}
             curve={75}
             fade={10}
-            className="h-[560px] sm:h-[640px] md:h-[700px] w-full"
+            className="h-[510px] sm:h-[640px] md:h-[700px] w-full"
           >
             {/* Unified Overlay Elements: Top Tag & Bottom Highlights */}
             <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:p-7 md:p-8 pointer-events-none text-center">
@@ -112,62 +112,62 @@ export const GlimpseSection: React.FC = () => {
 
               {/* Bottom Highlights: 4 Framed Kurukshetra Stat Plaques */}
               <div className="pointer-events-auto max-w-5xl mx-auto w-full">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
                   {/* Stat 1: Duration */}
-                  <div className="group relative rounded-xl bg-gradient-to-b from-[#2B1408]/95 to-[#150803]/95 border border-gold-rich/65 hover:border-gold-highlight px-3.5 py-3 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-3 text-left overflow-hidden">
-                    <span className="w-10 h-10 rounded-full bg-dark-chocolate border border-gold-highlight/70 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                      <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-gold-highlight" />
+                  <div className="group relative rounded-xl bg-gradient-to-b from-[#2B1408]/95 to-[#150803]/95 border border-gold-rich/65 hover:border-gold-highlight p-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 sm:gap-3 text-left overflow-hidden">
+                    <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-dark-chocolate border border-gold-highlight/70 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                      <Clock className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-gold-highlight" />
                     </span>
                     <div className="min-w-0">
-                      <span className="font-display text-lg sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
+                      <span className="font-display text-[15px] sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
                         36 Hours
                       </span>
-                      <span className="font-label text-[10px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
+                      <span className="font-label text-[9px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
                         Non-Stop Sprint
                       </span>
                     </div>
                   </div>
 
                   {/* Stat 2: Participants */}
-                  <div className="group relative rounded-xl bg-gradient-to-b from-[#2B1408]/95 to-[#150803]/95 border border-gold-rich/65 hover:border-gold-highlight px-3.5 py-3 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-3 text-left overflow-hidden">
-                    <span className="w-10 h-10 rounded-full bg-dark-chocolate border border-gold-highlight/70 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                      <Users className="w-4 h-4 sm:w-5 sm:h-5 text-gold-highlight" />
+                  <div className="group relative rounded-xl bg-gradient-to-b from-[#2B1408]/95 to-[#150803]/95 border border-gold-rich/65 hover:border-gold-highlight p-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 sm:gap-3 text-left overflow-hidden">
+                    <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-dark-chocolate border border-gold-highlight/70 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                      <Users className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-gold-highlight" />
                     </span>
                     <div className="min-w-0">
-                      <span className="font-display text-lg sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
+                      <span className="font-display text-[15px] sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
                         800+
                       </span>
-                      <span className="font-label text-[10px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
+                      <span className="font-label text-[9px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
                         Participants
                       </span>
                     </div>
                   </div>
 
                   {/* Stat 3: Teams */}
-                  <div className="group relative rounded-xl bg-gradient-to-b from-[#2B1408]/95 to-[#150803]/95 border border-gold-rich/65 hover:border-gold-highlight px-3.5 py-3 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-3 text-left overflow-hidden">
-                    <span className="w-10 h-10 rounded-full bg-dark-chocolate border border-gold-highlight/70 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                      <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-gold-highlight" />
+                  <div className="group relative rounded-xl bg-gradient-to-b from-[#2B1408]/95 to-[#150803]/95 border border-gold-rich/65 hover:border-gold-highlight p-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 sm:gap-3 text-left overflow-hidden">
+                    <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-dark-chocolate border border-gold-highlight/70 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                      <Trophy className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-gold-highlight" />
                     </span>
                     <div className="min-w-0">
-                      <span className="font-display text-lg sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
+                      <span className="font-display text-[15px] sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
                         160+
                       </span>
-                      <span className="font-label text-[10px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
+                      <span className="font-label text-[9px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
                         Teams Competed
                       </span>
                     </div>
                   </div>
 
                   {/* Stat 4: Prize Pool (Featured Treasury Plaque) */}
-                  <div className="group relative rounded-xl bg-gradient-to-b from-[#3A1B0A]/95 to-[#1B0A04]/95 border-2 border-gold-highlight/85 px-3.5 py-3 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_30px_rgba(242,184,75,0.2)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-3 text-left overflow-hidden">
-                    <span className="w-10 h-10 rounded-full bg-gradient-to-br from-gold-highlight to-saffron border border-[#FFF3D1] flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
-                      <Award className="w-4 h-4 sm:w-5 sm:h-5 text-dark-chocolate" />
+                  <div className="group relative rounded-xl bg-gradient-to-b from-[#3A1B0A]/95 to-[#1B0A04]/95 border-2 border-gold-highlight/85 p-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md shadow-[0_10px_30px_rgba(242,184,75,0.2)] hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 sm:gap-3 text-left overflow-hidden">
+                    <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-gold-highlight to-saffron border border-[#FFF3D1] flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                      <Award className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-dark-chocolate" />
                     </span>
                     <div className="min-w-0">
-                      <span className="font-display text-lg sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
+                      <span className="font-display text-[15px] sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
                         ₹1,00,000
                       </span>
-                      <span className="font-label text-[10px] sm:text-[11px] text-cream-parchment/95 uppercase tracking-wider font-bold mt-1 block truncate">
+                      <span className="font-label text-[9px] sm:text-[11px] text-cream-parchment/95 uppercase tracking-wider font-bold mt-1 block truncate">
                         Prize Pool Awarded
                       </span>
                     </div>

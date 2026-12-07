@@ -178,7 +178,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
     <section
       id="hero"
       ref={heroRef}
-      className="relative min-h-screen flex flex-col justify-between pt-28 pb-12 overflow-hidden sunburst-bg select-none"
+      className="relative min-h-[100svh] sm:min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-10 sm:pb-12 overflow-hidden sunburst-bg select-none"
       style={{ perspective: '1200px' }}
     >
       {/* 1. Backdrop Artwork Layer with Immersive 3D Tilt & Pan */}
@@ -221,11 +221,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
       {/* 5. Centerpiece Logo, Headline, Prize Crest & Countdown (with subtle 3D depth) */}
       <div
         ref={centerpieceRef}
-        className="relative z-30 max-w-5xl mx-auto px-4 md:px-6 py-6 text-center flex flex-col items-center gap-4 will-change-transform"
+        className="relative z-30 max-w-5xl mx-auto px-4 md:px-6 py-4 sm:py-6 text-center flex flex-col items-center gap-3 sm:gap-4 will-change-transform"
       >
         {/* Eyebrow Ribbon */}
-        <div className="inline-flex items-center gap-3 px-5 py-1.5 bg-dark-chocolate text-gold-highlight border border-gold-rich ribbon-pill">
-          <span className="font-label text-label-sm uppercase tracking-widest font-bold">
+        <div className="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-1.5 bg-dark-chocolate text-gold-highlight border border-gold-rich ribbon-pill">
+          <span className="font-label text-[10px] sm:text-label-sm uppercase tracking-widest font-bold">
             {SITE_CONFIG.SUBTITLE}
           </span>
         </div>

@@ -188,20 +188,20 @@ export const SiteAudioPlayer: React.FC<SiteAudioPlayerProps> = ({
           onClick={onToggleMute}
           aria-label={showMutedState ? 'Unmute background audio' : 'Mute background audio'}
           title={showMutedState ? 'Play Battleground Theme' : 'Mute Battleground Theme'}
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-dark-chocolate/95 hover:bg-bronze-brown border-2 border-gold-rich hover:border-gold-highlight text-gold-highlight shadow-[0_8px_24px_rgba(26,11,4,0.65)] backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+          className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-40 inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-dark-chocolate/95 hover:bg-bronze-brown border-2 border-gold-rich hover:border-gold-highlight text-gold-highlight shadow-[0_8px_24px_rgba(26,11,4,0.65)] backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
         >
           {showMutedState ? (
             <>
               <VolumeX className="w-4 h-4 text-gold-highlight shrink-0" />
-              <span className="font-label text-xs uppercase tracking-wider text-cream-parchment font-bold">
-                Unmute Audio
+              <span className="font-label text-[11px] sm:text-xs uppercase tracking-wider text-cream-parchment font-bold">
+                Unmute<span className="hidden sm:inline"> Audio</span>
               </span>
             </>
           ) : (
             <>
               <Volume2 className="w-4 h-4 text-gold-highlight shrink-0 animate-pulse" />
-              <span className="font-label text-xs uppercase tracking-wider text-gold-highlight font-bold">
-                Mute Audio
+              <span className="font-label text-[11px] sm:text-xs uppercase tracking-wider text-gold-highlight font-bold">
+                Mute<span className="hidden sm:inline"> Audio</span>
               </span>
             </>
           )}

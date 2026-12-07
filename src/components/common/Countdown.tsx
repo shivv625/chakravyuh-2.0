@@ -58,13 +58,13 @@ export const Countdown: React.FC<CountdownProps> = ({
   if (!mounted) {
     return (
       <div
-        className={`grid grid-cols-4 gap-3 sm:gap-4 max-w-lg w-full ${className}`}
+        className={`grid grid-cols-4 gap-2 sm:gap-4 max-w-lg w-full ${className}`}
         aria-label="Registration Closes Countdown"
       >
         {['Days', 'Hrs', 'Min', 'Sec'].map((label) => (
           <div
             key={label}
-            className="bg-dark-chocolate border border-gold-rich rounded p-3 flex flex-col items-center shadow"
+            className="bg-dark-chocolate border border-gold-rich rounded p-2 sm:p-3 flex flex-col items-center shadow"
           >
             <span className="font-headline text-headline-md md:text-headline-lg text-gold-highlight tabular-nums">
               --
@@ -87,13 +87,13 @@ export const Countdown: React.FC<CountdownProps> = ({
 
   return (
     <div
-      className={`grid grid-cols-4 gap-3 sm:gap-4 max-w-lg w-full ${className}`}
+      className={`grid grid-cols-4 gap-2 sm:gap-4 max-w-lg w-full ${className}`}
       aria-label="Registration Closes Countdown"
     >
       {units.map((unit) => (
         <div
           key={unit.label}
-          className="bg-dark-chocolate border border-gold-rich rounded p-3 flex flex-col items-center shadow hover:border-gold-highlight transition-colors"
+          className="bg-dark-chocolate border border-gold-rich rounded p-2 sm:p-3 flex flex-col items-center shadow hover:border-gold-highlight transition-colors"
         >
           <span className="font-headline text-headline-md md:text-headline-lg text-gold-highlight tabular-nums">
             {unit.value}
