@@ -257,7 +257,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   };
 
   const inputClass = (key: string) =>
-    `w-full bg-light-surface-container-lowest border-0 border-b-2 px-3 py-2 font-body text-body-md text-navy-ink focus:ring-0 transition-colors ${
+    `w-full min-w-0 max-w-full bg-light-surface-container-lowest border-0 border-b-2 px-3 py-2.5 sm:py-2 rounded-t-md font-body text-base sm:text-body-md text-navy-ink focus:ring-0 transition-colors ${
       touched[key] && errors[key]
         ? 'border-red-600 focus:border-red-700 bg-red-50/40'
         : 'border-gold-rich focus:border-saffron'
@@ -265,33 +265,33 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-chocolate/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-dark-chocolate/80 backdrop-blur-sm overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="registration-modal-title"
     >
-      <div className="relative w-full max-w-2xl bg-cream-parchment border-4 border-gold-rich rounded-xl shadow-2xl p-6 sm:p-8 my-8 text-navy-ink max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-cream-parchment border-2 sm:border-4 border-gold-rich rounded-2xl sm:rounded-xl shadow-2xl p-4 sm:p-8 my-2 sm:my-8 text-navy-ink max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto overflow-x-hidden">
         {/* Close Button */}
         <button
           onClick={onClose}
           type="button"
           aria-label="Close modal"
-          className="absolute top-5 right-5 w-9 h-9 rounded-full border border-bronze-brown flex items-center justify-center text-bronze-brown hover:bg-light-surface-container transition-colors"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-9 h-9 rounded-full border border-bronze-brown bg-cream-parchment/95 flex items-center justify-center text-bronze-brown hover:bg-light-surface-container transition-colors z-10"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex flex-col gap-1 border-b border-gold-rich/60 pb-4 mb-5 pr-10">
+        <div className="flex flex-col gap-1 border-b border-gold-rich/60 pb-3 sm:pb-4 mb-4 sm:mb-5 pr-11 sm:pr-10">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-saffron" />
-            <span className="font-label text-label-sm uppercase text-bronze-brown tracking-wider font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-saffron shrink-0" />
+            <span className="font-label text-[11px] sm:text-label-sm uppercase text-bronze-brown tracking-wider font-bold">
               Chakravyuh 2.0 · Squad Enrolment
             </span>
           </div>
           <h3
             id="registration-modal-title"
-            className="font-headline text-xl sm:text-headline-md text-bronze-brown font-bold"
+            className="font-headline text-lg sm:text-headline-md text-bronze-brown font-bold leading-snug"
           >
             {stepTitles[step]}
           </h3>
@@ -299,7 +299,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
         {/* Step Progress Pills (Steps 1 - 5) */}
         {step < 6 && (
-          <div className="flex items-center gap-2 mb-6">
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-5 sm:mb-6">
             {[1, 2, 3, 4, 5].map((s) => (
               <div
                 key={s}
@@ -363,7 +363,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 onChange={(e) =>
                   setForm({ ...form, problemStatementId: e.target.value })
                 }
-                className={inputClass('problemStatementId')}
+                className={`${inputClass('problemStatementId')} truncate pr-7`}
               >
                 {SITE_CONFIG.PROBLEM_STATEMENTS.map((ps) => (
                   <option key={ps.id} value={ps.id}>
@@ -378,13 +378,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
                 Team Size (3, 4 or 5 Members) *
               </span>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {([3, 4, 5] as const).map((size) => (
                   <button
                     key={size}
                     type="button"
                     onClick={() => handleTeamSizeChange(size)}
-                    className={`py-2.5 rounded-lg font-label text-label-sm uppercase font-bold transition-all border ${
+                    className={`py-2.5 px-1.5 sm:px-3 rounded-lg font-label text-xs sm:text-label-sm uppercase font-bold transition-all border ${
                       form.teamSize === size
                         ? 'bg-dark-chocolate text-gold-highlight border-gold-highlight shadow-md'
                         : 'bg-light-surface-container-lowest text-bronze-brown border-gold-rich hover:bg-light-surface-container'
@@ -399,12 +399,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               </span>
             </div>
 
-            <div className="flex justify-end pt-4 border-t border-gold-rich/40">
+            <div className="flex flex-col sm:flex-row sm:justify-end pt-4 border-t border-gold-rich/40">
               <RibbonButton
                 type="button"
                 onClick={handleNext}
                 variant="primary"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowRight className="w-4 h-4" />}
               >
                 Next: Team Leader
@@ -518,12 +519,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               {renderFieldError('leader.github')}
             </label>
 
-            <div className="flex justify-between items-center pt-4 border-t border-gold-rich/40">
+            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-gold-rich/40">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
                 variant="outline"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowLeft className="w-4 h-4" />}
               >
                 Back
@@ -533,6 +535,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 onClick={handleNext}
                 variant="primary"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowRight className="w-4 h-4" />}
               >
                 Next: Squad Members
@@ -561,7 +564,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 return (
                   <div
                     key={memberNumber}
-                    className="bg-light-surface-container-lowest border border-gold-rich/70 rounded-xl p-4 flex flex-col gap-3 shadow-xs"
+                    className="bg-light-surface-container-lowest border border-gold-rich/70 rounded-xl p-3.5 sm:p-4 flex flex-col gap-3 shadow-xs"
                   >
                     <div className="flex items-center justify-between border-b border-gold-rich/30 pb-1.5">
                       <span className="font-headline text-sm font-bold text-dark-chocolate uppercase">
@@ -663,12 +666,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               })}
             </div>
 
-            <div className="flex justify-between items-center pt-4 border-t border-gold-rich/40">
+            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-gold-rich/40">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
                 variant="outline"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowLeft className="w-4 h-4" />}
               >
                 Back
@@ -678,6 +682,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 onClick={handleNext}
                 variant="primary"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowRight className="w-4 h-4" />}
               >
                 Next: Confirm Details
@@ -711,7 +716,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             </div>
 
             {/* Leader Summary */}
-            <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-4 text-xs sm:text-sm flex flex-col gap-1">
+            <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm flex flex-col gap-1 min-w-0">
               <span className="font-label text-xs uppercase text-saffron font-black tracking-wider">
                 Team Leader
               </span>
@@ -719,19 +724,19 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               <p className="text-navy-ink">
                 Phone: {form.leader.phone} · Roll No: {form.leader.rollNo}
               </p>
-              <p className="text-navy-ink">Email: {form.leader.email}</p>
-              <p className="text-navy-ink truncate">GitHub: {form.leader.github}</p>
+              <p className="text-navy-ink break-all">Email: {form.leader.email}</p>
+              <p className="text-navy-ink break-all">GitHub: {form.leader.github}</p>
             </div>
 
             {/* Members Summary */}
-            <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-4 flex flex-col gap-2 text-xs sm:text-sm">
+            <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-3.5 sm:p-4 flex flex-col gap-2 text-xs sm:text-sm min-w-0">
               <span className="font-label text-xs uppercase text-bronze-brown font-black tracking-wider">
                 Squad Members ({form.members.length})
               </span>
               {form.members.map((m, idx) => (
                 <div
                   key={idx}
-                  className="border-t border-gold-rich/25 pt-2 first:border-t-0 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
+                  className="border-t border-gold-rich/25 pt-2 first:border-t-0 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 min-w-0"
                 >
                   <div>
                     <strong className="text-dark-chocolate">
@@ -739,7 +744,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                     </strong>{' '}
                     <span className="text-bronze-brown">(Roll: {m.rollNo})</span>
                   </div>
-                  <div className="text-navy-ink/85 text-xs">
+                  <div className="text-navy-ink/85 text-xs break-all">
                     {m.phone} · {m.email}
                   </div>
                 </div>
@@ -763,7 +768,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                       return next;
                     });
                   }}
-                  className="mt-1 w-4 h-4 text-saffron border-gold-rich rounded focus:ring-gold-rich"
+                  className="mt-0.5 w-5 h-5 sm:w-4 sm:h-4 shrink-0 text-saffron border-gold-rich rounded focus:ring-gold-rich"
                 />
                 <span className="font-body text-sm text-navy-ink">
                   We confirm that all team details above are accurate and agree to abide by the Niyam of Chakravyuh 2.0.
@@ -772,12 +777,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               {renderFieldError('consent')}
             </div>
 
-            <div className="flex justify-between items-center pt-4 border-t border-gold-rich/60">
+            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-4 border-t border-gold-rich/60">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
                 variant="outline"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowLeft className="w-4 h-4" />}
               >
                 Back &amp; Edit
@@ -787,6 +793,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 onClick={handleNext}
                 variant="primary"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowRight className="w-4 h-4" />}
               >
                 Next: Payment Segment
@@ -799,12 +806,12 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         {/* STEP 5: Register Now & Redirect to Razorpay Payment Page       */}
         {/* ============================================================== */}
         {step === 5 && (
-          <div className="flex flex-col gap-5">
-            <div className="bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-5 flex flex-col gap-3 shadow-lg">
-              <div className="flex items-center justify-between border-b border-gold-rich/40 pb-3">
+          <div className="flex flex-col gap-4 sm:gap-5">
+            <div className="bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-4 sm:p-5 flex flex-col gap-3 shadow-lg min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold-rich/40 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <CreditCard className="w-5 h-5 text-gold-highlight" />
-                  <span className="font-headline text-base font-bold uppercase text-gold-highlight">
+                  <CreditCard className="w-5 h-5 text-gold-highlight shrink-0" />
+                  <span className="font-headline text-sm sm:text-base font-bold uppercase text-gold-highlight">
                     Razorpay Registration Checkout
                   </span>
                 </div>
@@ -813,14 +820,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 </span>
               </div>
 
-              <div className="text-xs sm:text-sm flex flex-col gap-1.5 text-cream-parchment/90">
+              <div className="text-xs sm:text-sm flex flex-col gap-1.5 text-cream-parchment/90 break-words">
                 <p>
                   <strong className="text-gold-highlight">Team:</strong> {form.teamName} ({form.teamSize} Members)
                 </p>
                 <p>
                   <strong className="text-gold-highlight">Problem Statement:</strong> {selectedPS?.code} — {selectedPS?.heading}
                 </p>
-                <p>
+                <p className="break-all">
                   <strong className="text-gold-highlight">Leader Email (SMTP Receipt):</strong> {form.leader.email}
                 </p>
                 <p>
@@ -833,12 +840,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               </div>
             </div>
 
-            <div className="flex justify-between items-center pt-3 border-t border-gold-rich/60">
+            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 pt-3 border-t border-gold-rich/60">
               <RibbonButton
                 type="button"
                 onClick={handleBack}
                 variant="outline"
                 size="md"
+                className="w-full sm:w-auto"
                 icon={<ArrowLeft className="w-4 h-4" />}
               >
                 Back
@@ -849,6 +857,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 disabled={isRedirecting}
                 variant="saffron"
                 size="lg"
+                className="w-full sm:w-auto"
                 icon={<Shield className="w-5 h-5" />}
               >
                 {isRedirecting ? 'Redirecting to Razorpay...' : `Pay ₹${baseFeeInr}`}
@@ -967,7 +976,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <span className="px-2 py-0.5 rounded bg-dark-chocolate text-gold-highlight font-bold text-[10px] uppercase shrink-0">
                   Leader
                 </span>
-                <span className="text-navy-ink">
+                <span className="text-navy-ink break-all">
                   <strong>{confirmedData.registration.leader.name}</strong> · Roll: {confirmedData.registration.leader.rollNo} · {confirmedData.registration.leader.phone} · {confirmedData.registration.leader.email}
                 </span>
               </div>
@@ -975,7 +984,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 {confirmedData.registration.members.map((m, i) => (
                   <li key={i} className="flex items-start gap-2 px-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-peacock-green shrink-0 mt-0.5" />
-                    <span>
+                    <span className="break-all">
                       <strong>{m.name}</strong> · Roll: {m.rollNo} · {m.phone} · {m.email}
                     </span>
                   </li>

@@ -135,11 +135,11 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
   return (
     <section
       id="tracks"
-      className="relative bg-cream-parchment border-t-2 border-gold-rich pb-20 md:pb-28"
+      className="relative bg-cream-parchment border-t-2 border-gold-rich pb-20 md:pb-28 overflow-x-clip"
     >
       {/* Background Kurukshetra Soft Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none opacity-25">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-tr from-gold-highlight/20 via-saffron/10 to-transparent blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-25">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[min(800px,100vw)] h-[min(800px,100vw)] sm:w-[800px] sm:h-[800px] rounded-full bg-gradient-to-tr from-gold-highlight/20 via-saffron/10 to-transparent blur-3xl" />
       </div>
 
       {/* Scroll Runway Container for Sticky Problem Statements (free-flowing on mobile < lg, sticky 225vh runway on desktop lg+) */}

@@ -8,7 +8,7 @@ export const RibbonBannerSection: React.FC = () => {
   return (
     <section
       aria-label="Chakravyuh 2.0 announcement ribbons"
-      className="relative w-full overflow-hidden py-7 sm:py-10 select-none bg-cream-parchment border-y border-gold-rich/25"
+      className="relative w-full overflow-hidden overflow-x-clip py-7 sm:py-10 select-none bg-cream-parchment border-y border-gold-rich/25"
     >
       {/* Ambient background glow */}
       <div

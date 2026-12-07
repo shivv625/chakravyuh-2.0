@@ -304,7 +304,7 @@ export default function PaymentPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#1A0B04] text-cream-parchment flex flex-col justify-between p-4 sm:p-6">
+    <div className="min-h-screen overflow-x-clip bg-[#1A0B04] text-cream-parchment flex flex-col justify-between p-3 pb-16 sm:p-6">
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
@@ -316,9 +316,9 @@ export default function PaymentPage() {
       />
 
       {/* Header */}
-      <header className="max-w-3xl w-full mx-auto flex items-center justify-between border-b border-gold-rich/30 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gold-highlight bg-dark-chocolate">
+      <header className="max-w-3xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 border-b border-gold-rich/30 pb-4">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="relative w-10 h-10 shrink-0 rounded-full overflow-hidden border border-gold-highlight bg-dark-chocolate">
             <Image
               src="/assets/chakravyuh_logo.png"
               alt="Chakravyuh 2.0"
@@ -327,8 +327,8 @@ export default function PaymentPage() {
               className="object-contain p-1"
             />
           </div>
-          <div>
-            <h1 className="font-display text-base sm:text-lg text-gold-highlight font-black">
+          <div className="min-w-0">
+            <h1 className="font-display text-sm sm:text-lg text-gold-highlight font-black leading-tight">
               CHAKRAVYUH 2.0 · RAZORPAY CHECKOUT
             </h1>
             <p className="text-xs text-cream-parchment/75">
@@ -339,7 +339,7 @@ export default function PaymentPage() {
 
         <Link
           href={pending?.returnPath || '/'}
-          className="inline-flex items-center gap-1.5 text-xs text-gold-highlight hover:underline font-bold"
+          className="inline-flex items-center gap-1.5 text-xs text-gold-highlight hover:underline font-bold shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Website</span>
@@ -347,7 +347,7 @@ export default function PaymentPage() {
       </header>
 
       {/* Main Checkout Card */}
-      <main className="max-w-xl w-full mx-auto my-8">
+      <main className="max-w-xl w-full mx-auto my-5 sm:my-8">
         {isInitializing ? (
           <div className="bg-cream-parchment text-navy-ink border-4 border-gold-rich rounded-2xl p-8 flex flex-col items-center gap-3 text-center">
             <Loader2 className="w-8 h-8 text-bronze-brown animate-spin" />
@@ -369,23 +369,23 @@ export default function PaymentPage() {
         ) : (
           <div className="bg-cream-parchment text-navy-ink border-4 border-gold-rich rounded-2xl shadow-2xl overflow-hidden">
             {/* Top Razorpay Banner */}
-            <div className="bg-dark-chocolate text-cream-parchment px-6 py-4 flex items-center justify-between border-b-2 border-gold-rich">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-6 h-6 text-gold-highlight" />
-                <div>
+            <div className="bg-dark-chocolate text-cream-parchment px-4 py-3.5 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-gold-rich">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ShieldCheck className="w-6 h-6 text-gold-highlight shrink-0" />
+                <div className="min-w-0">
                   <span className="font-label text-[11px] uppercase tracking-widest text-gold-highlight font-bold block">
                     Razorpay Verified Checkout
                   </span>
-                  <span className="font-headline text-base font-bold">
+                  <span className="font-headline text-sm sm:text-base font-bold break-words">
                     {pending.registration.teamName}
                   </span>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right shrink-0">
                 <span className="text-[11px] uppercase text-cream-parchment/70 block">
                   Amount Payable
                 </span>
-                <span className="font-display text-2xl font-black text-gold-highlight">
+                <span className="font-display text-xl sm:text-2xl font-black text-gold-highlight">
                   ₹{totalInr}
                 </span>
                 {gstInr > 0 && (
@@ -397,8 +397,8 @@ export default function PaymentPage() {
             </div>
 
             {/* Body */}
-            <div className="p-6 flex flex-col gap-5">
-              <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-4 text-sm flex flex-col gap-1.5">
+            <div className="p-4 sm:p-6 flex flex-col gap-4 sm:gap-5">
+              <div className="bg-light-surface-container-lowest border border-gold-rich/60 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm flex flex-col gap-1.5 min-w-0 break-words">
                 <p>
                   <strong className="text-bronze-brown">College:</strong>{' '}
                   {pending.registration.collegeName}
@@ -407,7 +407,7 @@ export default function PaymentPage() {
                   <strong className="text-bronze-brown">Problem Statement:</strong>{' '}
                   {selectedPS?.code} — {selectedPS?.spotlightHeading || selectedPS?.heading}
                 </p>
-                <p>
+                <p className="break-all">
                   <strong className="text-bronze-brown">Team Leader:</strong>{' '}
                   {pending.registration.leader.name} ({pending.registration.leader.email})
                 </p>
@@ -444,7 +444,7 @@ export default function PaymentPage() {
                 type="button"
                 onClick={handlePayNow}
                 disabled={isProcessing}
-                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-highlight via-gold-rich to-gold-highlight text-dark-chocolate font-headline text-sm sm:text-base uppercase font-black tracking-wider border-2 border-gold-rich shadow-lg hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-60"
+                className="w-full py-3.5 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-gold-highlight via-gold-rich to-gold-highlight text-dark-chocolate font-headline text-sm sm:text-base uppercase font-black tracking-wider border-2 border-gold-rich shadow-lg hover:brightness-105 active:scale-[0.99] transition-all flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 disabled:opacity-60"
               >
                 {isProcessing ? (
                   <>

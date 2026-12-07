@@ -85,7 +85,7 @@ export default function PortalPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-cream-parchment text-navy-ink selection:bg-gold-highlight selection:text-dark-chocolate">
+    <div className="relative min-h-screen overflow-x-clip bg-cream-parchment text-navy-ink selection:bg-gold-highlight selection:text-dark-chocolate">
       <Suspense fallback={null}>
         <PortalReturnWatcher onConfirmedReturn={handleConfirmedReturn} />
       </Suspense>

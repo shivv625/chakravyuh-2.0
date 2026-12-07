@@ -178,7 +178,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
     <section
       id="hero"
       ref={heroRef}
-      className="relative min-h-[100svh] sm:min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-10 sm:pb-12 overflow-hidden sunburst-bg select-none"
+      className="relative min-h-[100svh] sm:min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-10 sm:pb-12 overflow-hidden overflow-x-clip sunburst-bg select-none"
       style={{ perspective: '1200px' }}
     >
       {/* 1. Backdrop Artwork Layer with Immersive 3D Tilt & Pan */}

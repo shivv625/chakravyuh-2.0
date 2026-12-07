@@ -167,7 +167,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${cinzelDecorative.variable} ${cinzel.variable} ${lato.variable} ${cormorant.variable} ${anton.variable} ${oswald.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} bg-cream-parchment text-navy-ink font-body antialiased selection:bg-gold-highlight selection:text-dark-chocolate overflow-x-hidden`}
+        className={`${cinzelDecorative.variable} ${cinzel.variable} ${lato.variable} ${cormorant.variable} ${anton.variable} ${oswald.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} bg-cream-parchment text-navy-ink font-body antialiased selection:bg-gold-highlight selection:text-dark-chocolate overflow-x-clip`}
       >
         {children}
         <FloatingChakraCredits />

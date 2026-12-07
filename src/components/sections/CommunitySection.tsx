@@ -100,11 +100,11 @@ export const CommunitySection: React.FC = () => {
   return (
     <section
       id="community"
-      className="relative py-16 md:py-24 bg-cream-parchment border-t-2 border-gold-rich overflow-hidden"
+      className="relative py-16 md:py-24 bg-cream-parchment border-t-2 border-gold-rich overflow-hidden overflow-x-clip"
     >
       {/* Decorative Kurukshetra Heritage Ambient Watermark */}
-      <div className="absolute inset-0 pointer-events-none opacity-30">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-gradient-to-tr from-gold-highlight/20 via-saffron/10 to-transparent blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(700px,100vw)] h-[min(700px,100vw)] sm:w-[700px] sm:h-[700px] rounded-full bg-gradient-to-tr from-gold-highlight/20 via-saffron/10 to-transparent blur-3xl" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-10 md:gap-14">
