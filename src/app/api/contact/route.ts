@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
+import {
+  checkRateLimit,
+  getClientIp,
+  isValidSameOrigin,
+  rateLimitExceededResponse,
+} from '@/lib/rateLimit';
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters'),
-  email: z.string().trim().email('Valid email is required'),
-  subject: z.string().trim().min(3, 'Subject must be at least 3 characters'),
-  message: z.string().trim().min(10, 'Message must be at least 10 characters'),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
+  email: z.string().trim().email('Valid email is required').max(160, 'Email is too long'),
+  subject: z.string().trim().min(3, 'Subject must be at least 3 characters').max(160, 'Subject is too long'),
+  message: z.string().trim().min(10, 'Message must be at least 10 characters').max(3000, 'Message is too long'),
 });
 
 function escapeHtml(value: string): string {
@@ -20,6 +26,19 @@ function escapeHtml(value: string): string {
 
 export async function POST(request: Request) {
   try {
+    if (!isValidSameOrigin(request)) {
+      return NextResponse.json(
+        { success: false, error: 'Cross-origin request rejected.' },
+        { status: 403 }
+      );
+    }
+
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({ key: `contact:${ip}`, limit: 5, windowMs: 15 * 60 * 1000 });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSec);
+    }
+
     const body = await request.json();
     const validatedData = contactSchema.parse(body);
 
@@ -60,8 +79,8 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: smtpFrom,
       to: targetInbox,
-      replyTo: validatedData.email,
-      subject: `[Chakravyuh 2.0 Inquiry] ${validatedData.subject}`,
+      replyTo: validatedData.email.replace(/[\r\n]+/g, ''),
+      subject: `[Chakravyuh 2.0 Inquiry] ${validatedData.subject.replace(/[\r\n]+/g, ' ')}`,
       text: [
         `New Contact Form Message — Chakravyuh 2.0`,
         ``,

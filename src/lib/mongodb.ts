@@ -38,23 +38,22 @@ export async function getMongoClient(): Promise<MongoClient> {
     throw new Error('MONGODB_URI is not configured in environment variables.');
   }
 
-  if (process.env.NODE_ENV === 'development') {
-    if (!global._mongoClientPromise) {
-      const client = new MongoClient(uri);
-      global._mongoClientPromise = client.connect();
-    }
-    return global._mongoClientPromise;
+  if (!global._mongoClientPromise) {
+    const client = new MongoClient(uri);
+    global._mongoClientPromise = client.connect();
   }
-
-  const client = new MongoClient(uri);
-  return client.connect();
+  return global._mongoClientPromise;
 }
 
 export async function getRegistrationsCollection(): Promise<Collection<RegistrationDocument>> {
   const client = await getMongoClient();
   const dbName = process.env.MONGODB_DB_NAME?.trim() || 'chakravyuh2';
   const collection = client.db(dbName).collection<RegistrationDocument>('registrations');
-  // Ensure unique index on teamId & paymentId lazily once
-  await collection.createIndex({ teamId: 1 }, { unique: true }).catch(() => {});
+  // Ensure unique indexes on teamId, paymentId, and orderId to prevent duplicate/replay entries
+  await Promise.all([
+    collection.createIndex({ teamId: 1 }, { unique: true }).catch(() => {}),
+    collection.createIndex({ paymentId: 1 }, { unique: true }).catch(() => {}),
+    collection.createIndex({ orderId: 1 }, { unique: true }).catch(() => {}),
+  ]);
   return collection;
 }

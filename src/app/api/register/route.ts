@@ -3,17 +3,23 @@ import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { getRegistrationFeeBreakdown, registrationPayloadSchema } from '@/lib/registration';
-import { verifyRazorpaySignature } from '@/lib/razorpay';
+import { verifyAndConfirmRazorpayPayment } from '@/lib/razorpay';
 import { getRegistrationsCollection, isMongoConfigured, RegistrationDocument } from '@/lib/mongodb';
 import { SITE_CONFIG } from '@/content/site';
 import { buildParticipantConfirmationEmail, ParticipantRecipient } from '@/lib/email';
+import {
+  checkRateLimit,
+  getClientIp,
+  isValidSameOrigin,
+  rateLimitExceededResponse,
+} from '@/lib/rateLimit';
 
 const registerRequestSchema = z.object({
   registration: registrationPayloadSchema,
-  paymentMode: z.enum(['live', 'sandbox']),
-  razorpay_order_id: z.string().min(1),
-  razorpay_payment_id: z.string().min(1),
-  razorpay_signature: z.string().optional(),
+  paymentMode: z.literal('live'),
+  razorpay_order_id: z.string().trim().min(1).max(64),
+  razorpay_payment_id: z.string().trim().min(1).max(64),
+  razorpay_signature: z.string().trim().min(1).max(256),
 });
 
 function generateCandidateTeamId(): string {
@@ -62,8 +68,21 @@ async function persistRegistrationWithUniqueTeamId(
         dbMessage: 'Saved to MongoDB Atlas',
       };
     } catch (err: unknown) {
-      const mongoErr = err as { code?: number };
+      const mongoErr = err as { code?: number; keyPattern?: Record<string, number> };
       if (mongoErr?.code === 11000) {
+        if (mongoErr?.keyPattern?.paymentId || mongoErr?.keyPattern?.orderId) {
+          const dup = await col.findOne({
+            $or: [{ paymentId: baseDoc.paymentId }, { orderId: baseDoc.orderId }],
+          });
+          if (dup) {
+            return {
+              teamId: dup.teamId,
+              dbSaved: true,
+              dbMessage: 'Existing registration retrieved from MongoDB Atlas',
+              existingRecord: dup,
+            };
+          }
+        }
         // Collision on unique teamId index; retry with a new 4-digit suffix
         continue;
       }
@@ -150,7 +169,7 @@ async function sendParticipantConfirmationEmails(params: {
         from: smtpFrom,
         to: recipient.email,
         replyTo: smtpUser,
-        subject,
+        subject: subject.replace(/[\r\n]+/g, ' '),
         text,
         html,
       });
@@ -193,43 +212,53 @@ async function sendParticipantConfirmationEmails(params: {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const parsed = registerRequestSchema.parse(body);
-
-    if (parsed.paymentMode === 'live') {
-      if (!parsed.razorpay_signature) {
-        return NextResponse.json(
-          { success: false, error: 'Missing payment verification signature.' },
-          { status: 400 }
-        );
-      }
-
-      const verified = verifyRazorpaySignature({
-        orderId: parsed.razorpay_order_id,
-        paymentId: parsed.razorpay_payment_id,
-        signature: parsed.razorpay_signature,
-      });
-
-      if (!verified) {
-        return NextResponse.json(
-          { success: false, error: 'Invalid Razorpay payment signature.' },
-          { status: 400 }
-        );
-      }
+    if (!isValidSameOrigin(request)) {
+      return NextResponse.json(
+        { success: false, error: 'Cross-origin request rejected.' },
+        { status: 403 }
+      );
     }
 
-    const { baseFeeInr, gstInr, totalInr: amountInr } = getRegistrationFeeBreakdown();
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({ key: `register:${ip}`, limit: 12, windowMs: 15 * 60 * 1000 });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSec);
+    }
+
+    const body = await request.json();
+    const parsed = registerRequestSchema.parse(body);
 
     const selectedPs = SITE_CONFIG.PROBLEM_STATEMENTS.find(
       (p) => p.id === parsed.registration.problemStatementId
     );
+    if (!selectedPs) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid problem statement selected.' },
+        { status: 400 }
+      );
+    }
+
+    const fee = getRegistrationFeeBreakdown();
+    const { baseFeeInr, gstInr, totalInr: amountInr, totalPaise } = fee;
+
+    // Strictly verify HMAC signature AND confirm actual Razorpay Order/Payment amount, currency & capture status
+    const verification = await verifyAndConfirmRazorpayPayment({
+      orderId: parsed.razorpay_order_id,
+      paymentId: parsed.razorpay_payment_id,
+      signature: parsed.razorpay_signature,
+      expectedAmountPaise: totalPaise,
+    });
+
+    if (!verification.ok) {
+      return NextResponse.json(
+        { success: false, error: verification.error || 'Payment could not be verified.' },
+        { status: 400 }
+      );
+    }
 
     const registeredAt = new Date().toISOString();
-    const psCode = selectedPs?.code || 'PS';
-    const psTitle =
-      selectedPs?.spotlightHeading ||
-      selectedPs?.heading ||
-      parsed.registration.problemStatementId;
+    const psCode = selectedPs.code;
+    const psTitle = selectedPs.spotlightHeading || selectedPs.heading;
 
     // 1. Reserve & persist a guaranteed-unique CKVH27---- Team ID in MongoDB Atlas
     let teamId: string;

@@ -3,21 +3,31 @@ import { cookies } from 'next/headers';
 
 export const ADMIN_COOKIE_NAME = 'ckv2_admin_session';
 
-function getSessionSecret(): string {
-  return (
+export function timingSafeEqualStrings(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function getSessionSecret(): string | null {
+  const secret = (
     process.env.ADMIN_SESSION_SECRET ||
     process.env.RAZORPAY_KEY_SECRET ||
-    'ckv2-default-session-key'
-  );
+    ''
+  ).trim();
+  return secret || null;
 }
 
 export function getExpectedAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || '';
+  return (process.env.ADMIN_PASSWORD || '').trim();
 }
 
-export function signAdminToken(timestamp: string): string {
+export function signAdminToken(timestamp: string): string | null {
+  const secret = getSessionSecret();
+  if (!secret) return null;
+
   const sig = crypto
-    .createHmac('sha256', getSessionSecret())
+    .createHmac('sha256', secret)
     .update(`admin:${timestamp}`)
     .digest('hex');
   return `${timestamp}.${sig}`;
@@ -28,21 +38,19 @@ export function verifyAdminToken(token: string | undefined): boolean {
   const parts = token.split('.');
   if (parts.length !== 2) return false;
   const [timestamp, providedSig] = parts;
-  if (!timestamp || !providedSig) return false;
+  if (!timestamp || !providedSig || !/^\d+$/.test(timestamp)) return false;
 
-  // Reject tokens older than 24 hours
+  // Reject tokens older than 24 hours (or from future clock skew > 5m)
   const tsNum = Number(timestamp);
-  if (!Number.isFinite(tsNum) || Date.now() - tsNum > 24 * 60 * 60 * 1000) {
+  const now = Date.now();
+  if (!Number.isFinite(tsNum) || now - tsNum > 24 * 60 * 60 * 1000 || tsNum - now > 5 * 60 * 1000) {
     return false;
   }
 
   const expectedToken = signAdminToken(timestamp);
+  if (!expectedToken) return false;
   const expectedSig = expectedToken.split('.')[1];
-  const expectedBuf = Buffer.from(expectedSig, 'utf8');
-  const providedBuf = Buffer.from(providedSig, 'utf8');
-
-  if (expectedBuf.length !== providedBuf.length) return false;
-  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+  return timingSafeEqualStrings(expectedSig, providedSig);
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {

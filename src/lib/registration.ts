@@ -55,28 +55,28 @@ export interface ConfirmedRegistration {
 }
 
 export const memberSchema = z.object({
-  name: z.string().trim().min(2, 'Enter valid input'),
+  name: z.string().trim().min(2, 'Enter valid input').max(100, 'Input too long'),
   phone: z.string().trim().regex(PHONE_REGEX, 'Enter valid input'),
-  email: z.string().trim().regex(EMAIL_REGEX, 'Enter valid input'),
-  rollNo: z.string().trim().min(2, 'Enter valid input'),
+  email: z.string().trim().max(160, 'Input too long').regex(EMAIL_REGEX, 'Enter valid input'),
+  rollNo: z.string().trim().min(2, 'Enter valid input').max(40, 'Input too long'),
 });
 
 export const leaderSchema = z.object({
-  name: z.string().trim().min(2, 'Enter valid input'),
+  name: z.string().trim().min(2, 'Enter valid input').max(100, 'Input too long'),
   phone: z.string().trim().regex(PHONE_REGEX, 'Enter valid input'),
-  email: z.string().trim().regex(EMAIL_REGEX, 'Enter valid input'),
-  rollNo: z.string().trim().min(2, 'Enter valid input'),
-  github: z.string().trim().regex(GITHUB_REGEX, 'Enter valid input'),
+  email: z.string().trim().max(160, 'Input too long').regex(EMAIL_REGEX, 'Enter valid input'),
+  rollNo: z.string().trim().min(2, 'Enter valid input').max(40, 'Input too long'),
+  github: z.string().trim().max(200, 'Input too long').regex(GITHUB_REGEX, 'Enter valid input'),
 });
 
 export const registrationPayloadSchema = z
   .object({
-    teamName: z.string().trim().min(2, 'Enter valid input'),
-    collegeName: z.string().trim().min(2, 'Enter valid input'),
-    problemStatementId: z.string().trim().min(1, 'Enter valid input'),
+    teamName: z.string().trim().min(2, 'Enter valid input').max(100, 'Input too long'),
+    collegeName: z.string().trim().min(2, 'Enter valid input').max(180, 'Input too long'),
+    problemStatementId: z.string().trim().min(1, 'Enter valid input').max(32, 'Input too long'),
     teamSize: z.union([z.literal(3), z.literal(4), z.literal(5)]),
     leader: leaderSchema,
-    members: z.array(memberSchema),
+    members: z.array(memberSchema).max(4),
     consent: z.literal(true),
   })
   .refine((data) => data.members.length === data.teamSize - 1, {

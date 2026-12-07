@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/adminAuth';
 import { getRegistrationsCollection, isMongoConfigured } from '@/lib/mongodb';
+import { isValidSameOrigin } from '@/lib/rateLimit';
 
 export async function GET() {
   try {
@@ -48,18 +49,21 @@ export async function GET() {
       byPS[code] = (byPS[code] || 0) + 1;
     }
 
-    return NextResponse.json({
-      success: true,
-      mongoConfigured: true,
-      registrations: docs,
-      stats: {
-        totalTeams: docs.length,
-        totalParticipants,
-        confirmedPayments,
-        totalRevenueInr,
-        byPS,
+    return NextResponse.json(
+      {
+        success: true,
+        mongoConfigured: true,
+        registrations: docs,
+        stats: {
+          totalTeams: docs.length,
+          totalParticipants,
+          confirmedPayments,
+          totalRevenueInr,
+          byPS,
+        },
       },
-    });
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     console.error('Admin registrations fetch error:', error);
     return NextResponse.json(
@@ -71,6 +75,10 @@ export async function GET() {
 
 export async function DELETE(request: Request) {
   try {
+    if (!isValidSameOrigin(request)) {
+      return NextResponse.json({ success: false, error: 'Cross-origin request rejected.' }, { status: 403 });
+    }
+
     const authenticated = await isAdminAuthenticated();
     if (!authenticated) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
@@ -85,9 +93,9 @@ export async function DELETE(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const teamId = searchParams.get('teamId')?.trim();
-    if (!teamId) {
+    if (!teamId || !/^[A-Za-z0-9_-]{3,32}$/.test(teamId)) {
       return NextResponse.json(
-        { success: false, error: 'Missing teamId query parameter.' },
+        { success: false, error: 'Missing or invalid teamId query parameter.' },
         { status: 400 }
       );
     }

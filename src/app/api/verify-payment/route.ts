@@ -1,8 +1,28 @@
 import { NextResponse } from 'next/server';
-import { verifyRazorpaySignature } from '@/lib/razorpay';
+import { verifyAndConfirmRazorpayPayment } from '@/lib/razorpay';
+import { getRegistrationFeeBreakdown } from '@/lib/registration';
+import {
+  checkRateLimit,
+  getClientIp,
+  isValidSameOrigin,
+  rateLimitExceededResponse,
+} from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
+    if (!isValidSameOrigin(request)) {
+      return NextResponse.json(
+        { success: false, verified: false, error: 'Cross-origin request rejected.' },
+        { status: 403 }
+      );
+    }
+
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({ key: `verify-payment:${ip}`, limit: 20, windowMs: 10 * 60 * 1000 });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSec);
+    }
+
     const body = await request.json().catch(() => null);
     if (!body) {
       return NextResponse.json(
@@ -36,18 +56,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const isValid = verifyRazorpaySignature({
+    const fee = getRegistrationFeeBreakdown();
+    const result = await verifyAndConfirmRazorpayPayment({
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
       signature: razorpay_signature,
+      expectedAmountPaise: fee.totalPaise,
     });
 
-    if (!isValid) {
+    if (!result.ok) {
       return NextResponse.json(
         {
           success: false,
           verified: false,
-          error: 'Signature mismatch. Payment could not be verified.',
+          error: result.error || 'Signature mismatch. Payment could not be verified.',
         },
         { status: 400 }
       );
@@ -68,4 +90,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

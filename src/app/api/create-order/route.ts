@@ -1,11 +1,31 @@
 import { NextResponse } from 'next/server';
 import { getRazorpayClient } from '@/lib/razorpay';
 import { getRegistrationFeeBreakdown } from '@/lib/registration';
+import {
+  checkRateLimit,
+  getClientIp,
+  isValidSameOrigin,
+  rateLimitExceededResponse,
+} from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
+    if (!isValidSameOrigin(request)) {
+      return NextResponse.json(
+        { success: false, error: 'Cross-origin request rejected.' },
+        { status: 403 }
+      );
+    }
+
+    const ip = getClientIp(request);
+    const rl = checkRateLimit({ key: `create-order:${ip}`, limit: 15, windowMs: 15 * 60 * 1000 });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSec);
+    }
+
     const body = await request.json().catch(() => ({}));
 
+    // Always calculate fee & currency strictly on server (never trust client amount/currency)
     const fee = getRegistrationFeeBreakdown();
     const amountPaise = fee.totalPaise;
 
@@ -19,19 +39,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const currency = typeof body.currency === 'string' && body.currency.trim()
-      ? body.currency.trim().toUpperCase()
-      : 'INR';
-    const receipt = typeof body.receipt === 'string' && body.receipt.trim()
-      ? body.receipt.trim().slice(0, 40)
-      : `rcpt_ckv2_${Date.now()}`;
-    const teamName = typeof body.teamName === 'string' ? body.teamName : 'Chakravyuh Squad';
+    const rawReceipt = typeof body.receipt === 'string' ? body.receipt.trim() : '';
+    const sanitizedReceipt = rawReceipt.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    const receipt = sanitizedReceipt || `rcpt_ckv2_${Date.now()}`;
+    const rawTeamName = typeof body.teamName === 'string' ? body.teamName.trim() : '';
+    const teamName = (rawTeamName || 'Chakravyuh Squad').slice(0, 80);
 
     const { client, config } = getRazorpayClient();
 
     const order = await client.orders.create({
       amount: amountPaise,
-      currency,
+      currency: 'INR',
       receipt,
       notes: {
         teamName,
@@ -55,34 +73,21 @@ export async function POST(request: Request) {
       keyId: config.keyId,
     });
   } catch (err: unknown) {
-    const errorObj = err as { statusCode?: number; code?: string; error?: { description?: string }; message?: string };
+    const errorObj = err as { statusCode?: number; code?: string };
     const statusCode = errorObj?.statusCode;
 
     if (statusCode === 401) {
       const message =
         errorObj?.code === 'MISSING_CREDENTIALS'
-          ? 'Razorpay API credentials are missing. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local and restart the server.'
-          : 'Razorpay authentication failed. Verify that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local are an active matching pair from your Razorpay Dashboard, then restart the server.';
-      return NextResponse.json(
-        {
-          success: false,
-          error: message,
-        },
-        { status: 401 }
-      );
+          ? 'Payment gateway is not configured on the server.'
+          : 'Payment gateway authentication failed.';
+      return NextResponse.json({ success: false, error: message }, { status: 401 });
     }
 
     console.error('Razorpay order creation error:', err);
     return NextResponse.json(
-      {
-        success: false,
-        error:
-          errorObj?.error?.description ||
-          errorObj?.message ||
-          'Unable to create Razorpay order.',
-      },
+      { success: false, error: 'Unable to create Razorpay order.' },
       { status: 500 }
     );
   }
 }
-

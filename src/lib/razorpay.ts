@@ -48,13 +48,60 @@ export function verifyRazorpaySignature(params: {
     .update(`${params.orderId}|${params.paymentId}`)
     .digest('hex');
 
-  const expectedBuf = Buffer.from(expectedHex, 'utf8');
-  const providedBuf = Buffer.from(params.signature.trim(), 'utf8');
-
-  if (expectedBuf.length !== providedBuf.length) {
-    return false;
-  }
-
-  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+  const expectedDigest = crypto.createHash('sha256').update(expectedHex, 'utf8').digest();
+  const providedDigest = crypto.createHash('sha256').update(params.signature.trim(), 'utf8').digest();
+  return crypto.timingSafeEqual(expectedDigest, providedDigest);
 }
 
+/**
+ * Verifies HMAC signature AND cross-checks the actual Razorpay Order & Payment records
+ * against expected server amount/currency and captured status (auto-capturing if authorized).
+ */
+export async function verifyAndConfirmRazorpayPayment(params: {
+  orderId: string;
+  paymentId: string;
+  signature: string;
+  expectedAmountPaise: number;
+}): Promise<{ ok: boolean; error?: string }> {
+  if (!verifyRazorpaySignature(params)) {
+    return { ok: false, error: 'Invalid Razorpay payment signature.' };
+  }
+
+  try {
+    const { client } = getRazorpayClient();
+    const [order, payment] = await Promise.all([
+      client.orders.fetch(params.orderId),
+      client.payments.fetch(params.paymentId),
+    ]);
+
+    if (!order || !payment) {
+      return { ok: false, error: 'Unable to verify payment record with Razorpay.' };
+    }
+
+    if (payment.order_id !== params.orderId) {
+      return { ok: false, error: 'Payment does not belong to the specified Razorpay order.' };
+    }
+
+    if (Number(order.amount) !== params.expectedAmountPaise || Number(payment.amount) !== params.expectedAmountPaise) {
+      return { ok: false, error: 'Payment amount mismatch against registration fee.' };
+    }
+
+    if (String(order.currency).toUpperCase() !== 'INR' || String(payment.currency).toUpperCase() !== 'INR') {
+      return { ok: false, error: 'Invalid payment currency.' };
+    }
+
+    if (payment.status === 'authorized') {
+      await client.payments.capture(params.paymentId, params.expectedAmountPaise, 'INR');
+    } else if (payment.status !== 'captured') {
+      return {
+        ok: false,
+        error: `Payment is not captured (current status: ${String(payment.status)}).`,
+      };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    console.error('Razorpay server payment fetch error:', err);
+    return { ok: false, error: 'Unable to confirm payment status with Razorpay.' };
+  }
+}
