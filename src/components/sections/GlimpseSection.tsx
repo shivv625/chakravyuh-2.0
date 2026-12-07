@@ -37,6 +37,10 @@ const CHAKRAVYUH_1_IMAGES: TiltedGridImage[] = [
     src: '/assets/glimpse/glimpse_8.jpg',
     alt: 'Participants enjoying campus hospitality and meals outdoors during Chakravyuh 1.0',
   },
+  {
+    src: '/assets/glimpse/glimpse_9.jpg',
+    alt: 'Chakravyuh 1.0 organizing team and faculty dignitaries posing together at GITA Autonomous College',
+  },
 ];
 
 export const GlimpseSection: React.FC = () => {
