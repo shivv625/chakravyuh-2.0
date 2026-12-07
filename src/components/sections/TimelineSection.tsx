@@ -29,7 +29,7 @@ export const TimelineSection: React.FC = () => {
       id: 'phase-1',
       roman: 'I',
       title: 'Registration Open',
-      datetime: '7th Dec 2027 · 10:00 AM',
+      datetime: '8th Dec 2026 · 10:00 AM',
       tagline: 'Conch Blow of Warfare',
       objectives: [
         'Squad formation: 3 to 5 members per team',

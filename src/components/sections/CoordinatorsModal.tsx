@@ -1,661 +1,848 @@
 'use client';
 
-import * as React from 'react';
-import { useEffect, useRef } from 'react';
-import TeamLanyardRail, { LanyardMember } from '@/components/ui/team-lanyard-rail';
-import { SITE_CONFIG } from '@/content/site';
-import { X, Phone, Mail, Shield } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  COORDINATORS,
+  Coordinator,
+  buildPortraitSvg,
+} from '@/data/coordinators';
+import '@/styles/organizers-gallery.css';
 
 interface CoordinatorsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-// Full 32-commander council across all divisions: Faculty Conveners, Core Council, Technical, Logistics, Mentorship, Tracks & Media
-export const CHAKRAVYUH_COMMANDERS: LanyardMember[] = [
-  // 1. Faculty Conveners & Leadership
-  {
-    id: 'prof-mohanty',
-    name: 'Prof. D. Mohanty',
-    role: 'Faculty Convener',
-    team: 'GITA · Dept. of CSE',
-    tone: 2, // Gold
-    drop: 10,
-    image: '/team/coordinator_faculty.jpg',
-    bio: 'Oversees academic alignment, university accreditations, and national jury integrity for Chakravyuh 2.0.',
-    tags: ['Convener', 'Faculty', 'CSE'],
-    links: [
-      { label: 'Call', href: 'tel:+919437012840' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'ananya-pattnaik',
-    name: 'Ananya Pattnaik',
-    role: 'Lead Student Coordinator',
-    team: 'Chakravyuh · Core Council',
-    tone: 1, // Saffron
-    drop: 22,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Directs overall hackathon orchestration, team registrations, and cross-department battle-readiness.',
-    tags: ['Lead', 'Core Council', 'Operations'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'subham-tripathy',
-    name: 'Subham Tripathy',
-    role: 'Operations & Alliances',
-    team: 'Hospitality & Logistics',
-    tone: 4, // Peacock Green
-    drop: 4,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Spearheads 24-hour war-room arrangements, hostel accommodations, catering, and campus security.',
-    tags: ['Logistics', 'Hospitality', 'Campus'],
-    links: [
-      { label: 'Call', href: 'tel:+917978431029' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'rohan-behera',
-    name: 'Rohan Behera',
-    role: 'Technical & Platform Lead',
-    team: 'Platform & Judging Systems',
-    tone: 3, // Krishna Blue
-    drop: 18,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Architected the evaluation portals, live leaderboards, and the Chakravyuh digital design system.',
-    tags: ['Tech Lead', 'Systems', 'UI/UX'],
-    links: [
-      { label: 'Call', href: 'tel:+919040267118' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'dr-sk-dash',
-    name: 'Dr. S. K. Dash',
-    role: 'Academic Patron',
-    team: 'BPUT · Research Council',
-    tone: 2, // Gold
-    drop: 12,
-    image: '/team/coordinator_faculty.jpg',
-    bio: 'Mentors participating squads on patentability, state innovation grants, and university incubation pathways.',
-    tags: ['Patron', 'Research', 'BPUT'],
-    links: [
-      { label: 'Council', href: SITE_CONFIG.COMMUNITIES.LINKEDIN_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'dr-mk-jena',
-    name: 'Dr. M. K. Jena',
-    role: 'Advisory Dean',
-    team: 'Academic Affairs · GITA',
-    tone: 2, // Gold
-    drop: 24,
-    image: '/team/coordinator_faculty.jpg',
-    bio: 'Steers inter-college protocols, institutional clearances, and AICTE compliance for all participating delegations.',
-    tags: ['Dean', 'Advisory', 'Administration'],
-    links: [
-      { label: 'Call', href: 'tel:+919437012840' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'prof-ranjan-senapati',
-    name: 'Prof. Ranjan Senapati',
-    role: 'Faculty Co-Convener',
-    team: 'Dept. of ECE & Robotics',
-    tone: 5, // Burnt Orange
-    drop: 8,
-    image: '/team/coordinator_faculty.jpg',
-    bio: 'Manages hardware labs, IoT kits, power redundancy, and maker equipment for on-site prototyping.',
-    tags: ['Co-Convener', 'Hardware', 'Robotics'],
-    links: [
-      { label: 'Call', href: 'tel:+919437012840' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'prof-subhasmita-rout',
-    name: 'Prof. Subhasmita Rout',
-    role: 'Faculty Advisor',
-    team: 'Women in Tech Cell',
-    tone: 3, // Krishna Blue
-    drop: 16,
-    image: '/team/coordinator_faculty.jpg',
-    bio: 'Leads diversity initiatives, female hacker squads mentorship, and special equity prize categories.',
-    tags: ['Advisor', 'Diversity', 'Mentorship'],
-    links: [
-      { label: 'Call', href: 'tel:+919437012840' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
+const ROW_SIZE = 16;
+const CARD_STEP_PX = 192 + 44; // Original card width (192px) + 44px exhibition gap
 
-  // 2. Mentorship, Jury & Evaluation
-  {
-    id: 'priyadarshini-rath',
-    name: 'Priyadarshini Rath',
-    role: 'Jury Evaluation Cell Lead',
-    team: 'Jury & Evaluation Council',
-    tone: 5, // Burnt Orange
-    drop: 20,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Coordinates 25+ senior industry architects, venture scouts, and the multi-tier rubric evaluation system.',
-    tags: ['Jury', 'Mentorship', 'Evaluation'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'ayush-panda',
-    name: 'Ayush Panda',
-    role: 'Strategic Alliances & DevRel',
-    team: 'Core Council · Alliances',
-    tone: 1, // Saffron
-    drop: 6,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Fosters developer relations with 150+ engineering institutes across India and student tech societies.',
-    tags: ['Outreach', 'DevRel', 'Sponsors'],
-    links: [
-      { label: 'Call', href: 'tel:+917978431029' },
-      { label: 'Discord', href: SITE_CONFIG.COMMUNITIES.DISCORD_JOIN_LINK },
-    ],
-  },
-  {
-    id: 'sneha-mohapatra',
-    name: 'Sneha Mohapatra',
-    role: 'Experience & Media Director',
-    team: 'Ceremonial & Creative Desk',
-    tone: 3, // Krishna Blue
-    drop: 18,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Directs the inaugural conch ceremony, arena broadcasting, press coverage, and warrior swag hampers.',
-    tags: ['Media', 'Broadcast', 'Experience'],
-    links: [
-      { label: 'Media Kit', href: SITE_CONFIG.DOCUMENTS.RULEBOOK_PDF_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'shreya-dash',
-    name: 'Shreya Dash',
-    role: 'Student Council Vice-President',
-    team: 'GITA Student Council',
-    tone: 4, // Peacock Green
-    drop: 10,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Manages inter-club volunteer teams, campus guides, emergency helplines, and delegate reception.',
-    tags: ['Council', 'Administration', 'Support'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
+const DROP_PATTERN = [40, 16, 48, 12, 36, 20];
+const TILT_PATTERN = [-0.75, 0.65, -0.55, 0.7, -0.5, 0.75];
+const FLOAT_ANIMS = ['orgBreezeFloatA', 'orgBreezeFloatB', 'orgBreezeFloatC'];
+const FLOAT_DURATIONS = [5.3, 6.4, 5.8, 7.1, 6.0, 6.8, 5.5, 7.5];
 
-  // 3. Technical, Platform & Judging Systems
-  {
-    id: 'soumyajit-mahapatra',
-    name: 'Soumyajit Mahapatra',
-    role: 'Full-Stack Platform Architect',
-    team: 'Dev Systems & Submissions',
-    tone: 1, // Saffron
-    drop: 22,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Designed the real-time project submission pipeline, GitHub sync checkers, and automated anti-plagiarism guards.',
-    tags: ['Full-Stack', 'Next.js', 'Pipeline'],
-    links: [
-      { label: 'GitHub', href: SITE_CONFIG.COMMUNITIES.GITHUB_ORG_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'biswajit-sahoo',
-    name: 'Biswajit Sahoo',
-    role: 'Judging Engine Lead',
-    team: 'Scoring & Live Leaderboard',
-    tone: 2, // Gold
-    drop: 6,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Built the real-time normalized jury scoring system with zero-knowledge ballot verification.',
-    tags: ['Scoring', 'Leaderboard', 'Algorithms'],
-    links: [
-      { label: 'Portal', href: SITE_CONFIG.COMMUNITIES.LINKEDIN_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'priyanka-pradhan',
-    name: 'Priyanka Pradhan',
-    role: 'UI/UX Design Director',
-    team: 'Brand & Visual Systems',
-    tone: 3, // Krishna Blue
-    drop: 14,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Crafted the Kurukshetra golden-hour aesthetic, badge tokens, motion curves, and print war posters.',
-    tags: ['Design', 'Tokens', 'Motion'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'aditya-mishra',
-    name: 'Aditya Narayan Mishra',
-    role: 'DevOps & Security Marshal',
-    team: 'Infrastructure & Cloud Rails',
-    tone: 5, // Burnt Orange
-    drop: 20,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Guarantees 99.99% uptime on server clusters, zero DDoS latency, and secure isolated sandbox runners.',
-    tags: ['DevOps', 'Security', 'Cloud'],
-    links: [
-      { label: 'GitHub', href: SITE_CONFIG.COMMUNITIES.GITHUB_ORG_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'debidutta-nayak',
-    name: 'Debidutta Nayak',
-    role: 'Network & LAN Commander',
-    team: 'War Room Connectivity',
-    tone: 4, // Peacock Green
-    drop: 8,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Deployed dual redundant 1 Gbps leased fibre links, campus WiFi 6 mesh, and localized GitHub caching proxies.',
-    tags: ['Networking', 'WiFi 6', 'Hardware'],
-    links: [
-      { label: 'Call', href: 'tel:+917978431029' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
+const rowOneItems = COORDINATORS.slice(0, ROW_SIZE);
+const rowTwoItems = COORDINATORS.slice(ROW_SIZE);
 
-  // 4. Operations, Logistics & Hospitality
+const ROWS = [
   {
-    id: 'arpan-mohanty',
-    name: 'Arpan Mohanty',
-    role: 'War Room Logistics Commander',
-    team: 'Campus Facilities & Layout',
-    tone: 1, // Saffron
-    drop: 16,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Configured the 24-hour war-room seating grid, 500+ surge-protected workstations, and projection displays.',
-    tags: ['Facilities', 'War Room', 'Logistics'],
-    links: [
-      { label: 'Call', href: 'tel:+917978431029' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
+    index: 1,
+    label: 'ROW 01',
+    rangeLabel: `ID 01–${String(rowOneItems.length).padStart(2, '0')}`,
+    items: rowOneItems,
   },
   {
-    id: 'tapaswini-sahu',
-    name: 'Tapaswini Sahu',
-    role: 'Hospitality & Accommodation',
-    team: 'Hostel & Rest Areas',
-    tone: 2, // Gold
-    drop: 24,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Arranged round-the-clock hostel rooms, warm bedding, hygiene essentials, and designated quiet recovery zones.',
-    tags: ['Hospitality', 'Hostel', 'Comfort'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'rajesh-barik',
-    name: 'Rajesh Kumar Barik',
-    role: 'Food & Refreshment Marshal',
-    team: '24/7 Catering & Energy Supply',
-    tone: 5, // Burnt Orange
-    drop: 4,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Curated 6 gourmet meals, midnight energy snacks, piping hot tea/coffee stations, and dietary options.',
-    tags: ['Catering', 'Midnight Meals', 'Supply'],
-    links: [
-      { label: 'Call', href: 'tel:+917978431029' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'chinmayee-mishra',
-    name: 'Chinmayee Mishra',
-    role: 'Safety & First-Aid Lead',
-    team: 'Campus Medical & Safety',
-    tone: 4, // Peacock Green
-    drop: 18,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Stationed 24/7 campus paramedic personnel, oxygen reserves, ambulances, and emergency medical kits.',
-    tags: ['Medical', 'Safety', 'First-Aid'],
-    links: [
-      { label: 'Emergency', href: 'tel:+917978431029' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'smruti-rout',
-    name: 'Smruti Ranjan Rout',
-    role: 'Transit & Logistics Captain',
-    team: 'Transport & Station Pickup',
-    tone: 3, // Krishna Blue
-    drop: 12,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Orchestrated bus pickups from Bhubaneswar Railway Station (BBS) and Biju Patnaik International Airport (BBI).',
-    tags: ['Transit', 'Shuttle', 'Airport/BBS'],
-    links: [
-      { label: 'Transit Desk', href: 'tel:+917978431029' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-
-  // 5. Track Marshals & Mentors
-  {
-    id: 'abhishek-das',
-    name: 'Abhishek Das',
-    role: 'Mentor Desk Captain',
-    team: 'Industry Mentorship Cell',
-    tone: 1, // Saffron
-    drop: 20,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Schedules 1-on-1 sprint clinics with Google Developer Experts, AWS community builders, and principal architects.',
-    tags: ['Mentors', 'Sprint Clinics', 'Guidance'],
-    links: [
-      { label: 'Discord', href: SITE_CONFIG.COMMUNITIES.DISCORD_JOIN_LINK },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'pratyush-hota',
-    name: 'Pratyush Kumar Hota',
-    role: 'Hack Track Marshal',
-    team: 'Astra 02 · Web3 & Digital Trust',
-    tone: 2, // Gold
-    drop: 6,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Assists teams with EVM testnets, smart contract security audits, and decentralized identity integrations.',
-    tags: ['Astra 02', 'Web3', 'Blockchain'],
-    links: [
-      { label: 'GitHub', href: SITE_CONFIG.COMMUNITIES.GITHUB_ORG_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'sonali-pattnaik',
-    name: 'Sonali Pattnaik',
-    role: 'Hack Track Marshal',
-    team: 'Astra 01 · AI & Machine Learning',
-    tone: 3, // Krishna Blue
-    drop: 22,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Provides GPU cloud credits, model fine-tuning support, and agentic framework guidance for AI squads.',
-    tags: ['Astra 01', 'GenAI', 'LLMs'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'rakesh-swain',
-    name: 'Rakesh Kumar Swain',
-    role: 'Hack Track Marshal',
-    team: 'Astra 03 · FinTech & Payments',
-    tone: 5, // Burnt Orange
-    drop: 10,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Guides transaction architecture, open banking APIs, sandbox financial datasets, and regulatory compliance.',
-    tags: ['Astra 03', 'FinTech', 'Payments'],
-    links: [
-      { label: 'Call', href: 'tel:+919040267118' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-
-  // 6. Outreach, PR, Media & Desk
-  {
-    id: 'pritam-panda',
-    name: 'Pritam Panda',
-    role: 'Campus Ambassador Lead',
-    team: 'National Outreach · 150+ Hubs',
-    tone: 4, // Peacock Green
-    drop: 14,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Coordinates 200+ campus ambassadors across IITs, NITs, and state universities across eastern India.',
-    tags: ['Ambassadors', 'Outreach', 'Colleges'],
-    links: [
-      { label: 'WhatsApp', href: SITE_CONFIG.COMMUNITIES.WHATSAPP_JOIN_LINK },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'swati-sucharita',
-    name: 'Swati Sucharita',
-    role: 'Sponsorship & Partner Lead',
-    team: 'Industry Alliances Desk',
-    tone: 1, // Saffron
-    drop: 24,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Liaises with institutional sponsors, cloud partners, prize pool patrons, and recruitment booths.',
-    tags: ['Sponsors', 'Partners', 'Alliances'],
-    links: [
-      { label: 'Brochure', href: SITE_CONFIG.DOCUMENTS.SPONSORSHIP_BROCHURE_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'bibek-jena',
-    name: 'Bibek Ranjan Jena',
-    role: 'Broadcast & Visual Marshal',
-    team: 'Livestream & Media Crew',
-    tone: 3, // Krishna Blue
-    drop: 8,
-    image: '/team/coordinator_tech.jpg',
-    bio: 'Directs the 4K multi-camera YouTube and Twitch live broadcasts, countdown ceremonies, and stage spotlights.',
-    tags: ['Broadcast', '4K Stream', 'Audio/Visual'],
-    links: [
-      { label: 'Instagram', href: SITE_CONFIG.COMMUNITIES.INSTAGRAM_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'ipsita-priyadarshini',
-    name: 'Ipsita Priyadarshini',
-    role: 'Registration Desk Commander',
-    team: 'Warrior Check-In Desk',
-    tone: 2, // Gold
-    drop: 16,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Supervises contactless RFID badge issuance, college ID verification, and check-in welcome packages.',
-    tags: ['Check-In', 'Badges', 'Welcome Desk'],
-    links: [
-      { label: 'Call', href: 'tel:+918249155312' },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'alok-parida',
-    name: 'Alok Kumar Parida',
-    role: 'Press & Public Relations Lead',
-    team: 'Journalism & Media Desk',
-    tone: 5, // Burnt Orange
-    drop: 12,
-    image: '/team/coordinator_lead_2.jpg',
-    bio: 'Handles newspaper correspondents, tech journalism releases, television coverage, and official press bulletins.',
-    tags: ['Press', 'Journalism', 'PR'],
-    links: [
-      { label: 'LinkedIn', href: SITE_CONFIG.COMMUNITIES.LINKEDIN_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
-  },
-  {
-    id: 'pragyan-sahoo',
-    name: 'Pragyan Paramita Sahoo',
-    role: 'Swag & Certification Lead',
-    team: 'War Merchandise & Honors',
-    tone: 4, // Peacock Green
-    drop: 22,
-    image: '/team/coordinator_lead_1.jpg',
-    bio: 'Oversees custom Kurukshetra warrior hoodies, die-cut metallic stickers, lapel pins, and certified credentials.',
-    tags: ['Swag', 'Certificates', 'Merch'],
-    links: [
-      { label: 'Rulebook', href: SITE_CONFIG.DOCUMENTS.RULEBOOK_PDF_URL },
-      { label: 'Email', href: `mailto:${SITE_CONFIG.CONTACT.EMAIL}` },
-    ],
+    index: 2,
+    label: 'ROW 02',
+    rangeLabel: `ID ${String(ROW_SIZE + 1).padStart(2, '0')}–${String(COORDINATORS.length).padStart(2, '0')}`,
+    items: rowTwoItems,
   },
 ];
+
+function padTwo(num: number): string {
+  return String(num).padStart(2, '0');
+}
+
+type SocialKey = 'linkedin' | 'instagram' | 'portfolio';
+
+const SOCIAL_ICONS: Record<SocialKey, { src: string; label: string }> = {
+  linkedin: { src: '/organizers/icons/linkedin.png', label: 'LinkedIn' },
+  instagram: { src: '/organizers/icons/instagram.png', label: 'Instagram' },
+  portfolio: { src: '/organizers/icons/portfolio.png', label: 'Portfolio' },
+};
+
+function SocialGroup({
+  coordinator,
+  className,
+}: {
+  coordinator: Coordinator;
+  className: string;
+}) {
+  const keys: SocialKey[] = ['linkedin', 'instagram', 'portfolio'];
+
+  return (
+    <>
+      {keys.map((key) => {
+        const { src, label } = SOCIAL_ICONS[key];
+        const rawUrl =
+          (coordinator.socials && coordinator.socials[key]) || coordinator[key] || '';
+        const url = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+        const iconEl = (
+          <img
+            className="social-icon-img"
+            src={src}
+            alt=""
+            draggable={false}
+            decoding="async"
+          />
+        );
+
+        if (url) {
+          const title = `${label} — ${coordinator.name}`;
+          return (
+            <a
+              key={key}
+              className={className}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={title}
+              title={title}
+            >
+              {iconEl}
+            </a>
+          );
+        }
+
+        return (
+          <span
+            key={key}
+            className={`${className} is-unlinked`}
+            role="img"
+            aria-label={`${label} — ${coordinator.name} (link not provided)`}
+            title={`${label} (link not provided)`}
+          >
+            {iconEl}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+function IdCard({
+  coordinator,
+  interactive,
+  idPrefix,
+  onOpenProfile,
+}: {
+  coordinator: Coordinator;
+  interactive: boolean;
+  idPrefix: string;
+  onOpenProfile?: (id: number) => void;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [coordinator.id]);
+
+  const portraitHtml = buildPortraitSvg(coordinator, idPrefix);
+  const showPhoto = Boolean(coordinator.photoUrl) && !imgFailed;
+  const pos = coordinator.photoPos || '50% 25%';
+  const scale = Number(coordinator.photoScale) || 1;
+  const photoStyle: React.CSSProperties =
+    scale > 1
+      ? { objectPosition: pos, transform: `scale(${scale})`, transformOrigin: pos }
+      : { objectPosition: pos };
+
+  const innerContent = (
+    <>
+      <div className="id-card__header">
+        <div className="id-card__brand">
+          <div className="id-card__brand-name">
+            CHAKRAVYUH <span>2.0</span>
+          </div>
+          <div className="id-card__brand-sub">NATIONAL LEVEL 36 HOUR HACKATHON</div>
+        </div>
+      </div>
+
+      <div className="id-card__photo">
+        {showPhoto ? (
+          <img
+            src={coordinator.photoUrl}
+            alt={coordinator.name}
+            style={photoStyle}
+            loading="eager"
+            decoding="async"
+            draggable={false}
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div
+            className="id-card__photo-svg"
+            dangerouslySetInnerHTML={{ __html: portraitHtml }}
+          />
+        )}
+      </div>
+
+      <div className="id-card__identity">
+        <h2 className="id-card__name">{coordinator.name}</h2>
+        <p className="id-card__role">{coordinator.role}</p>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="id-card">
+      <div className="id-card__inner">
+        <div className="id-card__slot" aria-hidden="true" />
+        {interactive ? (
+          <button
+            type="button"
+            className="id-card__card-trigger"
+            onClick={() => onOpenProfile?.(coordinator.id)}
+            aria-label={`Explore profile of ${coordinator.name}, ${coordinator.role}`}
+          >
+            {innerContent}
+          </button>
+        ) : (
+          <div className="id-card__card-trigger">{innerContent}</div>
+        )}
+
+        <div
+          className="id-card__footer"
+          aria-label="Coordinator social and portfolio links"
+        >
+          <SocialGroup coordinator={coordinator} className="id-card__social-link" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HangingRow({
+  row,
+  onOpenProfile,
+}: {
+  row: (typeof ROWS)[number];
+  onOpenProfile: (id: number) => void;
+}) {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const suppressClickUntilRef = useRef(0);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+
+  const syncButtons = useCallback(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+    const left = vp.scrollLeft;
+    setCanPrev(left > 2);
+    setCanNext(left < maxScroll - 2);
+  }, []);
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    syncButtons();
+
+    let rafPending = false;
+    const onScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          syncButtons();
+        });
+      }
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+      if (maxScroll <= 1) return;
+
+      const scrollingRight = event.deltaY > 0;
+      const left = vp.scrollLeft;
+      const canScrollRight = left < maxScroll - 1;
+      const canScrollLeft = left > 1;
+
+      if ((scrollingRight && canScrollRight) || (!scrollingRight && canScrollLeft)) {
+        event.preventDefault();
+        vp.scrollLeft = left + event.deltaY;
+      }
+    };
+
+    let isPointerDown = false;
+    let hasDragged = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || event.button !== 0) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('a.id-card__social-link')) return;
+      isPointerDown = true;
+      hasDragged = false;
+      startX = event.clientX;
+      startScrollLeft = vp.scrollLeft;
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!isPointerDown) return;
+      const deltaX = event.clientX - startX;
+      if (!hasDragged && Math.abs(deltaX) > 6) {
+        hasDragged = true;
+        vp.classList.add('is-dragging');
+        vp.setPointerCapture(event.pointerId);
+      }
+      if (hasDragged) {
+        vp.scrollLeft = startScrollLeft - deltaX;
+      }
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      if (hasDragged) {
+        vp.classList.remove('is-dragging');
+        if (vp.hasPointerCapture(event.pointerId)) {
+          vp.releasePointerCapture(event.pointerId);
+        }
+        suppressClickUntilRef.current = performance.now() + 120;
+      }
+    };
+
+    const onResize = () => requestAnimationFrame(syncButtons);
+
+    vp.addEventListener('scroll', onScroll, { passive: true });
+    vp.addEventListener('wheel', onWheel, { passive: false });
+    vp.addEventListener('pointerdown', onPointerDown);
+    vp.addEventListener('pointermove', onPointerMove);
+    vp.addEventListener('pointerup', endDrag);
+    vp.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+      vp.removeEventListener('scroll', onScroll);
+      vp.removeEventListener('wheel', onWheel);
+      vp.removeEventListener('pointerdown', onPointerDown);
+      vp.removeEventListener('pointermove', onPointerMove);
+      vp.removeEventListener('pointerup', endDrag);
+      vp.removeEventListener('pointercancel', endDrag);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [syncButtons]);
+
+  const handleStepScroll = (dir: number) => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const step = vp.clientWidth < 680 ? CARD_STEP_PX : CARD_STEP_PX * 3;
+    vp.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  const handleOpenProfile = (id: number) => {
+    if (performance.now() < suppressClickUntilRef.current) return;
+    onOpenProfile(id);
+  };
+
+  return (
+    <div className="hanging-row" data-row-index={row.index}>
+      <div className="row-controls-bar">
+        <div className="row-label">
+          <span className="row-label__dot" aria-hidden="true" />
+          <span>
+            {row.label} &bull; {row.rangeLabel}
+          </span>
+        </div>
+        <div className="row-scroll-controls">
+          <span className="row-scroll-status">{row.items.length} WARRIORS</span>
+          <button
+            type="button"
+            className="row-scroll-btn"
+            disabled={!canPrev}
+            onClick={() => handleStepScroll(-1)}
+            aria-label={`Scroll ${row.label} left`}
+          >
+            &#8592;
+          </button>
+          <button
+            type="button"
+            className="row-scroll-btn"
+            disabled={!canNext}
+            onClick={() => handleStepScroll(1)}
+            aria-label={`Scroll ${row.label} right`}
+          >
+            &#8594;
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={viewportRef}
+        className="row-viewport"
+        tabIndex={0}
+        aria-label={`${row.label}: Coordinators ${row.rangeLabel}`}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            viewportRef.current?.scrollBy({ left: CARD_STEP_PX, behavior: 'smooth' });
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            viewportRef.current?.scrollBy({ left: -CARD_STEP_PX, behavior: 'smooth' });
+          }
+        }}
+      >
+        <div className="row-track">
+          <div className="hanging-rod-wrapper" aria-hidden="true">
+            <span className="hanging-rod-finial" />
+            <span className="hanging-rod-bar" />
+            <span className="hanging-rod-finial" />
+          </div>
+          <div className="cards-row">
+            {row.items.map((coord, colIndex) => {
+              const slotIndex = colIndex + (row.index - 1);
+              const seed = coord.id;
+              const drop = DROP_PATTERN[slotIndex % DROP_PATTERN.length];
+              const tilt = TILT_PATTERN[slotIndex % TILT_PATTERN.length];
+              const animName = FLOAT_ANIMS[(seed + slotIndex) % FLOAT_ANIMS.length];
+              const duration =
+                FLOAT_DURATIONS[(seed * 3 + slotIndex) % FLOAT_DURATIONS.length];
+              const delay = -((seed * 1.37) % duration).toFixed(2);
+              const swaySign = seed % 2 === 0 ? 1 : -1;
+              const swayX = (swaySign * (3.2 + (seed % 4) * 0.5)).toFixed(2);
+              const bobY = (3.8 + (seed % 3) * 0.7).toFixed(2);
+              const swingDeg = (1.05 + (seed % 4) * 0.14).toFixed(2);
+              const curveShift = slotIndex % 2 === 0 ? -5 : 5;
+              const strapGradId = `strap-grad-${coord.id}`;
+
+              return (
+                <article
+                  key={coord.id}
+                  className="card-hanger"
+                  data-card-id={coord.id}
+                >
+                  <div
+                    className="card-pendulum"
+                    style={
+                      {
+                        '--drop': `${drop + 16}px`,
+                        '--base-tilt': `${tilt}deg`,
+                        '--float-anim': animName,
+                        '--float-dur': `${duration}s`,
+                        '--float-delay': `${delay}s`,
+                        '--sway-x': `${swayX}px`,
+                        '--bob-y': `${bobY}px`,
+                        '--swing-deg': `${swingDeg}deg`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div className="strap-assembly" aria-hidden="true">
+                      <svg
+                        className="strap-ribbon"
+                        viewBox="0 0 28 100"
+                        preserveAspectRatio="none"
+                      >
+                        <defs>
+                          <linearGradient
+                            id={strapGradId}
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="0%"
+                          >
+                            <stop offset="0%" stopColor="#6d5640" />
+                            <stop offset="50%" stopColor="#9b8167" />
+                            <stop offset="100%" stopColor="#5e4935" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d={`M ${14 + curveShift} 0 Q ${14 - curveShift * 0.8} 48 14 100`}
+                          stroke={`url(#${strapGradId})`}
+                          strokeWidth="7.5"
+                          fill="none"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <div className="metal-clip" />
+                    </div>
+
+                    <IdCard
+                      coordinator={coord}
+                      interactive={true}
+                      idPrefix="card"
+                      onOpenProfile={handleOpenProfile}
+                    />
+                  </div>
+
+                  <div className="card-caption-bar">
+                    <span className="card-index">#{padTwo(coord.id)}</span>
+                    <button
+                      type="button"
+                      className="explore-btn"
+                      onClick={() => handleOpenProfile(coord.id)}
+                      aria-label={`Explore profile of ${coord.name}`}
+                    >
+                      EXPLORE PROFILE <span aria-hidden="true">&#8594;</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+  const [activeModalIndex, setActiveModalIndex] = useState<number>(-1);
+  const profileCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const preloadedRef = useRef(false);
 
-  // Close on Escape key press
+  // Warm browser image cache after portal idle so portraits render instantly on open
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+    if (preloadedRef.current) return;
+
+    const preloadAll = () => {
+      if (preloadedRef.current) return;
+      preloadedRef.current = true;
+      const urls = [
+        '/organizers/logo/chakravyuh-logo.jpg',
+        '/organizers/icons/linkedin.png',
+        '/organizers/icons/instagram.png',
+        '/organizers/icons/portfolio.png',
+        ...COORDINATORS.map((c) => c.photoUrl).filter((u): u is string => Boolean(u)),
+      ];
+      urls.forEach((src) => {
+        const img = new window.Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    };
+
+    if (isOpen) {
+      preloadAll();
+      return;
+    }
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(preloadAll, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timer = globalThis.setTimeout(preloadAll, 900);
+    return () => globalThis.clearTimeout(timer);
+  }, [isOpen]);
+
+  // Lock body scroll while Organizers interface is open
+  useEffect(() => {
+    if (!isOpen) {
+      setActiveModalIndex(-1);
+      return;
+    }
+
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  // Keyboard handling (Profile modal Esc / Prev / Next first, then main gallery Esc)
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (activeModalIndex >= 0) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setActiveModalIndex(-1);
+        } else if (event.key === 'ArrowLeft' && activeModalIndex > 0) {
+          event.preventDefault();
+          setActiveModalIndex((prev) => prev - 1);
+        } else if (
+          event.key === 'ArrowRight' &&
+          activeModalIndex < COORDINATORS.length - 1
+        ) {
+          event.preventDefault();
+          setActiveModalIndex((prev) => prev + 1);
+        }
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
       }
     };
 
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, activeModalIndex, onClose]);
 
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useEffect(() => {
+    if (activeModalIndex >= 0) {
+      profileCloseBtnRef.current?.focus();
+    }
+  }, [activeModalIndex]);
 
   if (!isOpen) return null;
 
+  const activeCoordinator =
+    activeModalIndex >= 0 ? COORDINATORS[activeModalIndex] : null;
+
+  const openProfileById = (coordinatorId: number) => {
+    const idx = COORDINATORS.findIndex((c) => c.id === coordinatorId);
+    if (idx !== -1) {
+      setActiveModalIndex(idx);
+    }
+  };
+
   return (
     <div
+      className="org-gallery-root"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="coordinators-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-dark-chocolate/85 backdrop-blur-md animate-fadeIn"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
+      aria-labelledby="warriors-heading"
     >
-      {/* Modal Dialog Window */}
-      <div
-        ref={modalRef}
-        className="relative w-full max-w-7xl max-h-[96vh] overflow-y-auto bg-cream-parchment text-navy-ink rounded-2xl border-4 border-gold-rich shadow-[0_20px_60px_rgba(26,12,5,0.7)] p-4 sm:p-5 md:p-6 flex flex-col gap-3.5"
-      >
-        {/* Top Floating Consecrated Ribbon Header */}
-        <div className="shrink-0 flex items-start justify-between gap-4 border-b-2 border-gold-rich/40 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full border-2 border-gold-highlight bg-dark-chocolate text-gold-highlight flex items-center justify-center shadow-md shrink-0">
-              <Shield className="w-5 h-5" />
+      {/* Faint Chakravyuh Mandala Backdrop */}
+      <div className="page-backdrop" aria-hidden="true">
+        <svg className="chakravyuh-mandala" viewBox="0 0 1200 1200" fill="none">
+          <circle
+            cx="600"
+            cy="600"
+            r="540"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeDasharray="6 10"
+          />
+          <circle cx="600" cy="600" r="460" stroke="currentColor" strokeWidth="1" />
+          <circle
+            cx="600"
+            cy="600"
+            r="380"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="3 8"
+          />
+          <circle cx="600" cy="600" r="295" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="600" cy="600" r="205" stroke="currentColor" strokeWidth="1" />
+          <circle
+            cx="600"
+            cy="600"
+            r="120"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="4 6"
+          />
+          <g stroke="currentColor" strokeWidth="0.9" opacity="0.75">
+            <line x1="600" y1="20" x2="600" y2="1180" />
+            <line x1="20" y1="600" x2="1180" y2="600" />
+            <line x1="189" y1="189" x2="1011" y2="1011" />
+            <line x1="1011" y1="189" x2="189" y2="1011" />
+            <line x1="378" y1="64" x2="822" y2="1136" />
+            <line x1="822" y1="64" x2="378" y2="1136" />
+            <line x1="64" y1="378" x2="1136" y2="822" />
+            <line x1="64" y1="822" x2="1136" y2="378" />
+          </g>
+        </svg>
+      </div>
+
+      {/* Top Brand Header */}
+      <header className="site-header">
+        <div className="site-header__inner">
+          <a
+            href="#warriors"
+            onClick={(e) => e.preventDefault()}
+            className="brand-lockup"
+            aria-label="CHAKRAVYUH 2.0 Home"
+          >
+            <span className="brand-emblem">
+              <img
+                className="brand-logo"
+                src="/organizers/logo/chakravyuh-logo.jpg"
+                alt="CHAKRAVYUH 2.0 Official Logo"
+                draggable={false}
+              />
+            </span>
+            <span className="brand-text">
+              <span className="brand-title">
+                CHAKRAVYUH <span className="brand-version">2.0</span>
+              </span>
+              <span className="brand-subtitle">
+                A Flagship National-Level Hackathon Spanning 36 Hours
+              </span>
+            </span>
+          </a>
+
+          <div className="site-header__actions">
+            <div className="header-meta">
+              <span className="meta-dot" aria-hidden="true" />
+              <span>THE ORGANIZING COLLECTIVE</span>
+              <span className="meta-divider" aria-hidden="true">
+                |
+              </span>
+              <span>EDITION / 02</span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-label text-xs uppercase tracking-widest text-bronze-brown font-bold flex items-center gap-1">
-                  GITA Autonomous College &amp; BPUT, Odisha
-                </span>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="org-close-btn"
+              aria-label="Close organizers gallery"
+            >
+              <span>&#10005;</span>
+              <span>Close</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Warriors Exhibition Section */}
+      <main id="warriors" className="warriors-section">
+        <div className="exhibition-frame">
+          {/* Section Heading & Narrative */}
+          <section className="section-intro" aria-labelledby="warriors-heading">
+            <div className="intro-left">
+              <div className="eyebrow">
+                <span className="eyebrow-line" aria-hidden="true" />
+                <span>THE FORMATION BEHIND THE INNOVATION</span>
               </div>
-              <h2
-                id="coordinators-title"
-                className="font-display text-2xl sm:text-3xl text-dark-chocolate uppercase font-bold tracking-wide"
-              >
-                The Commanders
-              </h2>
-              <p className="font-body text-xs sm:text-sm text-bronze-brown">
-                Faculty Conveners &amp; Student Organizing Committee of Chakravyuh 2.0
+              <h1 id="warriors-heading" className="hero-title">
+                MEET THE WARRIORS
+                <br />
+                BEHIND THE MISSION
+              </h1>
+            </div>
+
+            <div className="intro-right">
+              <p className="intro-lead">
+                Different minds. Different strengths. One extraordinary mission.
+              </p>
+              <p className="intro-body">
+                Every great mission is powered by extraordinary people. Meet the dedicated
+                minds, creative thinkers, and leaders working together to make CHAKRAVYUH
+                2.0 happen.
               </p>
             </div>
-          </div>
+          </section>
 
-          {/* Close Action */}
-          <button
-            onClick={onClose}
-            aria-label="Close Coordinators Section"
-            className="p-2 rounded-full border-2 border-gold-rich/60 bg-surface-lowest text-dark-chocolate hover:bg-gold-highlight hover:text-dark-chocolate hover:border-dark-chocolate transition-all duration-state-change shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-highlight"
+          {/* Two-Row Horizontal Scrolling Hanging ID Card Gallery */}
+          <section
+            className="hanging-gallery"
+            aria-label="Organizing Committee Hanging ID Card Gallery"
           >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+            <div id="gallery-stage" className="gallery-stage">
+              {ROWS.map((row) => (
+                <HangingRow
+                  key={row.index}
+                  row={row}
+                  onOpenProfile={openProfileById}
+                />
+              ))}
+            </div>
 
-        {/* Instructions banner with Council Badge Count */}
-        <div className="shrink-0 bg-surface-low border border-gold-rich/30 rounded-lg px-4 py-2 text-xs sm:text-sm text-bronze-brown flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-base shrink-0">💡</span>
-            <span>
-              <strong>Commander Pass Rail (32 Council Members):</strong> Scroll or drag horizontally to the right along the suspension rail to inspect all 32 commanders. Use the side arrows or swipe. Click any lanyard badge or press Enter to flip and view phone, email, credentials, and QR pass.
-            </span>
-          </div>
-          <div className="shrink-0 flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-dark-chocolate text-gold-highlight font-label text-xs font-bold uppercase tracking-wider border border-gold-rich">
-              32 Commanders
-            </span>
-            <span className="font-mono text-xs text-bronze-brown/80 hidden md:inline">
-              Esc to exit
-            </span>
-          </div>
-        </div>
+            <div className="gallery-watermark-center" aria-hidden="true">
+              <span>DRIVEN BY POSSIBILITY</span>
+            </div>
+          </section>
 
-        {/* Interactive Lanyard Rail Section (Never shrunk or vertically clipped) */}
-        <div className="shrink-0 relative py-2 bg-surface-lowest/80 rounded-xl border-2 border-gold-rich/40 shadow-inner">
-          <TeamLanyardRail
-            items={CHAKRAVYUH_COMMANDERS}
-            eyebrow="24-Hour National Arena · Organizing Committee"
-            heading="War Room Council"
-            caption="Click any warrior badge to flip and view phone, email, credentials, and track role."
-            autoplay={false}
-            interval={3500}
-            labels={{
-              flip: 'Click or press Enter to flip warrior credential',
-              back: 'Click again or press Esc to return front',
-              show: 'Inspect commander',
-            }}
+          {/* Gallery Footer */}
+          <footer className="gallery-footer">
+            <div className="footer-caption">
+              <span className="footer-caption__title">THE WARRIORS OF THE MISSION</span>
+              <span className="footer-caption__range">
+                ROW 01: ID 01–16 &nbsp;&bull;&nbsp; ROW 02: ID 17–29
+              </span>
+            </div>
+
+            <div className="exhibition-status" aria-label="Gallery Summary">
+              <span className="status-pill">29 ORGANIZERS</span>
+              <span className="status-hint">DRAG, SCROLL, OR USE ARROWS PER ROW</span>
+            </div>
+          </footer>
+        </div>
+      </main>
+
+      {/* Coordinator Profile Modal */}
+      {activeCoordinator && (
+        <div
+          id="profile-modal"
+          className="profile-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-name"
+        >
+          <div
+            className="profile-modal__backdrop"
+            onClick={() => setActiveModalIndex(-1)}
           />
-        </div>
+          <div className="profile-modal__panel">
+            <button
+              ref={profileCloseBtnRef}
+              id="modal-close-btn"
+              className="profile-modal__close"
+              type="button"
+              onClick={() => setActiveModalIndex(-1)}
+              aria-label="Close profile modal"
+            >
+              &#10005;
+            </button>
 
-        {/* Quick Contact & Helplines Footer */}
-        <div className="shrink-0 pt-3 border-t border-gold-rich/40 flex flex-col md:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-bronze-brown font-label">
-            <span className="font-bold text-dark-chocolate uppercase">Direct War Room Helplines:</span>
-            <a
-              href={`tel:${SITE_CONFIG.CONTACT.PRIMARY_PHONE}`}
-              className="inline-flex items-center gap-1.5 hover:text-gold-rich transition-colors font-semibold"
-            >
-              <Phone className="w-3.5 h-3.5 text-gold-rich" />
-              <span>{SITE_CONFIG.CONTACT.PRIMARY_PHONE}</span>
-            </a>
-            <a
-              href={`tel:${SITE_CONFIG.CONTACT.SECONDARY_PHONE}`}
-              className="inline-flex items-center gap-1.5 hover:text-gold-rich transition-colors font-semibold"
-            >
-              <Phone className="w-3.5 h-3.5 text-gold-rich" />
-              <span>{SITE_CONFIG.CONTACT.SECONDARY_PHONE}</span>
-            </a>
-            <a
-              href={`mailto:${SITE_CONFIG.CONTACT.EMAIL}`}
-              className="inline-flex items-center gap-1.5 hover:text-gold-rich transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-gold-rich" />
-              <span>{SITE_CONFIG.CONTACT.EMAIL}</span>
-            </a>
+            <div className="profile-modal__content">
+              <div className="profile-modal__badge-col">
+                <div id="modal-mini-card" className="modal-card-preview">
+                  <IdCard
+                    coordinator={activeCoordinator}
+                    interactive={false}
+                    idPrefix="modal"
+                  />
+                </div>
+              </div>
+
+              <div className="profile-modal__info-col">
+                <div className="modal-eyebrow">
+                  <span id="modal-serial">{activeCoordinator.serial}</span>
+                  <span aria-hidden="true">&bull;</span>
+                  <span id="modal-division">{activeCoordinator.division}</span>
+                </div>
+                <h2 id="modal-name" className="modal-name">
+                  {activeCoordinator.name}
+                </h2>
+                <p id="modal-role" className="modal-role">
+                  {activeCoordinator.role}
+                </p>
+                <p id="modal-bio" className="modal-bio">
+                  {activeCoordinator.bio}
+                </p>
+
+                <div
+                  id="modal-socials"
+                  className="modal-socials"
+                  aria-label="Coordinator social and portfolio links"
+                >
+                  <SocialGroup
+                    coordinator={activeCoordinator}
+                    className="modal-social-link"
+                  />
+                </div>
+
+                <div className="modal-actions">
+                  <button
+                    id="modal-prev-btn"
+                    type="button"
+                    className="modal-nav-btn"
+                    disabled={activeModalIndex <= 0}
+                    onClick={() => setActiveModalIndex((prev) => Math.max(0, prev - 1))}
+                  >
+                    &#8592; Prev Warrior
+                  </button>
+                  <button
+                    id="modal-next-btn"
+                    type="button"
+                    className="modal-nav-btn"
+                    disabled={activeModalIndex >= COORDINATORS.length - 1}
+                    onClick={() =>
+                      setActiveModalIndex((prev) =>
+                        Math.min(COORDINATORS.length - 1, prev + 1)
+                      )
+                    }
+                  >
+                    Next Warrior &#8594;
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <button
-            onClick={onClose}
-            className="px-6 py-2 rounded-full bg-dark-chocolate text-gold-highlight border border-gold-rich font-label text-xs uppercase tracking-wider font-bold hover:bg-bronze-brown transition-colors shadow-sm"
-          >
-            Return to Arena
-          </button>
         </div>
-      </div>
+      )}
     </div>
   );
 };

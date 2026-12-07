@@ -1,0 +1,938 @@
+/* ==========================================================================
+   CHAKRAVYUH 2.0 — Floating ID Card Gallery (30 Coordinators)
+   Strict preservation of original card dimensions, antique parchment palette,
+   golden hanging rod aesthetic, and independent floating physics.
+   ========================================================================== */.org-gallery-root {/* Color Palette — Antique Parchment, Espresso Ink, & Burnished Gold *//* Locked Original ID Card Dimensions — NEVER compressed across breakpoints *//* Typography mapped to Next.js Google font CSS variables */
+  
+  --bg-parchment: #fdf6e8;
+  --bg-parchment-deep: #f6ebd4;
+  --bg-card-top: #fffdf8;
+  --bg-card-bottom: #f6e7cb;
+  --ink-espresso: #2b170a;
+  --ink-brown: #5e442c;
+  --ink-muted: #7f6a54;
+  --gold-bright: #e9c97b;
+  --gold-mid: #c5953c;
+  --gold-deep: #8c5e17;
+  --gold-border: #d9c191;
+  --gold-hairline: #e9d9b8;
+  --frame-line: rgba(182, 146, 86, 0.24);
+
+  
+  --card-width: 192px;
+  --card-height: 282px;
+  --card-min-gap: 18px;
+  --row-gap: 22px;
+
+  
+  --font-display: var(--font-org-oswald), var(--font-org-anton), "Oswald", "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-body: var(--font-org-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-org-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}.org-gallery-root,
+.org-gallery-root *,
+.org-gallery-root *::before,
+.org-gallery-root *::after {
+  box-sizing: border-box;
+}.org-gallery-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overflow-x: clip;
+
+  background:
+    radial-gradient(circle at 50% 28%, #fffdf7 0%, var(--bg-parchment) 58%, var(--bg-parchment-deep) 100%);
+  color: var(--ink-espresso);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  
+}/* Faint Chakravyuh Mandala Background */.org-gallery-root .page-backdrop {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}.org-gallery-root .chakravyuh-mandala {
+  width: min(1150px, 120vw);
+  height: min(1150px, 120vw);
+  color: rgba(173, 134, 68, 0.12);
+  transform: translateY(3%);
+}/* ==========================================================================
+   Top Site Header
+   ========================================================================== */.org-gallery-root .site-header {
+  position: relative;
+  z-index: 2;
+  padding: 20px 28px 10px;
+}.org-gallery-root .site-header__inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}.org-gallery-root .brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  max-width: 100%;
+}.org-gallery-root .brand-emblem {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184, 134, 45, 0.55);
+  overflow: hidden;
+  background: #07090f;
+  box-shadow: 0 3px 10px rgba(70, 42, 12, 0.16);
+  flex-shrink: 0;
+}.org-gallery-root .brand-logo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}.org-gallery-root .brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}.org-gallery-root .brand-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-espresso);
+  line-height: 1.1;
+}.org-gallery-root .brand-version {
+  color: var(--gold-mid);
+}.org-gallery-root .brand-subtitle {
+  font-size: clamp(9.8px, 2.4vw, 11px);
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}.org-gallery-root .header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-brown);
+  text-transform: uppercase;
+}.org-gallery-root .meta-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-mid);
+}.org-gallery-root .meta-divider {
+  opacity: 0.35;
+}/* ==========================================================================
+   Exhibition Section Frame & Intro
+   ========================================================================== */.org-gallery-root .warriors-section {
+  position: relative;
+  z-index: 2;
+  padding: 14px 20px 44px;
+}.org-gallery-root .exhibition-frame {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 34px 22px 32px;
+  border: 1px solid var(--frame-line);
+  border-radius: 36px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 245, 0.56) 0%,
+    rgba(253, 246, 232, 0.35) 55%,
+    rgba(248, 236, 212, 0.48) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 20px 50px rgba(82, 51, 18, 0.04);
+  position: relative;
+}.org-gallery-root .section-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 28px 40px;
+  align-items: end;
+  margin-bottom: 34px;
+  padding: 0 8px;
+}.org-gallery-root .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}.org-gallery-root .eyebrow-line {
+  width: 34px;
+  height: 1px;
+  background: rgba(140, 94, 23, 0.45);
+}.org-gallery-root .hero-title {
+  margin: 0;
+  font-family: "Anton", var(--font-display);
+  font-size: clamp(2.15rem, 4.1vw, 3.65rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: 0.015em;
+  color: var(--ink-espresso);
+  text-transform: uppercase;
+}.org-gallery-root .intro-right {
+  max-width: 470px;
+  justify-self: end;
+}.org-gallery-root .intro-lead {
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}.org-gallery-root .intro-body {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-brown);
+  line-height: 1.6;
+}/* ==========================================================================
+   Two-Row Horizontal Scrolling Hanging Gallery (ID 01–16 & ID 17–29)
+   ========================================================================== */.org-gallery-root .hanging-gallery {
+  position: relative;
+  padding-top: 4px;
+}.org-gallery-root .gallery-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 54px;
+}/* Each Hanging Row (Row Header + Unified Scrolling Golden Rod & 16 Cards) */.org-gallery-root .hanging-row {
+  position: relative;
+  width: 100%;
+  contain: layout style;
+}.org-gallery-root .row-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 0 6px;
+}.org-gallery-root .row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-brown);
+  text-transform: uppercase;
+}.org-gallery-root .row-label__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-mid);
+}.org-gallery-root .row-scroll-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}.org-gallery-root .row-scroll-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}.org-gallery-root .row-scroll-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(182, 146, 86, 0.45);
+  background: rgba(255, 252, 244, 0.9);
+  color: var(--ink-espresso);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+}.org-gallery-root .row-scroll-btn:hover:not(:disabled) {
+  background: #f8ebd2;
+  border-color: var(--gold-mid);
+  transform: translateY(-1px);
+}.org-gallery-root .row-scroll-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}.org-gallery-root .row-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-behavior: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 4px 18px;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 118, 42, 0.55) rgba(235, 220, 194, 0.42);
+}.org-gallery-root .row-viewport.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}.org-gallery-root .row-viewport::-webkit-scrollbar {
+  height: 7px;
+}.org-gallery-root .row-viewport::-webkit-scrollbar-track {
+  background: rgba(235, 220, 194, 0.42);
+  border-radius: 999px;
+}.org-gallery-root .row-viewport::-webkit-scrollbar-thumb {
+  background: rgba(164, 118, 42, 0.58);
+  border-radius: 999px;
+  border: 1px solid rgba(253, 246, 232, 0.6);
+}.org-gallery-root .row-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 94, 23, 0.78);
+}/* Unified horizontal track: continuous golden rod + 16 cards move together */.org-gallery-root .row-track {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 12px;
+}/* Antique Golden Horizontal Hanging Rod */.org-gallery-root .hanging-rod-wrapper {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  z-index: 3;
+}.org-gallery-root .hanging-rod-finial {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(
+    circle at 32% 30%,
+    #f6de9c 0%,
+    #c6943d 42%,
+    #784f13 85%,
+    #4c3007 100%
+  );
+  box-shadow:
+    inset -2px -2px 4px rgba(45, 24, 4, 0.45),
+    0 5px 10px rgba(56, 33, 9, 0.28);
+  position: relative;
+  z-index: 4;
+}.org-gallery-root .hanging-rod-bar {
+  flex: 1;
+  height: 12px;
+  margin: 0 -4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    #f2da9a 0%,
+    #d6a953 28%,
+    #9f7123 68%,
+    #5f3d0b 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 250, 225, 0.65),
+    0 6px 14px rgba(62, 37, 10, 0.24);
+  position: relative;
+  z-index: 3;
+}/* Cards Row — generous exhibition spacing calculated from 192px card width */.org-gallery-root .cards-row {/* Anchor strap tops dead-center behind the 12px golden rod */
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 44px;
+  margin-top: -11px; 
+  padding: 0 28px 8px;
+  position: relative;
+  z-index: 2;
+}/* ==========================================================================
+   Layer 2 & 3: Card Slot Wrapper + Connected Suspension Pendulum Motion
+   ========================================================================== */.org-gallery-root .card-hanger {
+  flex: 0 0 var(--card-width);
+  width: var(--card-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}.org-gallery-root .card-hanger:hover,
+.org-gallery-root .card-hanger:focus-within {
+  z-index: 10;
+}/* Layer 3: Moves strap + clip + card together as one connected hanging badge */.org-gallery-root .card-pendulum {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: var(--float-anim, orgBreezeFloatA) var(--float-dur, 6.2s) ease-in-out var(--float-delay, 0s) infinite;
+}.org-gallery-root .card-hanger:hover .card-pendulum,
+.org-gallery-root .card-hanger:focus-within .card-pendulum {
+  animation-play-state: paused;
+}@keyframes orgBreezeFloatA {0%,
+  100% {
+    transform: translate3d(calc(var(--sway-x, 3.5px) * -0.45), 0px, 0)
+      rotate(calc(var(--base-tilt, 0deg) - var(--swing-deg, 1.2deg)));
+  }27% {
+    transform: translate3d(calc(var(--sway-x, 3.5px) * 0.65), calc(var(--bob-y, 4.5px) * -0.85), 0)
+      rotate(calc(var(--base-tilt, 0deg) + var(--swing-deg, 1.2deg) * 0.55));
+  }53% {
+    transform: translate3d(var(--sway-x, 3.5px), calc(var(--bob-y, 4.5px) * 0.6), 0)
+      rotate(calc(var(--base-tilt, 0deg) + var(--swing-deg, 1.2deg)));
+  }79% {
+    transform: translate3d(calc(var(--sway-x, 3.5px) * -0.85), calc(var(--bob-y, 4.5px) * -0.55), 0)
+      rotate(calc(var(--base-tilt, 0deg) - var(--swing-deg, 1.2deg) * 0.65));
+  }
+}@keyframes orgBreezeFloatB {0%,
+  100% {
+    transform: translate3d(calc(var(--sway-x, 4px) * 0.5), calc(var(--bob-y, 4.5px) * -0.4), 0)
+      rotate(calc(var(--base-tilt, 0deg) + var(--swing-deg, 1.3deg) * 0.85));
+  }31% {
+    transform: translate3d(calc(var(--sway-x, 4px) * -0.9), calc(var(--bob-y, 4.5px) * 0.7), 0)
+      rotate(calc(var(--base-tilt, 0deg) - var(--swing-deg, 1.3deg)));
+  }62% {
+    transform: translate3d(calc(var(--sway-x, 4px) * -0.2), calc(var(--bob-y, 4.5px) * -0.95), 0)
+      rotate(calc(var(--base-tilt, 0deg) - var(--swing-deg, 1.3deg) * 0.35));
+  }84% {
+    transform: translate3d(var(--sway-x, 4px), calc(var(--bob-y, 4.5px) * 0.3), 0)
+      rotate(calc(var(--base-tilt, 0deg) + var(--swing-deg, 1.3deg)));
+  }
+}@keyframes orgBreezeFloatC {0%,
+  100% {
+    transform: translate3d(0px, calc(var(--bob-y, 5px) * -0.7), 0)
+      rotate(calc(var(--base-tilt, 0deg) - var(--swing-deg, 1.15deg) * 0.5));
+  }24% {
+    transform: translate3d(calc(var(--sway-x, 3.8px) * 0.85), calc(var(--bob-y, 5px) * 0.45), 0)
+      rotate(calc(var(--base-tilt, 0deg) + var(--swing-deg, 1.15deg)));
+  }58% {
+    transform: translate3d(calc(var(--sway-x, 3.8px) * -0.85), calc(var(--bob-y, 5px) * 0.65), 0)
+      rotate(calc(var(--base-tilt, 0deg) - var(--swing-deg, 1.15deg)));
+  }81% {
+    transform: translate3d(calc(var(--sway-x, 3.8px) * 0.3), calc(var(--bob-y, 5px) * -0.9), 0)
+      rotate(calc(var(--base-tilt, 0deg) + var(--swing-deg, 1.15deg) * 0.45));
+  }
+}/* Hanging Strap + Metallic Clip */.org-gallery-root .strap-assembly {
+  position: relative;
+  width: 44px;
+  height: var(--drop, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 2;
+}.org-gallery-root .strap-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: calc(100% - 4px);
+  overflow: visible;
+}.org-gallery-root .metal-clip {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  margin-bottom: -5px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    #f2eee5 0%,
+    #c8c0b3 32%,
+    #877e71 78%,
+    #b7ae9f 100%
+  );
+  border: 1px solid rgba(72, 58, 40, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 3px 6px rgba(45, 27, 8, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}.org-gallery-root .metal-clip::before {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border-radius: 2px;
+  border: 1px solid rgba(68, 55, 39, 0.45);
+  background: linear-gradient(180deg, #9f9689, #ded8cc);
+}/* ==========================================================================
+   Original ID Card Component (Exact Preserved Proportions: 192px x 282px)
+   ========================================================================== */.org-gallery-root .id-card {
+  width: var(--card-width);
+  height: var(--card-height);
+  flex: 0 0 auto;
+  background: linear-gradient(165deg, var(--bg-card-top) 0%, #fcf4e3 58%, var(--bg-card-bottom) 100%);
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  padding: 7px;
+  box-shadow:
+    0 12px 26px rgba(62, 37, 11, 0.14),
+    0 3px 8px rgba(62, 37, 11, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  position: relative;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+}.org-gallery-root .card-hanger:hover .id-card,
+.org-gallery-root .id-card:focus-within {
+  transform: translateY(-5px);
+  border-color: var(--gold-mid);
+  box-shadow:
+    0 20px 36px rgba(62, 37, 11, 0.2),
+    0 6px 14px rgba(184, 134, 45, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  outline: none;
+}.org-gallery-root .id-card__inner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--gold-hairline);
+  border-radius: 6px;
+  padding: 9px 10px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}.org-gallery-root .id-card__card-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}.org-gallery-root .id-card__card-trigger:focus-visible {
+  outline: none;
+}.org-gallery-root .modal-card-preview .id-card,
+.org-gallery-root .modal-card-preview .id-card__card-trigger {
+  cursor: default;
+}/* Punch slot at top center of ID card */.org-gallery-root .id-card__slot {
+  width: 26px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: #dfd2b8;
+  border: 1px solid rgba(132, 98, 43, 0.38);
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}/* Centered Card Header Branding */.org-gallery-root .id-card__header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}.org-gallery-root .id-card__brand {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}.org-gallery-root .id-card__brand-name {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-espresso);
+  line-height: 1.05;
+}.org-gallery-root .id-card__brand-name span {
+  color: var(--gold-mid);
+}.org-gallery-root .id-card__brand-sub {
+  font-family: var(--font-mono);
+  font-size: 6.4px;
+  font-weight: 500;
+  letter-spacing: 0.045em;
+  color: var(--ink-brown);
+  text-transform: uppercase;
+  margin-top: 3px;
+  white-space: nowrap;
+}/* Clean Borderless Coordinator Photograph */.org-gallery-root .id-card__photo {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto 9px;
+  flex-shrink: 0;
+}.org-gallery-root .id-card__photo svg,
+.org-gallery-root .id-card__photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}/* Coordinator Name & Highlighted Designation */.org-gallery-root .id-card__identity {
+  width: 100%;
+  text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 2px;
+}.org-gallery-root .id-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.025em;
+  color: var(--ink-espresso);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}.org-gallery-root .id-card__role {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.1em;
+  color: #8c5612;
+  text-transform: uppercase;
+}/* Enlarged Three-Icon Social & Portfolio Footer (Supplied Assets) */.org-gallery-root .id-card__footer {
+  width: 100%;
+  margin-top: auto;
+  padding: 4px 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-shrink: 0;
+}.org-gallery-root .id-card__social-link {
+  width: 27px;
+  height: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+}.org-gallery-root .id-card__social-link .social-icon-img {
+  width: 27px;
+  height: 27px;
+  display: block;
+  object-fit: contain;
+}.org-gallery-root a.id-card__social-link:hover,
+.org-gallery-root a.id-card__social-link:focus-visible {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 3px 6px rgba(62, 37, 11, 0.2));
+  outline: none;
+}.org-gallery-root .id-card__social-link.is-unlinked {
+  opacity: 0.92;
+  cursor: default;
+}.org-gallery-root .id-card__social-link.is-unlinked:hover {
+  opacity: 1;
+  transform: translateY(-1.5px);
+}/* Below-Card Index & Explore Profile CTA */.org-gallery-root .card-caption-bar {
+  width: var(--card-width);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}.org-gallery-root .card-index {
+  font-weight: 500;
+  opacity: 0.85;
+}.org-gallery-root .explore-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+  font-size: 8.8px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--ink-brown);
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 180ms ease, transform 180ms ease;
+}.org-gallery-root .card-hanger:hover .explore-btn,
+.org-gallery-root .explore-btn:hover,
+.org-gallery-root .explore-btn:focus-visible {
+  color: var(--gold-deep);
+  transform: translateX(2px);
+  outline: none;
+}/* Watermark */.org-gallery-root .gallery-watermark-center {
+  text-align: center;
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.42em;
+  color: rgba(130, 97, 46, 0.34);
+  user-select: none;
+  pointer-events: none;
+}/* ==========================================================================
+   Footer & Pagination Bar
+   ========================================================================== */.org-gallery-root .gallery-footer {
+  margin-top: 24px;
+  padding: 18px 8px 0;
+  border-top: 1px solid rgba(182, 146, 86, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}.org-gallery-root .footer-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}.org-gallery-root .footer-caption__title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}.org-gallery-root .footer-caption__range {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-espresso);
+}.org-gallery-root .exhibition-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}.org-gallery-root .status-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 146, 86, 0.42);
+  background: rgba(255, 252, 244, 0.85);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-espresso);
+}.org-gallery-root .status-hint {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}/* ==========================================================================
+   Coordinator Profile Modal
+   ========================================================================== */.org-gallery-root .profile-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}.org-gallery-root .profile-modal[hidden] {
+  display: none;
+}.org-gallery-root .profile-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 19, 8, 0.56);
+  backdrop-filter: blur(5px);
+}.org-gallery-root .profile-modal__panel {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(160deg, #fffdf7 0%, #f9eed9 100%);
+  border: 1.5px solid var(--gold-border);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 28px 70px rgba(24, 12, 4, 0.35);
+  z-index: 1;
+}.org-gallery-root .profile-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-border);
+  background: #fffaf0;
+  color: var(--ink-espresso);
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}.org-gallery-root .profile-modal__close:hover {
+  background: #f4e4c4;
+}.org-gallery-root .profile-modal__content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}.org-gallery-root .modal-card-preview .id-card {
+  cursor: default;
+  transform: none !important;
+}.org-gallery-root .modal-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--gold-deep);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}.org-gallery-root .modal-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.05;
+  color: var(--ink-espresso);
+  text-transform: uppercase;
+}.org-gallery-root .modal-role {
+  margin: 6px 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-mid);
+  text-transform: uppercase;
+}.org-gallery-root .modal-bio {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--ink-brown);
+  line-height: 1.6;
+}.org-gallery-root .modal-socials {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  margin: 0 0 22px;
+}.org-gallery-root .modal-social-link {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+}.org-gallery-root .modal-social-link .social-icon-img {
+  width: 36px;
+  height: 36px;
+  display: block;
+  object-fit: contain;
+}.org-gallery-root a.modal-social-link:hover,
+.org-gallery-root a.modal-social-link:focus-visible {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 4px 8px rgba(62, 37, 11, 0.22));
+  outline: none;
+}.org-gallery-root .modal-social-link.is-unlinked {
+  opacity: 0.92;
+  cursor: default;
+}.org-gallery-root .modal-social-link.is-unlinked:hover {
+  opacity: 1;
+  transform: translateY(-1.5px);
+}.org-gallery-root .modal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}.org-gallery-root .modal-nav-btn {
+  appearance: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 146, 86, 0.45);
+  background: #fffaf0;
+  color: var(--ink-espresso);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}.org-gallery-root .modal-nav-btn:hover {
+  background: #f6e7cb;
+}/* ==========================================================================
+   Responsive Adjustments (Never Resize or Compress ID Cards)
+   ========================================================================== */@media (max-width: 1080px) {.org-gallery-root .section-intro {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }.org-gallery-root .intro-right {
+    justify-self: start;
+    max-width: 620px;
+  }
+}@media (max-width: 768px) {.org-gallery-root .site-header {
+    padding: 16px 16px 8px;
+  }.org-gallery-root .warriors-section {
+    padding: 10px 12px 32px;
+  }.org-gallery-root .exhibition-frame {
+    padding: 24px 16px 24px;
+    border-radius: 24px;
+  }.org-gallery-root .gallery-stage {
+    gap: 32px;
+  }.org-gallery-root .gallery-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }.org-gallery-root .profile-modal__content {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }.org-gallery-root .modal-eyebrow,
+.org-gallery-root .modal-socials,
+.org-gallery-root .modal-actions {
+    justify-content: center;
+  }
+}@media (max-width: 540px) {.org-gallery-root .brand-emblem {
+    width: 42px;
+    height: 42px;
+  }.org-gallery-root .header-meta {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }.org-gallery-root .row-scroll-status {
+    display: none;
+  }
+}@media (prefers-reduced-motion: reduce) {.org-gallery-root .card-pendulum {
+    animation: none !important;
+    transform: rotate(var(--base-tilt, 0deg));
+  }.org-gallery-root .gallery-stage {
+    transition: none;
+  }
+}
+
+
+/* Modal Overlay Header Actions & Back Button */
+.org-gallery-root .site-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.org-gallery-root .org-close-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 146, 86, 0.55);
+  background: rgba(255, 252, 244, 0.92);
+  color: var(--ink-espresso);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.org-gallery-root .org-close-btn:hover,
+.org-gallery-root .org-close-btn:focus-visible {
+  background: #f6e7cb;
+  border-color: var(--gold-mid);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.org-gallery-root .id-card__photo-svg {
+  width: 100%;
+  height: 100%;
+}

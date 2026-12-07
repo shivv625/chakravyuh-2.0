@@ -104,7 +104,7 @@ export const ContactSection: React.FC = () => {
               <MapPin className="w-5 h-5 text-gold-highlight shrink-0 mt-0.5" />
               <div className="flex flex-col text-body-md">
                 <span className="font-bold text-gold-highlight">Campus:</span>
-                <span className="text-cream-parchment/90">{SITE_CONFIG.VENUE.ADDRESS}</span>
+                <span className="text-cream-parchment/90">GITA Autonomous College, {SITE_CONFIG.VENUE.ADDRESS}</span>
               </div>
             </div>
 

@@ -108,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ onCoordinatorsClick, onRegisterC
             </span>
             <p className="text-cream-parchment/80 text-label-sm flex items-start gap-1.5">
               <MapPin className="w-4 h-4 text-gold-highlight shrink-0 mt-0.5" />
-              <span>{SITE_CONFIG.VENUE.ADDRESS}</span>
+              <span>GITA Autonomous College, {SITE_CONFIG.VENUE.ADDRESS}</span>
             </p>
             <p className="text-cream-parchment/80 text-label-sm mt-1">
               Email: {SITE_CONFIG.CONTACT.EMAIL}

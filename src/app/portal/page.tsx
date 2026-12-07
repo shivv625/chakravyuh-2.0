@@ -10,6 +10,7 @@ import { ProblemStatementsSection } from '@/components/sections/ProblemStatement
 import { TimelineSection } from '@/components/sections/TimelineSection';
 import { GlimpseSection } from '@/components/sections/GlimpseSection';
 import { GuidelinesSection } from '@/components/sections/GuidelinesSection';
+import { OrganizedBySection } from '@/components/sections/OrganizedBySection';
 import { CoordinatorsModal } from '@/components/sections/CoordinatorsModal';
 import { CommunitySection } from '@/components/sections/CommunitySection';
 import { ContactSection } from '@/components/sections/ContactSection';
@@ -121,6 +122,7 @@ export default function PortalPage() {
         <TimelineSection />
         <GlimpseSection />
         <GuidelinesSection />
+        <OrganizedBySection />
         <CommunitySection />
         <ContactSection />
       </main>

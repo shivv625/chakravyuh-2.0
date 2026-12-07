@@ -58,7 +58,7 @@ export const GlimpseSection: React.FC = () => {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-chocolate/90 border border-gold-rich/70 text-gold-highlight mb-3.5 shadow-sm">
             <History className="w-4 h-4 text-gold-highlight" />
             <span className="font-label text-xs uppercase tracking-widest font-bold">
-              Previous Edition · 2024
+              Previous Edition · 2026
             </span>
           </div>
 
@@ -67,7 +67,7 @@ export const GlimpseSection: React.FC = () => {
           </h2>
 
           <p className="mt-3 font-body text-sm sm:text-base md:text-lg text-bronze-brown leading-relaxed max-w-2xl mx-auto font-normal">
-            Relive the energy from the first edition of Chakravyuh at GITA Autonomous College — 24 hours of intense problem-solving, innovative hardware and software prototypes, expert mentorship, and groundbreaking student projects.
+            Relive the energy from the first edition of Chakravyuh at GITA Autonomous College — 36 hours of intense problem-solving, innovative hardware and software prototypes, expert mentorship, and groundbreaking student projects.
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export const GlimpseSection: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <span className="font-display text-lg sm:text-2xl font-black text-gold-highlight tabular-nums leading-none block">
-                        24 Hours
+                        36 Hours
                       </span>
                       <span className="font-label text-[10px] sm:text-[11px] text-cream-parchment/85 uppercase tracking-wider font-bold mt-1 block truncate">
                         Non-Stop Sprint

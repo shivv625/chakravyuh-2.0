@@ -1,7 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel_Decorative, Cinzel, Lato, Cormorant_Garamond } from 'next/font/google';
+import {
+  Cinzel_Decorative,
+  Cinzel,
+  Lato,
+  Cormorant_Garamond,
+  Anton,
+  Oswald,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+} from 'next/font/google';
 import '@/styles/globals.css';
 import { SITE_CONFIG } from '@/content/site';
+import { FloatingChakraCredits } from '@/components/common/FloatingChakraCredits';
 
 const cinzelDecorative = Cinzel_Decorative({
   subsets: ['latin'],
@@ -28,6 +38,34 @@ const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
   variable: '--font-cormorant',
+  display: 'swap',
+});
+
+const anton = Anton({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-org-anton',
+  display: 'swap',
+});
+
+const oswald = Oswald({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-org-oswald',
+  display: 'swap',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-org-jakarta',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-org-mono',
   display: 'swap',
 });
 
@@ -129,9 +167,10 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${cinzelDecorative.variable} ${cinzel.variable} ${lato.variable} ${cormorant.variable} bg-cream-parchment text-navy-ink font-body antialiased selection:bg-gold-highlight selection:text-dark-chocolate overflow-x-hidden`}
+        className={`${cinzelDecorative.variable} ${cinzel.variable} ${lato.variable} ${cormorant.variable} ${anton.variable} ${oswald.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} bg-cream-parchment text-navy-ink font-body antialiased selection:bg-gold-highlight selection:text-dark-chocolate overflow-x-hidden`}
       >
         {children}
+        <FloatingChakraCredits />
       </body>
     </html>
   );
