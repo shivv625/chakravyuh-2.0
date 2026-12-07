@@ -264,7 +264,7 @@ export default function AdminDashboardPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter ADMIN_PASSWORD"
+                placeholder="Enter commander passcode"
                 className="w-full bg-light-surface-container-lowest border-0 border-b-2 border-gold-rich px-3 py-2.5 font-body text-navy-ink focus:border-saffron focus:ring-0"
               />
             </label>

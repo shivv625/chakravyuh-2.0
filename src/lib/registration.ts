@@ -46,7 +46,7 @@ export interface ConfirmedRegistration {
   paymentId: string;
   orderId: string;
   paymentStatus: 'CONFIRMED';
-  paymentMode: 'live' | 'sandbox';
+  paymentMode: 'live';
   amountInr: number;
   emailSent: boolean;
   emailStatusMessage: string;

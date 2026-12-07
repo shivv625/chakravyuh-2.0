@@ -14,7 +14,7 @@ export interface RegistrationDocument {
   paymentId: string;
   orderId: string;
   paymentStatus: 'CONFIRMED' | 'PENDING' | 'FAILED';
-  paymentMode: 'live' | 'sandbox';
+  paymentMode: 'live';
   amountInr: number;
   emailSent: boolean;
   emailStatusMessage: string;
