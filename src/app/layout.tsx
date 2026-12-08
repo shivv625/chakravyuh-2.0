@@ -1,70 +1,63 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  Cinzel_Decorative,
-  Cinzel,
-  Lato,
-  Cormorant_Garamond,
-  Anton,
-  Oswald,
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import '@/styles/globals.css';
 import { SITE_CONFIG } from '@/content/site';
 import { FloatingChakraCredits } from '@/components/common/FloatingChakraCredits';
 
-const cinzelDecorative = Cinzel_Decorative({
-  subsets: ['latin'],
-  weight: ['700'],
+const cinzelDecorative = localFont({
+  src: '../fonts/cinzel_decorative-700.woff2',
+  weight: '700',
   variable: '--font-cinzel-decorative',
   display: 'swap',
 });
 
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  weight: ['600', '700'],
+const cinzel = localFont({
+  src: '../fonts/cinzel-600.woff2',
+  weight: '600 700',
   variable: '--font-cinzel',
   display: 'swap',
 });
 
-const lato = Lato({
-  subsets: ['latin'],
-  weight: ['400', '700'],
+const lato = localFont({
+  src: [
+    { path: '../fonts/lato-400.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/lato-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-lato',
   display: 'swap',
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
+const cormorant = localFont({
+  src: '../fonts/cormorant_garamond-400.woff2',
+  weight: '400 700',
   variable: '--font-cormorant',
   display: 'swap',
 });
 
-const anton = Anton({
-  subsets: ['latin'],
-  weight: ['400'],
+const anton = localFont({
+  src: '../fonts/anton-400.woff2',
+  weight: '400',
   variable: '--font-org-anton',
   display: 'swap',
 });
 
-const oswald = Oswald({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+const oswald = localFont({
+  src: '../fonts/oswald-500.woff2',
+  weight: '500 700',
   variable: '--font-org-oswald',
   display: 'swap',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const plusJakarta = localFont({
+  src: '../fonts/plus_jakarta_sans-400.woff2',
+  weight: '400 700',
   variable: '--font-org-jakarta',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const jetbrainsMono = localFont({
+  src: '../fonts/jetbrains_mono-400.woff2',
+  weight: '400 600',
   variable: '--font-org-mono',
   display: 'swap',
 });
