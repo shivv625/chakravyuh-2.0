@@ -7,6 +7,7 @@ import Image from 'next/image';
 import Script from 'next/script';
 import { SITE_CONFIG } from '@/content/site';
 import {
+  formatInr,
   getRegistrationFeeBreakdown,
   RegistrationPayload,
   ConfirmedRegistration,
@@ -47,7 +48,7 @@ export default function PaymentPage() {
   const hasAutoOpenedRef = useRef(false);
   const isOpeningRef = useRef(false);
 
-  const { baseFeeInr, gstInr, totalInr, totalPaise } = getRegistrationFeeBreakdown();
+  const { baseFeeInr, gstInr, upfrontFeeInr, totalInr, totalPaise } = getRegistrationFeeBreakdown();
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.Razorpay) {
@@ -80,7 +81,10 @@ export default function PaymentPage() {
         const verifyRes = await fetch('/api/verify-payment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(paymentResult),
+          body: JSON.stringify({
+            ...paymentResult,
+            leaderEmail: pending.registration.leader.email,
+          }),
         });
         const verifyData = await verifyRes.json();
 
@@ -200,10 +204,9 @@ export default function PaymentPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: totalPaise,
-          currency: 'INR',
           receipt: `rcpt_ckv2_${Date.now()}`,
           teamName: pending.registration.teamName,
+          leaderEmail: pending.registration.leader.email,
         }),
       });
       const orderData = await orderRes.json();
@@ -229,10 +232,7 @@ export default function PaymentPage() {
         rawPhone.length === 10 ? `+91${rawPhone}` : pending.registration.leader.phone;
 
       // Step 2: Open Razorpay Standard Checkout modal
-      const checkoutDescription =
-        gstInr > 0
-          ? `Team Registration (₹${baseFeeInr} + ₹${gstInr} GST) — ${pending.registration.teamName}`
-          : `Team Registration — ${pending.registration.teamName}`;
+      const checkoutDescription = `Team Registration (₹${formatInr(baseFeeInr)} + ₹${formatInr(gstInr)} GST + ₹${formatInr(upfrontFeeInr)} Upfront) — ${pending.registration.teamName}`;
 
       const rzp = new window.Razorpay({
         key: checkoutKey,
@@ -249,9 +249,10 @@ export default function PaymentPage() {
         notes: {
           teamName: pending.registration.teamName,
           collegeName: pending.registration.collegeName,
-          registrationFee: `₹${baseFeeInr}`,
-          gst: `₹${gstInr}`,
-          totalPayable: `₹${totalInr}`,
+          registrationFee: `₹${formatInr(baseFeeInr)}`,
+          gst: `₹${formatInr(gstInr)}`,
+          upfrontFees: `₹${formatInr(upfrontFeeInr)}`,
+          totalPayable: `₹${formatInr(totalInr)}`,
         },
         theme: {
           color: '#3A1D0E',
@@ -289,7 +290,7 @@ export default function PaymentPage() {
       setErrorMsg('Network error initiating Razorpay checkout.');
       setIsProcessing(false);
     }
-  }, [baseFeeInr, ensureRazorpayScript, gstInr, pending, totalInr, totalPaise, verifyAndFinalizeRegistration]);
+  }, [baseFeeInr, ensureRazorpayScript, gstInr, pending, totalInr, upfrontFeeInr, verifyAndFinalizeRegistration]);
 
   // Auto-open Razorpay Checkout cleanly as soon as the user arrives on /payment
   useEffect(() => {
@@ -386,11 +387,11 @@ export default function PaymentPage() {
                   Amount Payable
                 </span>
                 <span className="font-display text-xl sm:text-2xl font-black text-gold-highlight">
-                  ₹{totalInr}
+                  ₹{formatInr(totalInr)}
                 </span>
-                {gstInr > 0 && (
+                {(gstInr > 0 || upfrontFeeInr > 0) && (
                   <span className="text-[11px] text-cream-parchment/80 block">
-                    ₹{baseFeeInr} + ₹{gstInr} GST
+                    ₹{formatInr(baseFeeInr)} + ₹{formatInr(gstInr)} GST + ₹{formatInr(upfrontFeeInr)} Upfront
                   </span>
                 )}
               </div>
@@ -415,20 +416,26 @@ export default function PaymentPage() {
                   <strong className="text-bronze-brown">Squad Size:</strong>{' '}
                   {pending.registration.teamSize} Warriors
                 </p>
-                <div className="border-t border-gold-rich/30 mt-1.5 pt-2 flex flex-col gap-0.5 text-xs">
+                <div className="border-t border-gold-rich/30 mt-1.5 pt-2 flex flex-col gap-1 text-xs">
                   <div className="flex justify-between">
                     <span className="text-navy-ink/80">Registration Fee:</span>
-                    <span className="font-bold">₹{baseFeeInr}</span>
+                    <span className="font-bold">₹{formatInr(baseFeeInr)}</span>
                   </div>
                   {gstInr > 0 && (
                     <div className="flex justify-between">
                       <span className="text-navy-ink/80">GST:</span>
-                      <span className="font-bold">₹{gstInr}</span>
+                      <span className="font-bold">₹{formatInr(gstInr)}</span>
+                    </div>
+                  )}
+                  {upfrontFeeInr > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-navy-ink/80">Upfront Fees:</span>
+                      <span className="font-bold">₹{formatInr(upfrontFeeInr)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-sm text-dark-chocolate font-black pt-1 border-t border-gold-rich/20">
                     <span>Total on Razorpay:</span>
-                    <span>₹{totalInr}</span>
+                    <span>₹{formatInr(totalInr)}</span>
                   </div>
                 </div>
               </div>
@@ -449,17 +456,12 @@ export default function PaymentPage() {
                 {isProcessing ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Opening Razorpay (₹{totalInr})...</span>
+                    <span>Opening Razorpay (₹{formatInr(totalInr)})...</span>
                   </>
                 ) : (
                   <>
                     <CreditCard className="w-5 h-5" />
-                    <span>Pay ₹{baseFeeInr}</span>
-                    {gstInr > 0 && (
-                      <span className="text-xs font-bold opacity-85">
-                        (+ ₹{gstInr} GST = ₹{totalInr})
-                      </span>
-                    )}
+                    <span>Pay ₹{formatInr(totalInr)}</span>
                     <CheckCircle2 className="w-5 h-5" />
                   </>
                 )}

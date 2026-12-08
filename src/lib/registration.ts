@@ -87,20 +87,36 @@ export const registrationPayloadSchema = z
 export interface FeeBreakdown {
   baseFeeInr: number;
   gstInr: number;
+  upfrontFeeInr: number;
   totalInr: number;
+  baseFeePaise: number;
+  gstPaise: number;
+  upfrontFeePaise: number;
   totalPaise: number;
 }
 
+export const REGISTRATION_FEE_PAISE = 49900; // ₹499.00
+export const REGISTRATION_GST_PAISE = 1178; // ₹11.78
+export const REGISTRATION_UPFRONT_PAISE = 1616; // ₹16.16
+
+export function formatInr(amount: number): string {
+  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+}
+
 export function getRegistrationFeeBreakdown(): FeeBreakdown {
-  const rawBase = Number(process.env.NEXT_PUBLIC_REGISTRATION_FEE_INR ?? 4);
-  const rawGst = Number(process.env.NEXT_PUBLIC_REGISTRATION_GST_INR ?? 1);
-  const baseFeeInr = Number.isFinite(rawBase) && rawBase >= 1 ? Math.round(rawBase) : 4;
-  const gstInr = Number.isFinite(rawGst) && rawGst >= 0 ? Math.round(rawGst) : 1;
-  const totalInr = baseFeeInr + gstInr;
+  const baseFeePaise = REGISTRATION_FEE_PAISE;
+  const gstPaise = REGISTRATION_GST_PAISE;
+  const upfrontFeePaise = REGISTRATION_UPFRONT_PAISE;
+  const totalPaise = baseFeePaise + gstPaise + upfrontFeePaise; // 52694 paise = ₹526.94
+
   return {
-    baseFeeInr,
-    gstInr,
-    totalInr,
-    totalPaise: totalInr * 100,
+    baseFeeInr: Number((baseFeePaise / 100).toFixed(2)),
+    gstInr: Number((gstPaise / 100).toFixed(2)),
+    upfrontFeeInr: Number((upfrontFeePaise / 100).toFixed(2)),
+    totalInr: Number((totalPaise / 100).toFixed(2)),
+    baseFeePaise,
+    gstPaise,
+    upfrontFeePaise,
+    totalPaise,
   };
 }

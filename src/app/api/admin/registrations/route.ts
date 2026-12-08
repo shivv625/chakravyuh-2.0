@@ -58,7 +58,7 @@ export async function GET() {
           totalTeams: docs.length,
           totalParticipants,
           confirmedPayments,
-          totalRevenueInr,
+          totalRevenueInr: Number(totalRevenueInr.toFixed(2)),
           byPS,
         },
       },

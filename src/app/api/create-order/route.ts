@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getRazorpayClient } from '@/lib/razorpay';
-import { getRegistrationFeeBreakdown } from '@/lib/registration';
+import { getRazorpayClient, hashLeaderEmail } from '@/lib/razorpay';
+import { getRegistrationFeeBreakdown, isValidEmail } from '@/lib/registration';
 import {
   checkRateLimit,
   getClientIp,
@@ -44,6 +44,9 @@ export async function POST(request: Request) {
     const receipt = sanitizedReceipt || `rcpt_ckv2_${Date.now()}`;
     const rawTeamName = typeof body.teamName === 'string' ? body.teamName.trim() : '';
     const teamName = (rawTeamName || 'Chakravyuh Squad').slice(0, 80);
+    const rawLeaderEmail = typeof body.leaderEmail === 'string' ? body.leaderEmail.trim() : '';
+    const leaderEmailHash =
+      rawLeaderEmail && isValidEmail(rawLeaderEmail) ? hashLeaderEmail(rawLeaderEmail) : '';
 
     const { client, config } = getRazorpayClient();
 
@@ -56,22 +59,28 @@ export async function POST(request: Request) {
         event: 'Chakravyuh 2.0',
         baseFeeInr: String(fee.baseFeeInr),
         gstInr: String(fee.gstInr),
+        upfrontFeeInr: String(fee.upfrontFeeInr),
         totalInr: String(fee.totalInr),
+        ...(leaderEmailHash ? { leaderEmailHash } : {}),
       },
     });
 
-    return NextResponse.json({
-      success: true,
-      mode: 'live',
-      order_id: order.id,
-      orderId: order.id,
-      amount: Number(order.amount),
-      amountInr: Number(order.amount) / 100,
-      baseFeeInr: fee.baseFeeInr,
-      gstInr: fee.gstInr,
-      currency: order.currency,
-      keyId: config.keyId,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        mode: 'live',
+        order_id: order.id,
+        orderId: order.id,
+        amount: Number(order.amount),
+        amountInr: Number((Number(order.amount) / 100).toFixed(2)),
+        baseFeeInr: fee.baseFeeInr,
+        gstInr: fee.gstInr,
+        upfrontFeeInr: fee.upfrontFeeInr,
+        currency: order.currency,
+        keyId: config.keyId,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err: unknown) {
     const errorObj = err as { statusCode?: number; code?: string };
     const statusCode = errorObj?.statusCode;

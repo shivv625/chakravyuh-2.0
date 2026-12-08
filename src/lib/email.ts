@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from '@/content/site';
-import { RegistrationPayload } from '@/lib/registration';
+import { formatInr, RegistrationPayload } from '@/lib/registration';
 
 export interface ParticipantRecipient {
   name: string;
@@ -26,6 +26,7 @@ export function buildParticipantConfirmationEmail(params: {
   amountInr: number;
   baseFeeInr: number;
   gstInr: number;
+  upfrontFeeInr?: number;
   psTitle: string;
   psCode: string;
   registration: RegistrationPayload;
@@ -38,6 +39,7 @@ export function buildParticipantConfirmationEmail(params: {
     amountInr,
     baseFeeInr,
     gstInr,
+    upfrontFeeInr = 0,
     psTitle,
     psCode,
     registration,
@@ -94,10 +96,14 @@ export function buildParticipantConfirmationEmail(params: {
     })
     .join('');
 
+  const feeBreakdownParts = [`₹${formatInr(baseFeeInr)} Registration Fee`];
+  if (gstInr > 0) feeBreakdownParts.push(`₹${formatInr(gstInr)} GST`);
+  if (upfrontFeeInr > 0) feeBreakdownParts.push(`₹${formatInr(upfrontFeeInr)} Upfront Fees`);
+
   const feeSummaryText =
-    gstInr > 0
-      ? `₹${amountInr} Verified (₹${baseFeeInr} Registration Fee + ₹${gstInr} GST)`
-      : `₹${amountInr} Verified`;
+    feeBreakdownParts.length > 1
+      ? `₹${formatInr(amountInr)} Verified (${feeBreakdownParts.join(' + ')})`
+      : `₹${formatInr(amountInr)} Verified`;
 
   const subject = `[Chakravyuh 2.0] Welcome ${recipient.name}! Team ${registration.teamName} (${teamId})`;
 

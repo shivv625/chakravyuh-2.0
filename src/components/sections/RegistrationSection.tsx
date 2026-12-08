@@ -23,31 +23,10 @@ export const RegistrationSection: React.FC<RegistrationSectionProps> = ({
   });
   const [quickStatus, setQuickStatus] = useState<'idle' | 'loading' | 'success'>('idle');
 
-  const handleQuickSubmit = async (e: React.FormEvent) => {
+  const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setQuickStatus('loading');
-
-    try {
-      await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          teamName: quickForm.teamName,
-          track: 'ai-ml',
-          teamSize: 2,
-          leaderName: 'Lead Warrior',
-          leaderEmail: quickForm.leaderEmail,
-          leaderPhone: '+91 9999999999',
-          college: quickForm.college,
-          studentId: 'PENDING_ONBOARDING',
-          consent: true,
-        }),
-      });
-    } catch (err) {
-      // Graceful fallback
-    }
-
-    setQuickStatus('success');
+    setQuickStatus('idle');
+    setModalOpen(true);
   };
 
   return (

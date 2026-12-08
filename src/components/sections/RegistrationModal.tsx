@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { SITE_CONFIG } from '@/content/site';
 import { RibbonButton } from '@/components/common/RibbonButton';
 import {
+  formatInr,
   getRegistrationFeeBreakdown,
   isValidEmail,
   isValidGithub,
@@ -56,7 +57,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [copiedId, setCopiedId] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
-  const { baseFeeInr, gstInr, totalInr } = getRegistrationFeeBreakdown();
+  const { baseFeeInr, gstInr, upfrontFeeInr, totalInr } = getRegistrationFeeBreakdown();
 
   const [form, setForm] = useState<RegistrationPayload>({
     // Step 1: Team Name, College Name, PS Dropdown, Team Size
@@ -829,7 +830,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   </span>
                 </div>
                 <span className="font-headline text-xl font-black text-gold-highlight">
-                  ₹{baseFeeInr}
+                  ₹{formatInr(totalInr)}
                 </span>
               </div>
 
@@ -843,13 +844,28 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <p className="break-all">
                   <strong className="text-gold-highlight">Leader Email (SMTP Receipt):</strong> {form.leader.email}
                 </p>
-                <p>
-                  <strong className="text-gold-highlight">Fee Breakdown:</strong> ₹{baseFeeInr} Registration Fee{gstInr > 0 ? ` + ₹${gstInr} GST = ₹${totalInr} Total on Razorpay` : ''}
-                </p>
+                <div className="mt-1 pt-2 border-t border-gold-rich/30 flex flex-col gap-1 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-cream-parchment/80">Registration Fee:</span>
+                    <span className="font-bold">₹{formatInr(baseFeeInr)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-cream-parchment/80">GST:</span>
+                    <span className="font-bold">₹{formatInr(gstInr)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-cream-parchment/80">Upfront Fees:</span>
+                    <span className="font-bold">₹{formatInr(upfrontFeeInr)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gold-highlight font-black pt-1 border-t border-gold-rich/25">
+                    <span>Total on Razorpay:</span>
+                    <span>₹{formatInr(totalInr)}</span>
+                  </div>
+                </div>
               </div>
 
               <div className="bg-bronze-brown/40 border border-gold-rich/40 rounded-lg p-3 text-xs text-cream-parchment/85">
-                Clicking <strong>Pay ₹{baseFeeInr}</strong> below redirects you directly to Razorpay ({gstInr > 0 ? `₹${totalInr} including ₹${gstInr} GST` : `₹${totalInr}`}). After payment confirmation, you will return automatically with your unique <strong>Team ID</strong> and personalized emails sent to all participants.
+                Clicking <strong>Pay ₹{formatInr(totalInr)}</strong> below redirects you directly to Razorpay (₹{formatInr(baseFeeInr)} + ₹{formatInr(gstInr)} GST + ₹{formatInr(upfrontFeeInr)} Upfront Fees). After payment confirmation, you will return automatically with your unique <strong>Team ID</strong> and personalized emails sent to all participants.
               </div>
             </div>
 
@@ -873,7 +889,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 className="w-full sm:w-auto"
                 icon={<Shield className="w-5 h-5" />}
               >
-                {isRedirecting ? 'Redirecting to Razorpay...' : `Pay ₹${baseFeeInr}`}
+                {isRedirecting ? 'Redirecting to Razorpay...' : `Pay ₹${formatInr(totalInr)}`}
               </RibbonButton>
             </div>
           </div>
@@ -938,7 +954,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                     Verified Payment
                   </span>
                   <span className="font-headline text-lg font-black text-gold-highlight block">
-                    ₹{confirmedData.amountInr} Paid
+                    ₹{formatInr(confirmedData.amountInr)} Paid
                   </span>
                   <span className="font-mono text-[10px] text-cream-parchment/70 block truncate max-w-[190px]">
                     {confirmedData.paymentId}

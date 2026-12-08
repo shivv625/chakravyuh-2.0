@@ -78,6 +78,9 @@ export function rateLimitExceededResponse(retryAfterSec: number) {
  * Verifies same-origin for browser-initiated mutating requests when an Origin header is present.
  */
 export function isValidSameOrigin(request: Request): boolean {
+  const secFetchSite = request.headers.get('sec-fetch-site')?.toLowerCase();
+  if (secFetchSite === 'cross-site') return false;
+
   const origin = request.headers.get('origin');
   if (!origin) return true; // Non-browser / server-to-server requests without Origin
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host');

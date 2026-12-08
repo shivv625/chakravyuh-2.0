@@ -53,15 +53,29 @@ export function verifyRazorpaySignature(params: {
   return crypto.timingSafeEqual(expectedDigest, providedDigest);
 }
 
+export function hashLeaderEmail(email: string): string {
+  const normalized = email.trim().toLowerCase();
+  const secret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  if (!secret) {
+    return crypto.createHash('sha256').update(normalized, 'utf8').digest('hex').slice(0, 32);
+  }
+  return crypto
+    .createHmac('sha256', secret)
+    .update(`leader:${normalized}`)
+    .digest('hex')
+    .slice(0, 32);
+}
+
 /**
  * Verifies HMAC signature AND cross-checks the actual Razorpay Order & Payment records
- * against expected server amount/currency and captured status (auto-capturing if authorized).
+ * against expected server amount/currency, refund status, order binding, and captured state.
  */
 export async function verifyAndConfirmRazorpayPayment(params: {
   orderId: string;
   paymentId: string;
   signature: string;
   expectedAmountPaise: number;
+  expectedLeaderEmailHash?: string;
 }): Promise<{ ok: boolean; error?: string }> {
   if (!verifyRazorpaySignature(params)) {
     return { ok: false, error: 'Invalid Razorpay payment signature.' };
@@ -82,7 +96,10 @@ export async function verifyAndConfirmRazorpayPayment(params: {
       return { ok: false, error: 'Payment does not belong to the specified Razorpay order.' };
     }
 
-    if (Number(order.amount) !== params.expectedAmountPaise || Number(payment.amount) !== params.expectedAmountPaise) {
+    if (
+      Number(order.amount) !== params.expectedAmountPaise ||
+      Number(payment.amount) !== params.expectedAmountPaise
+    ) {
       return { ok: false, error: 'Payment amount mismatch against registration fee.' };
     }
 
@@ -90,8 +107,42 @@ export async function verifyAndConfirmRazorpayPayment(params: {
       return { ok: false, error: 'Invalid payment currency.' };
     }
 
+    // Reject refunded or partially refunded payments
+    const paymentWithRefund = payment as unknown as {
+      amount_refunded?: number;
+      refund_status?: string | null;
+    };
+    if (Number(paymentWithRefund.amount_refunded ?? 0) > 0 || paymentWithRefund.refund_status) {
+      return { ok: false, error: 'Refunded payments cannot be used for registration.' };
+    }
+
+    // If order creation bound a leaderEmailHash in order notes, enforce binding to prevent order interception
+    const orderNotes = (order.notes || {}) as Record<string, unknown>;
+    const boundHash =
+      typeof orderNotes.leaderEmailHash === 'string' ? orderNotes.leaderEmailHash.trim() : '';
+    if (boundHash && params.expectedLeaderEmailHash) {
+      const a = crypto.createHash('sha256').update(boundHash, 'utf8').digest();
+      const b = crypto
+        .createHash('sha256')
+        .update(params.expectedLeaderEmailHash.trim(), 'utf8')
+        .digest();
+      if (!crypto.timingSafeEqual(a, b)) {
+        return {
+          ok: false,
+          error: 'This payment order was created for a different squad leader email.',
+        };
+      }
+    }
+
     if (payment.status === 'authorized') {
-      await client.payments.capture(params.paymentId, params.expectedAmountPaise, 'INR');
+      const captured = await client.payments.capture(
+        params.paymentId,
+        params.expectedAmountPaise,
+        'INR'
+      );
+      if (!captured || captured.status !== 'captured' || Number(captured.amount) !== params.expectedAmountPaise) {
+        return { ok: false, error: 'Payment capture verification failed.' };
+      }
     } else if (payment.status !== 'captured') {
       return {
         ok: false,

@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { getRegistrationFeeBreakdown, registrationPayloadSchema } from '@/lib/registration';
-import { verifyAndConfirmRazorpayPayment } from '@/lib/razorpay';
+import { hashLeaderEmail, verifyAndConfirmRazorpayPayment } from '@/lib/razorpay';
 import { getRegistrationsCollection, isMongoConfigured, RegistrationDocument } from '@/lib/mongodb';
 import { SITE_CONFIG } from '@/content/site';
 import { buildParticipantConfirmationEmail, ParticipantRecipient } from '@/lib/email';
@@ -29,7 +29,13 @@ function generateCandidateTeamId(): string {
 
 async function persistRegistrationWithUniqueTeamId(
   baseDoc: Omit<RegistrationDocument, 'teamId'>
-): Promise<{ teamId: string; dbSaved: boolean; dbMessage: string; existingRecord?: RegistrationDocument }> {
+): Promise<{
+  teamId: string;
+  dbSaved: boolean;
+  dbMessage: string;
+  existingRecord?: RegistrationDocument;
+  ownershipMismatch?: boolean;
+}> {
   if (!isMongoConfigured()) {
     return {
       teamId: generateCandidateTeamId(),
@@ -40,9 +46,24 @@ async function persistRegistrationWithUniqueTeamId(
 
   const col = await getRegistrationsCollection();
 
-  // Idempotency guard: if this paymentId was already registered, return the existing unique Team ID
-  const existing = await col.findOne({ paymentId: baseDoc.paymentId });
+  const matchesSubmittedSquad = (record: RegistrationDocument) =>
+    record.leader.email.trim().toLowerCase() === baseDoc.leader.email.trim().toLowerCase() &&
+    record.teamName.trim().toLowerCase() === baseDoc.teamName.trim().toLowerCase();
+
+  // Idempotency & replay-hijack guard: check both paymentId and orderId
+  const existing = await col.findOne({
+    $or: [{ paymentId: baseDoc.paymentId }, { orderId: baseDoc.orderId }],
+  });
   if (existing) {
+    if (!matchesSubmittedSquad(existing)) {
+      return {
+        teamId: existing.teamId,
+        dbSaved: true,
+        dbMessage: 'Payment already claimed by another squad.',
+        existingRecord: existing,
+        ownershipMismatch: true,
+      };
+    }
     return {
       teamId: existing.teamId,
       dbSaved: true,
@@ -75,6 +96,15 @@ async function persistRegistrationWithUniqueTeamId(
             $or: [{ paymentId: baseDoc.paymentId }, { orderId: baseDoc.orderId }],
           });
           if (dup) {
+            if (!matchesSubmittedSquad(dup)) {
+              return {
+                teamId: dup.teamId,
+                dbSaved: true,
+                dbMessage: 'Payment already claimed by another squad.',
+                existingRecord: dup,
+                ownershipMismatch: true,
+              };
+            }
             return {
               teamId: dup.teamId,
               dbSaved: true,
@@ -100,6 +130,7 @@ async function sendParticipantConfirmationEmails(params: {
   amountInr: number;
   baseFeeInr: number;
   gstInr: number;
+  upfrontFeeInr: number;
   psTitle: string;
   psCode: string;
   registration: z.infer<typeof registrationPayloadSchema>;
@@ -119,8 +150,18 @@ async function sendParticipantConfirmationEmails(params: {
     };
   }
 
-  const { teamId, paymentId, orderId, amountInr, baseFeeInr, gstInr, psTitle, psCode, registration } =
-    params;
+  const {
+    teamId,
+    paymentId,
+    orderId,
+    amountInr,
+    baseFeeInr,
+    gstInr,
+    upfrontFeeInr,
+    psTitle,
+    psCode,
+    registration,
+  } = params;
 
   const transporter = nodemailer.createTransport({
     pool: true,
@@ -160,6 +201,7 @@ async function sendParticipantConfirmationEmails(params: {
         amountInr,
         baseFeeInr,
         gstInr,
+        upfrontFeeInr,
         psTitle,
         psCode,
         registration,
@@ -239,20 +281,21 @@ export async function POST(request: Request) {
     }
 
     const fee = getRegistrationFeeBreakdown();
-    const { baseFeeInr, gstInr, totalInr: amountInr, totalPaise } = fee;
+    const { baseFeeInr, gstInr, upfrontFeeInr, totalInr: amountInr, totalPaise } = fee;
 
-    // Strictly verify HMAC signature AND confirm actual Razorpay Order/Payment amount, currency & capture status
+    // Strictly verify HMAC signature AND confirm actual Razorpay Order/Payment amount, currency, leader binding & captured status
     const verification = await verifyAndConfirmRazorpayPayment({
       orderId: parsed.razorpay_order_id,
       paymentId: parsed.razorpay_payment_id,
       signature: parsed.razorpay_signature,
       expectedAmountPaise: totalPaise,
+      expectedLeaderEmailHash: hashLeaderEmail(parsed.registration.leader.email),
     });
 
     if (!verification.ok) {
       return NextResponse.json(
         { success: false, error: verification.error || 'Payment could not be verified.' },
-        { status: 400 }
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
@@ -286,33 +329,62 @@ export async function POST(request: Request) {
         registeredAt,
         createdAt: new Date(),
       });
+      if (persisted.ownershipMismatch) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'This Razorpay payment or order has already been claimed by another squad.',
+          },
+          { status: 409, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
       teamId = persisted.teamId;
       dbSaved = persisted.dbSaved;
       dbMessage = persisted.dbMessage;
       existingRecord = persisted.existingRecord;
     } catch (dbErr) {
       console.error('MongoDB Atlas insert error:', dbErr);
+      if (isMongoConfigured()) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Database persistence error while finalizing registration. Please contact support with your Payment ID.',
+          },
+          { status: 500, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
       teamId = generateCandidateTeamId();
       dbSaved = false;
       dbMessage = 'Failed to persist to MongoDB Atlas.';
     }
 
-    if (existingRecord && existingRecord.emailSent) {
-      return NextResponse.json({
-        success: true,
-        teamId: existingRecord.teamId,
-        paymentId: existingRecord.paymentId,
-        orderId: existingRecord.orderId,
-        paymentStatus: 'CONFIRMED' as const,
-        paymentMode: existingRecord.paymentMode,
-        amountInr: existingRecord.amountInr,
-        emailSent: existingRecord.emailSent,
-        emailStatusMessage: existingRecord.emailStatusMessage,
-        dbSaved: true,
-        dbMessage,
-        registeredAt: existingRecord.registeredAt,
-        registration: parsed.registration,
-      });
+    if (existingRecord) {
+      return NextResponse.json(
+        {
+          success: true,
+          teamId: existingRecord.teamId,
+          paymentId: existingRecord.paymentId,
+          orderId: existingRecord.orderId,
+          paymentStatus: 'CONFIRMED' as const,
+          paymentMode: existingRecord.paymentMode,
+          amountInr: existingRecord.amountInr,
+          emailSent: existingRecord.emailSent,
+          emailStatusMessage: existingRecord.emailStatusMessage,
+          dbSaved: true,
+          dbMessage,
+          registeredAt: existingRecord.registeredAt,
+          registration: {
+            teamName: existingRecord.teamName,
+            collegeName: existingRecord.collegeName,
+            problemStatementId: existingRecord.problemStatementId,
+            teamSize: existingRecord.teamSize,
+            leader: existingRecord.leader,
+            members: existingRecord.members,
+            consent: true,
+          },
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
     // 2. Dispatch personalized emails to ALL participants (leader + all squad members)
@@ -325,6 +397,7 @@ export async function POST(request: Request) {
         amountInr,
         baseFeeInr,
         gstInr,
+        upfrontFeeInr,
         psTitle,
         psCode,
         registration: parsed.registration,

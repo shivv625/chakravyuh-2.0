@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { verifyAndConfirmRazorpayPayment } from '@/lib/razorpay';
-import { getRegistrationFeeBreakdown } from '@/lib/registration';
+import { hashLeaderEmail, verifyAndConfirmRazorpayPayment } from '@/lib/razorpay';
+import { getRegistrationFeeBreakdown, isValidEmail } from '@/lib/registration';
 import {
   checkRateLimit,
   getClientIp,
@@ -37,6 +37,9 @@ export async function POST(request: Request) {
       typeof body.razorpay_payment_id === 'string' ? body.razorpay_payment_id.trim() : '';
     const razorpay_signature =
       typeof body.razorpay_signature === 'string' ? body.razorpay_signature.trim() : '';
+    const rawLeaderEmail = typeof body.leaderEmail === 'string' ? body.leaderEmail.trim() : '';
+    const expectedLeaderEmailHash =
+      rawLeaderEmail && isValidEmail(rawLeaderEmail) ? hashLeaderEmail(rawLeaderEmail) : undefined;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return NextResponse.json(
@@ -62,6 +65,7 @@ export async function POST(request: Request) {
       paymentId: razorpay_payment_id,
       signature: razorpay_signature,
       expectedAmountPaise: fee.totalPaise,
+      expectedLeaderEmailHash,
     });
 
     if (!result.ok) {
@@ -71,17 +75,22 @@ export async function POST(request: Request) {
           verified: false,
           error: result.error || 'Signature mismatch. Payment could not be verified.',
         },
-        { status: 400 }
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      verified: true,
-      razorpay_order_id,
-      razorpay_payment_id,
-      message: 'Payment signature verified successfully.',
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        verified: true,
+        razorpay_order_id,
+        razorpay_payment_id,
+        amount: fee.totalPaise,
+        amountInr: fee.totalInr,
+        message: 'Payment signature verified successfully.',
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     console.error('Razorpay verify-payment error:', error);
     return NextResponse.json(

@@ -185,7 +185,10 @@ export default function AdminDashboardPage() {
     ];
 
     const escapeCsv = (val: unknown) => {
-      const str = String(val ?? '');
+      let str = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
       return `"${str.replace(/"/g, '""')}"`;
     };
 
