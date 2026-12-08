@@ -53,6 +53,9 @@ export default function PortalPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [coordinatorsModalOpen, setCoordinatorsModalOpen] = useState(false);
   const [confirmedTeam, setConfirmedTeam] = useState<ConfirmedRegistration | null>(null);
+  const [initialProblemStatementId, setInitialProblemStatementId] = useState<string | undefined>(
+    undefined
+  );
   const [introActive, setIntroActive] = useState(true);
   const {
     audioRef,
@@ -79,8 +82,9 @@ export default function PortalPage() {
     setModalOpen(true);
   }, []);
 
-  const handleOpenRegistration = () => {
+  const handleOpenRegistration = (psId?: string) => {
     setConfirmedTeam(null);
+    setInitialProblemStatementId(typeof psId === 'string' ? psId : undefined);
     setModalOpen(true);
   };
 
@@ -138,6 +142,7 @@ export default function PortalPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         confirmedData={confirmedTeam}
+        initialProblemStatementId={initialProblemStatementId}
       />
     </div>
   );

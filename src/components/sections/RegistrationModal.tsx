@@ -33,6 +33,7 @@ interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
   confirmedData?: ConfirmedRegistration | null;
+  initialProblemStatementId?: string;
 }
 
 const createEmptyMember = (): MemberInput => ({
@@ -46,6 +47,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   isOpen,
   onClose,
   confirmedData,
+  initialProblemStatementId,
 }) => {
   const router = useRouter();
   const [step, setStep] = useState<number>(1);
@@ -79,7 +81,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     consent: false,
   });
 
-  // Jump automatically to Step 6 confirmation view if returning from payment, or Step 1 on fresh open
+  // Jump automatically to Step 6 confirmation view if returning from payment, or apply locked PS on open
   useEffect(() => {
     if (!isOpen) {
       setIsRedirecting(false);
@@ -97,10 +99,21 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       } catch {
         // Ignore if unavailable
       }
-    } else if (step === 6) {
-      setStep(1);
+    } else {
+      if (
+        initialProblemStatementId &&
+        SITE_CONFIG.PROBLEM_STATEMENTS.some((ps) => ps.id === initialProblemStatementId)
+      ) {
+        setForm((prev) => ({
+          ...prev,
+          problemStatementId: initialProblemStatementId,
+        }));
+        setStep(1);
+      } else {
+        setStep((prev) => (prev === 6 ? 1 : prev));
+      }
     }
-  }, [isOpen, confirmedData, step]);
+  }, [isOpen, confirmedData, initialProblemStatementId]);
 
   // Synchronize additional member slots (teamSize - 1) whenever teamSize changes
   const handleTeamSizeChange = (size: 3 | 4 | 5) => {

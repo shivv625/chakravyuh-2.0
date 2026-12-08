@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { SITE_CONFIG } from '@/content/site';
 import {
   BookOpen,
+  Clock,
   Users,
   ShieldCheck,
   Wrench,
@@ -14,6 +15,7 @@ import {
 
 export const GuidelinesSection: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [rulebookNotice, setRulebookNotice] = useState(false);
 
   const toggleFaq = (index: number) => {
     setOpenFaq(openFaq === index ? null : index);
@@ -44,15 +46,26 @@ export const GuidelinesSection: React.FC = () => {
               Every warrior enters Kurukshetra under the same sacred code—fair play, original engineering, and live working demos.
             </p>
           </div>
-          <a
-            href={SITE_CONFIG.DOCUMENTS.RULEBOOK_PDF_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-dark-chocolate text-gold-highlight border border-gold-rich ribbon-pill font-label text-label-sm uppercase tracking-widest hover:bg-bronze-brown hover:text-cream-parchment transition-colors shrink-0 shadow-sm font-bold"
-          >
-            <BookOpen className="w-4 h-4 text-gold-highlight" />
-            <span>Download Full Rulebook</span>
-          </a>
+          <div className="flex flex-col items-start md:items-end gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setRulebookNotice(true)}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-dark-chocolate text-gold-highlight border border-gold-rich ribbon-pill font-label text-label-sm uppercase tracking-widest hover:bg-bronze-brown hover:text-cream-parchment transition-colors shrink-0 shadow-sm font-bold cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4 text-gold-highlight" />
+              <span>Download Full Rulebook</span>
+            </button>
+            {rulebookNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-amber-50 border border-gold-rich text-dark-chocolate font-body text-xs sm:text-sm font-semibold shadow-xs"
+              >
+                <Clock className="w-4 h-4 text-saffron shrink-0" />
+                <span>Rulebook will be updated soon.</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Asymmetric 7+5 Tactical Rulebook Layout */}

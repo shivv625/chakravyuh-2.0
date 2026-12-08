@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 interface ProblemStatementsSectionProps {
-  onRegisterClick?: () => void;
+  onRegisterClick?: (problemStatementId?: string) => void;
 }
 
 export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> = ({
@@ -407,7 +407,7 @@ export const ProblemStatementsSection: React.FC<ProblemStatementsSectionProps> =
                     {/* Right: Royal "Lock This PS" Button */}
                     <button
                       type="button"
-                      onClick={onRegisterClick}
+                      onClick={() => onRegisterClick?.(currentPS.id)}
                       className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 sm:py-2 bg-dark-chocolate text-gold-highlight border-2 border-gold-rich/80 rounded-lg font-headline text-xs sm:text-sm uppercase tracking-wider font-extrabold hover:bg-bronze-brown hover:border-gold-highlight hover:text-cream-parchment hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0 group/lock cursor-pointer"
                     >
                       <span>Lock This PS</span>
