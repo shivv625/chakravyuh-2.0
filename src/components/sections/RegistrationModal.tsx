@@ -1091,14 +1091,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 >
                   Instagram
                 </a>
-                <a
-                  href={SITE_CONFIG.COMMUNITIES.LINKEDIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-md bg-[#0A66C2] text-white text-xs font-bold hover:brightness-105 transition-all"
-                >
-                  LinkedIn (Chakravyuh Hackathon)
-                </a>
               </div>
             </div>
 

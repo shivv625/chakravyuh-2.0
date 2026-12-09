@@ -48,7 +48,6 @@ export function buildParticipantConfirmationEmail(params: {
 
   const brochureUrl = SITE_CONFIG.DOCUMENTS.BROCHURE_URL;
   const instagramUrl = SITE_CONFIG.COMMUNITIES.INSTAGRAM_URL;
-  const linkedinUrl = SITE_CONFIG.COMMUNITIES.LINKEDIN_URL;
   const whatsappUrl = SITE_CONFIG.COMMUNITIES.WHATSAPP_JOIN_LINK;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://chakravyuh.gita.edu.in';
 
@@ -135,7 +134,6 @@ export function buildParticipantConfirmationEmail(params: {
     `--- STAY CONNECTED (OFFICIAL SOCIAL HANDLES) ---`,
     `WhatsApp Community : ${whatsappUrl}`,
     `Instagram          : ${instagramUrl}`,
-    `LinkedIn           : ${linkedinUrl} (Chakravyuh Hackathon)`,
     `Official Website   : ${siteUrl}`,
     `Support Email      : hack@chakravyuh.space`,
     ``,
@@ -264,9 +262,6 @@ export function buildParticipantConfirmationEmail(params: {
                 </a>
                 <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:3px 5px;padding:7px 14px;background:#E1306C;color:#FFFFFF;font-size:12px;font-weight:800;text-decoration:none;border-radius:6px;">
                   Instagram (@chakravyuh_hackathon)
-                </a>
-                <a href="${linkedinUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:3px 5px;padding:7px 14px;background:#0A66C2;color:#FFFFFF;font-size:12px;font-weight:800;text-decoration:none;border-radius:6px;">
-                  LinkedIn (Chakravyuh Hackathon)
                 </a>
               </p>
             </td>
