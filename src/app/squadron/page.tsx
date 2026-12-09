@@ -179,7 +179,7 @@ export default function AdminDashboardPage() {
       'Leader Name',
       'Leader Phone',
       'Leader Email',
-      'Leader Roll No',
+      'Leader Roll No. / Registration No',
       'Leader GitHub',
       'Members Roster',
     ];
@@ -194,7 +194,10 @@ export default function AdminDashboardPage() {
 
     const rows = filteredRegistrations.map((r) => {
       const memberList = (r.members || [])
-        .map((m, i) => `M${i + 2}: ${m.name} (${m.rollNo}, ${m.phone}, ${m.email})`)
+        .map(
+          (m, i) =>
+            `M${i + 2}: ${m.name} (${m.collegeName || r.collegeName}, Roll/Reg: ${m.rollNo}, ${m.phone}, ${m.email})`
+        )
         .join(' | ');
       return [
         r.teamId,
@@ -632,7 +635,7 @@ export default function AdminDashboardPage() {
                 Team Leader
               </span>
               <p className="font-bold text-dark-chocolate">
-                {selectedTeam.leader.name} · Roll: {selectedTeam.leader.rollNo}
+                {selectedTeam.leader.name} · Roll / Reg. No.: {selectedTeam.leader.rollNo}
               </p>
               <p className="text-xs text-navy-ink">
                 Phone: {selectedTeam.leader.phone} · Email: {selectedTeam.leader.email}
@@ -655,13 +658,18 @@ export default function AdminDashboardPage() {
               </span>
               <div className="divide-y divide-gold-rich/25">
                 {selectedTeam.members.map((m, idx) => (
-                  <div key={idx} className="py-2 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:justify-between gap-1 text-xs sm:text-sm">
-                    <div>
-                      <strong className="text-dark-chocolate">Member {idx + 2}: {m.name}</strong>{' '}
-                      <span className="text-bronze-brown">(Roll: {m.rollNo})</span>
+                  <div key={idx} className="py-2 first:pt-0 last:pb-0 flex flex-col gap-0.5 text-xs sm:text-sm">
+                    <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <div>
+                        <strong className="text-dark-chocolate">Member {idx + 2}: {m.name}</strong>{' '}
+                        <span className="text-bronze-brown">(Roll / Reg. No.: {m.rollNo})</span>
+                      </div>
+                      <div className="text-navy-ink/85 text-xs">
+                        {m.phone} · {m.email}
+                      </div>
                     </div>
-                    <div className="text-navy-ink/85 text-xs">
-                      {m.phone} · {m.email}
+                    <div className="text-xs text-navy-ink/75">
+                      College: {m.collegeName || selectedTeam.collegeName}
                     </div>
                   </div>
                 ))}

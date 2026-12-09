@@ -7,6 +7,7 @@ export interface ParticipantRecipient {
   role: string;
   rollNo: string;
   phone: string;
+  collegeName?: string;
 }
 
 function escapeHtml(value: string): string {
@@ -68,6 +69,7 @@ export function buildParticipantConfirmationEmail(params: {
       role: 'Team Leader',
       rollNo: registration.leader.rollNo,
       phone: registration.leader.phone,
+      collegeName: registration.collegeName,
     },
     ...registration.members.map((m, idx) => ({
       name: m.name,
@@ -75,6 +77,7 @@ export function buildParticipantConfirmationEmail(params: {
       role: `Member ${idx + 2}`,
       rollNo: m.rollNo,
       phone: m.phone,
+      collegeName: m.collegeName || registration.collegeName,
     })),
   ];
 
@@ -89,6 +92,7 @@ export function buildParticipantConfirmationEmail(params: {
       <tr style="${rowBg}">
         <td style="padding:9px 12px;border-bottom:1px solid #ead5ac;color:#6B3A1E;font-weight:700;">${escapeHtml(member.role)}</td>
         <td style="padding:9px 12px;border-bottom:1px solid #ead5ac;color:#1B2A41;"><strong>${escapeHtml(member.name)}</strong>${isCurrentRecipient ? ' <span style="color:#B8521A;font-size:11px;">(You)</span>' : ''}</td>
+        <td style="padding:9px 12px;border-bottom:1px solid #ead5ac;color:#1B2A41;">${escapeHtml(member.collegeName || registration.collegeName)}</td>
         <td style="padding:9px 12px;border-bottom:1px solid #ead5ac;color:#1B2A41;">${escapeHtml(member.rollNo)}</td>
         <td style="padding:9px 12px;border-bottom:1px solid #ead5ac;color:#1B2A41;">${escapeHtml(member.phone)}</td>
         <td style="padding:9px 12px;border-bottom:1px solid #ead5ac;color:#1B2A41;">${escapeHtml(member.email)}</td>
@@ -233,7 +237,8 @@ export function buildParticipantConfirmationEmail(params: {
             <tr style="background:#F6E5C3;text-align:left;color:#3A1D0E;">
               <th style="padding:9px 12px;">Role</th>
               <th style="padding:9px 12px;">Name</th>
-              <th style="padding:9px 12px;">Roll No.</th>
+              <th style="padding:9px 12px;">College</th>
+              <th style="padding:9px 12px;">Roll / Reg. No.</th>
               <th style="padding:9px 12px;">Phone</th>
               <th style="padding:9px 12px;">Email</th>
             </tr>

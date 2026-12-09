@@ -31,7 +31,7 @@ export const RibbonBannerSection: React.FC = () => {
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-[#240F05]/70" aria-hidden="true" />
               <span className="font-headline font-extrabold tracking-[0.16em] text-[11px] sm:text-xs bg-[#240F05] text-[#F7C96E] border border-[#F2B84B]/60 px-3 py-0.5 rounded-full shadow-sm">
-                REGISTRATIONS ARE LIVE SOON
+                REGISTRATIONS ARE LIVE
               </span>
               <Shield className="w-4 h-4 text-[#240F05]" />
               <span className="font-headline tracking-[0.15em] text-xs sm:text-sm font-extrabold text-[#240F05]">
@@ -57,7 +57,7 @@ export const RibbonBannerSection: React.FC = () => {
           >
             <span className="inline-flex items-center gap-4 sm:gap-5 uppercase">
               <span className="font-headline font-extrabold tracking-[0.16em] text-[11px] sm:text-xs bg-gradient-to-r from-[#E8761E] to-[#F2B84B] text-[#1A0B04] border border-[#FFF3D1]/50 px-3 py-0.5 rounded-full shadow-sm">
-                REGISTRATIONS ARE LIVE SOON
+                REGISTRATIONS ARE LIVE
               </span>
               <Flame className="w-4 h-4 text-[#F2B84B]" />
               <span className="font-display text-sm sm:text-base tracking-[0.18em] font-black text-[#F2B84B] drop-shadow">

@@ -776,6 +776,7 @@
 }.org-gallery-root .modal-eyebrow {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 11px;

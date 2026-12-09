@@ -29,6 +29,7 @@ export interface MemberInput {
   phone: string;
   email: string;
   rollNo: string;
+  collegeName: string;
 }
 
 export interface RegistrationPayload {
@@ -59,6 +60,7 @@ export const memberSchema = z.object({
   phone: z.string().trim().regex(PHONE_REGEX, 'Enter valid input'),
   email: z.string().trim().max(160, 'Input too long').regex(EMAIL_REGEX, 'Enter valid input'),
   rollNo: z.string().trim().min(2, 'Enter valid input').max(40, 'Input too long'),
+  collegeName: z.string().trim().min(2, 'Enter valid input').max(180, 'Input too long'),
 });
 
 export const leaderSchema = z.object({

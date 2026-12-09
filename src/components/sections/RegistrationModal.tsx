@@ -42,6 +42,7 @@ const createEmptyMember = (): MemberInput => ({
   phone: '',
   email: '',
   rollNo: '',
+  collegeName: '',
 });
 
 export const RegistrationModal: React.FC<RegistrationModalProps> = ({
@@ -194,10 +195,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         if (!isValidPhone(m.phone)) newErrors[`members.${idx}.phone`] = 'Enter valid input';
         if (!isValidEmail(m.email)) newErrors[`members.${idx}.email`] = 'Enter valid input';
         if (m.rollNo.trim().length < 2) newErrors[`members.${idx}.rollNo`] = 'Enter valid input';
+        if ((m.collegeName || '').trim().length < 2)
+          newErrors[`members.${idx}.collegeName`] = 'Enter valid input';
         newTouched[`members.${idx}.name`] = true;
         newTouched[`members.${idx}.phone`] = true;
         newTouched[`members.${idx}.email`] = true;
         newTouched[`members.${idx}.rollNo`] = true;
+        newTouched[`members.${idx}.collegeName`] = true;
       });
     }
 
@@ -351,7 +355,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                College Name *
+                Leader / Team College Name *
               </span>
               <input
                 type="text"
@@ -496,7 +500,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-sm uppercase text-bronze-brown font-bold">
-                  Leader Roll No. *
+                  Leader Roll No. / Registration No. *
                 </span>
                 <input
                   type="text"
@@ -574,6 +578,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 const phoneKey = `members.${idx}.phone`;
                 const emailKey = `members.${idx}.email`;
                 const rollKey = `members.${idx}.rollNo`;
+                const collegeKey = `members.${idx}.collegeName`;
 
                 return (
                   <div
@@ -656,7 +661,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
                       <label className="flex flex-col gap-1">
                         <span className="font-label text-xs uppercase text-bronze-brown font-bold">
-                          Roll No. *
+                          Roll No. / Registration No. *
                         </span>
                         <input
                           type="text"
@@ -673,6 +678,27 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                           className={inputClass(rollKey)}
                         />
                         {renderFieldError(rollKey)}
+                      </label>
+
+                      <label className="flex flex-col gap-1 sm:col-span-2">
+                        <span className="font-label text-xs uppercase text-bronze-brown font-bold">
+                          College Name *
+                        </span>
+                        <input
+                          type="text"
+                          value={member.collegeName}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const next = [...form.members];
+                            next[idx] = { ...next[idx], collegeName: val };
+                            setForm({ ...form, members: next });
+                            if (touched[collegeKey]) handleFieldBlur(collegeKey, val);
+                          }}
+                          onBlur={(e) => handleFieldBlur(collegeKey, e.target.value)}
+                          placeholder="e.g. GITA Autonomous College, Bhubaneswar"
+                          className={inputClass(collegeKey)}
+                        />
+                        {renderFieldError(collegeKey)}
                       </label>
                     </div>
                   </div>
@@ -736,8 +762,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               </span>
               <p className="font-bold text-dark-chocolate">{form.leader.name}</p>
               <p className="text-navy-ink">
-                Phone: {form.leader.phone} · Roll No: {form.leader.rollNo}
+                Phone: {form.leader.phone} · Roll No. / Registration No.: {form.leader.rollNo}
               </p>
+              <p className="text-navy-ink break-words">College: {form.collegeName}</p>
               <p className="text-navy-ink break-all">Email: {form.leader.email}</p>
               <p className="text-navy-ink break-all">GitHub: {form.leader.github}</p>
             </div>
@@ -750,16 +777,21 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               {form.members.map((m, idx) => (
                 <div
                   key={idx}
-                  className="border-t border-gold-rich/25 pt-2 first:border-t-0 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 min-w-0"
+                  className="border-t border-gold-rich/25 pt-2 first:border-t-0 first:pt-0 flex flex-col gap-0.5 min-w-0"
                 >
-                  <div>
-                    <strong className="text-dark-chocolate">
-                      Member {idx + 2}: {m.name}
-                    </strong>{' '}
-                    <span className="text-bronze-brown">(Roll: {m.rollNo})</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 min-w-0">
+                    <div>
+                      <strong className="text-dark-chocolate">
+                        Member {idx + 2}: {m.name}
+                      </strong>{' '}
+                      <span className="text-bronze-brown">(Roll No. / Reg. No.: {m.rollNo})</span>
+                    </div>
+                    <div className="text-navy-ink/85 text-xs break-all">
+                      {m.phone} · {m.email}
+                    </div>
                   </div>
-                  <div className="text-navy-ink/85 text-xs break-all">
-                    {m.phone} · {m.email}
+                  <div className="text-navy-ink/80 text-xs break-words">
+                    College: {m.collegeName}
                   </div>
                 </div>
               ))}
@@ -1006,7 +1038,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   Leader
                 </span>
                 <span className="text-navy-ink break-all">
-                  <strong>{confirmedData.registration.leader.name}</strong> · Roll: {confirmedData.registration.leader.rollNo} · {confirmedData.registration.leader.phone} · {confirmedData.registration.leader.email}
+                  <strong>{confirmedData.registration.leader.name}</strong> · Roll No. / Reg. No.: {confirmedData.registration.leader.rollNo} · {confirmedData.registration.collegeName} · {confirmedData.registration.leader.phone} · {confirmedData.registration.leader.email}
                 </span>
               </div>
               <ul className="space-y-1.5 text-xs text-navy-ink/90">
@@ -1014,7 +1046,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   <li key={i} className="flex items-start gap-2 px-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-peacock-green shrink-0 mt-0.5" />
                     <span className="break-all">
-                      <strong>{m.name}</strong> · Roll: {m.rollNo} · {m.phone} · {m.email}
+                      <strong>{m.name}</strong> · Roll No. / Reg. No.: {m.rollNo} · {m.collegeName || confirmedData.registration.collegeName} · {m.phone} · {m.email}
                     </span>
                   </li>
                 ))}
