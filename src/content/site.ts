@@ -142,6 +142,8 @@ export const SITE_CONFIG = {
     DISCORD_JOIN_LINK: "TODO_DISCORD_SERVER_INVITE_URL",
     INSTAGRAM_HANDLE: "chakravyuh_hackathon",
     INSTAGRAM_URL: "https://www.instagram.com/chakravyuh_hackathon/",
+    LINKEDIN_HANDLE: "chakravyuh hackathon",
+    LINKEDIN_URL: "https://www.linkedin.com/company/ai-club-gita/",
     GITHUB_ORG_URL: "https://github.com/gita-chakravyuh",
   },
 

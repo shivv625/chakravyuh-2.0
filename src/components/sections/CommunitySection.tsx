@@ -6,7 +6,7 @@ import { SITE_CONFIG } from '@/content/site';
 import { ArrowUpRight } from 'lucide-react';
 
 interface ChannelConfig {
-  id: 'instagram' | 'whatsapp';
+  id: 'instagram' | 'linkedin' | 'whatsapp';
   platform: string;
   name: string;
   qrImage: string;
@@ -51,6 +51,25 @@ export const CommunitySection: React.FC = () => {
           />
           <circle cx="16" cy="16" r="4.2" fill="none" stroke="#FFFFFF" strokeWidth="2.2" />
           <circle cx="21.5" cy="10.5" r="1.3" fill="#FFFFFF" />
+        </svg>
+      ),
+    },
+    {
+      id: 'linkedin',
+      platform: 'LinkedIn',
+      name: 'chakravyuh hackathon',
+      qrImage: '/assets/qr_linkedin.png',
+      alt: 'QR Code for Chakravyuh Hackathon LinkedIn Page',
+      url: SITE_CONFIG.COMMUNITIES.LINKEDIN_URL,
+      actionLabel: 'Open LinkedIn',
+      gradientHover: 'from-[#0A66C2]/15 via-[#0077B5]/15 to-[#004182]/15',
+      brandIcon: (
+        <svg className="w-7 h-7" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="#0A66C2" />
+          <path
+            fill="#FFFFFF"
+            d="M9.5 13h3.5v11H9.5V13zm1.75-5.2a2 2 0 110 4 2 2 0 010-4zM15.5 13h3.3v1.6h.1c.5-.9 1.7-1.8 3.4-1.8 3.6 0 4.2 2.4 4.2 5.5v5.7h-3.5v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2h-3.5V13z"
+          />
         </svg>
       ),
     },
@@ -106,9 +125,9 @@ export const CommunitySection: React.FC = () => {
           </p>
         </div>
 
-        {/* 2 Standout, Seamless Kurukshetra-Themed Cards */}
+        {/* 3 Standout, Seamless Kurukshetra-Themed Cards */}
         {/* Contains ONLY: Logo + User ID, QR Code, and Redirect Button */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch max-w-3xl mx-auto w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch max-w-5xl mx-auto w-full">
           {CHANNELS.map((channel) => (
             <article
               key={channel.id}

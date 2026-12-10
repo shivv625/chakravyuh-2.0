@@ -110,6 +110,15 @@ export const ContactSection: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
+                href={SITE_CONFIG.COMMUNITIES.LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bronze-brown/60 border border-gold-rich/50 text-xs font-semibold text-gold-highlight hover:bg-bronze-brown transition-colors"
+              >
+                <span>LinkedIn: {SITE_CONFIG.COMMUNITIES.LINKEDIN_HANDLE}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
                 href={SITE_CONFIG.COMMUNITIES.INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
