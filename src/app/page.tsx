@@ -12,6 +12,7 @@ import { GlimpseSection } from '@/components/sections/GlimpseSection';
 import { GuidelinesSection } from '@/components/sections/GuidelinesSection';
 import { OrganizedBySection } from '@/components/sections/OrganizedBySection';
 import { CoordinatorsModal } from '@/components/sections/CoordinatorsModal';
+import { PatronageModal } from '@/components/sections/PatronageModal';
 import { CommunitySection } from '@/components/sections/CommunitySection';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { RegistrationModal } from '@/components/sections/RegistrationModal';
@@ -52,6 +53,7 @@ function PortalReturnWatcher({
 export default function PortalPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [coordinatorsModalOpen, setCoordinatorsModalOpen] = useState(false);
+  const [patronageModalOpen, setPatronageModalOpen] = useState(false);
   const [confirmedTeam, setConfirmedTeam] = useState<ConfirmedRegistration | null>(null);
   const [initialProblemStatementId, setInitialProblemStatementId] = useState<string | undefined>(
     undefined
@@ -115,6 +117,7 @@ export default function PortalPage() {
       <Navbar
         onRegisterClick={handleOpenRegistration}
         onCoordinatorsClick={() => setCoordinatorsModalOpen(true)}
+        onPatronageClick={() => setPatronageModalOpen(true)}
       />
 
       {/* 4. Main Section Sequence — GlimpseSection is placed above Guidelines/FAQs, ending at ContactSection */}
@@ -135,6 +138,12 @@ export default function PortalPage() {
       <CoordinatorsModal
         isOpen={coordinatorsModalOpen}
         onClose={() => setCoordinatorsModalOpen(false)}
+      />
+
+      {/* 5b. Patronage Showcase Overlay (Opened on navbar click) */}
+      <PatronageModal
+        isOpen={patronageModalOpen}
+        onClose={() => setPatronageModalOpen(false)}
       />
 
       {/* 6. Registration Modal Overlay (Opened on Register buttons or on payment return) */}

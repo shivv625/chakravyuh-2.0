@@ -10,9 +10,14 @@ import { Menu, X, ArrowUpRight } from 'lucide-react';
 interface NavbarProps {
   onRegisterClick?: () => void;
   onCoordinatorsClick?: () => void;
+  onPatronageClick?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsClick }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onRegisterClick,
+  onCoordinatorsClick,
+  onPatronageClick,
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -23,6 +28,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
     { label: 'Timeline', href: '#timeline' },
     { label: 'Guidelines', href: '#guidelines' },
     { label: 'Organizers', href: '#coordinators' },
+    { label: 'Patronage', href: '#patronage' },
     { label: 'Contact', href: '#contact' },
   ];
 
@@ -78,6 +84,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
       }
       return;
     }
+    if (href === '#patronage') {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      if (onPatronageClick) {
+        onPatronageClick();
+      }
+      return;
+    }
     if (href.startsWith('#')) {
       e.preventDefault();
       const targetId = href.replace('#', '');
@@ -127,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRegisterClick, onCoordinatorsC
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center justify-center gap-6 xl:gap-8" aria-label="Primary">
+          <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-7" aria-label="Primary">
             {navLinks.map((link) => {
               const sectionId = link.href.replace('#', '');
               const isActive = activeSection === sectionId;
