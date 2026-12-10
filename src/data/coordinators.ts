@@ -119,33 +119,6 @@ export const COORDINATORS: Coordinator[] = [
   {
     "id": 4,
     "serial": "C20 / 004",
-    "name": "OMM PRAKASH SAHU",
-    "role": "GENERAL SECRETARY",
-    "division": "ADMINISTRATION & COORDINATION",
-    "bio": "Directing cross-team communication, official documentation, and campus administrative clearances.",
-    "photoUrl": "/organizers/photos/04.webp",
-    "photoPos": "48% 28%",
-    "photoScale": 1.35,
-    "socials": {
-      "linkedin": "https://www.linkedin.com/in/omm-prakash-sahu/",
-      "instagram": "https://instagram.com/ommprakashsahu1234",
-      "portfolio": "https://ommprakashsahu.vercel.app/"
-    },
-    "avatar": {
-      "gender": "m",
-      "skin": "#cf9974",
-      "hair": "#1b1817",
-      "hairStyle": "volumeTop",
-      "beard": "boxed",
-      "glasses": false,
-      "attire": "tee",
-      "shirtColor": "#1f2124",
-      "bgType": "campus"
-    }
-  },
-  {
-    "id": 5,
-    "serial": "C20 / 005",
     "name": "SIBSANKAR SAMAL",
     "role": "TECH HEAD",
     "division": "TECH & SYSTEMS",
@@ -171,8 +144,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 6,
-    "serial": "C20 / 006",
+    "id": 5,
+    "serial": "C20 / 005",
     "name": "BASISTH MISHRA",
     "role": "TECH HEAD",
     "division": "TECH & SYSTEMS",
@@ -198,8 +171,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 7,
-    "serial": "C20 / 007",
+    "id": 6,
+    "serial": "C20 / 006",
     "name": "TAPASWANI DAS",
     "role": "ALLIANCE LEAD",
     "division": "PARTNERSHIPS & ALLIANCES",
@@ -224,8 +197,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 8,
-    "serial": "C20 / 008",
+    "id": 7,
+    "serial": "C20 / 007",
     "name": "SAMBIT PRADHAN",
     "role": "DESIGN LEAD",
     "division": "DESIGN & VISUALS",
@@ -251,8 +224,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 9,
-    "serial": "C20 / 009",
+    "id": 8,
+    "serial": "C20 / 008",
     "name": "AYUSH YADAV",
     "role": "DESIGN LEAD",
     "division": "DESIGN & VISUALS",
@@ -278,8 +251,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 10,
-    "serial": "C20 / 010",
+    "id": 9,
+    "serial": "C20 / 009",
     "name": "BISWAJIT KUANAR",
     "role": "CREATIVE HEAD",
     "division": "CREATIVE DIRECTION",
@@ -305,8 +278,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 11,
-    "serial": "C20 / 011",
+    "id": 10,
+    "serial": "C20 / 010",
     "name": "DEBASISH SAHOO",
     "role": "CREATIVE HEAD",
     "division": "CREATIVE DIRECTION",
@@ -332,8 +305,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 12,
-    "serial": "C20 / 012",
+    "id": 11,
+    "serial": "C20 / 011",
     "name": "BANDHAN KUMAR SAHOO",
     "role": "CREATIVE GRAPHIC DESIGNER",
     "division": "GRAPHIC & DESIGN",
@@ -359,8 +332,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 13,
-    "serial": "C20 / 013",
+    "id": 12,
+    "serial": "C20 / 012",
     "name": "SWETASNEHA PARIDA",
     "role": "PR LEAD",
     "division": "PUBLIC RELATIONS",
@@ -385,8 +358,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 14,
-    "serial": "C20 / 014",
+    "id": 13,
+    "serial": "C20 / 013",
     "name": "RAGHUNANDAN SUBUDHI",
     "role": "OPERATIONS HEAD",
     "division": "OPERATIONS & LOGISTICS",
@@ -412,8 +385,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 15,
-    "serial": "C20 / 015",
+    "id": 14,
+    "serial": "C20 / 014",
     "name": "ARPITA KUMARI DASH",
     "role": "PR LEAD",
     "division": "PUBLIC RELATIONS",
@@ -438,8 +411,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 16,
-    "serial": "C20 / 016",
+    "id": 15,
+    "serial": "C20 / 015",
     "name": "MAHIMA DAS",
     "role": "OPERATIONS HEAD",
     "division": "OPERATIONS & LOGISTICS",
@@ -464,8 +437,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 17,
-    "serial": "C20 / 017",
+    "id": 16,
+    "serial": "C20 / 016",
     "name": "SUBHRA SARITA RATH",
     "role": "EXECUTIVE LEAD",
     "division": "EXECUTIVE MANAGEMENT",
@@ -490,8 +463,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 18,
-    "serial": "C20 / 018",
+    "id": 17,
+    "serial": "C20 / 017",
     "name": "BATAKRUSHNA DAS",
     "role": "MANAGING HEAD",
     "division": "MANAGEMENT & STRATEGY",
@@ -517,8 +490,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 19,
-    "serial": "C20 / 019",
+    "id": 18,
+    "serial": "C20 / 018",
     "name": "CM SUSHREE ADYASHA",
     "role": "EXECUTIVE LEAD",
     "division": "EXECUTIVE MANAGEMENT",
@@ -543,8 +516,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 20,
-    "serial": "C20 / 020",
+    "id": 19,
+    "serial": "C20 / 019",
     "name": "ASTIK AVIYAN MISHRA",
     "role": "OUTREACH LEAD",
     "division": "OUTREACH & ENGAGEMENT",
@@ -570,8 +543,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 21,
-    "serial": "C20 / 021",
+    "id": 20,
+    "serial": "C20 / 020",
     "name": "RUPALI ROOPDARSHINEE",
     "role": "EXECUTIVE LEAD",
     "division": "EXECUTIVE MANAGEMENT",
@@ -596,8 +569,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 22,
-    "serial": "C20 / 022",
+    "id": 21,
+    "serial": "C20 / 021",
     "name": "JYOTIRADITYA SAHU",
     "role": "OUTREACH LEAD",
     "division": "OUTREACH & ENGAGEMENT",
@@ -623,8 +596,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 23,
-    "serial": "C20 / 023",
+    "id": 22,
+    "serial": "C20 / 022",
     "name": "SWATI SUCHARITA",
     "role": "MASTER OF CEREMONIES",
     "division": "CEREMONIAL AFFAIRS",
@@ -650,8 +623,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 24,
-    "serial": "C20 / 024",
+    "id": 23,
+    "serial": "C20 / 023",
     "name": "BINAY NAYAK",
     "role": "OUTREACH LEAD",
     "division": "OUTREACH & ENGAGEMENT",
@@ -677,8 +650,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 25,
-    "serial": "C20 / 025",
+    "id": 24,
+    "serial": "C20 / 024",
     "name": "SUBHALAXMI NAYAK",
     "role": "CULTURAL LEAD",
     "division": "CULTURAL AFFAIRS",
@@ -704,8 +677,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 26,
-    "serial": "C20 / 026",
+    "id": 25,
+    "serial": "C20 / 025",
     "name": "HARI OM KUMAR SAH",
     "role": "DIGITAL MEDIA LEAD",
     "division": "DIGITAL & MEDIA",
@@ -731,8 +704,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 27,
-    "serial": "C20 / 027",
+    "id": 26,
+    "serial": "C20 / 026",
     "name": "BHAGYASHREE BISWAL",
     "role": "CULTURAL LEAD",
     "division": "CULTURAL AFFAIRS",
@@ -757,8 +730,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 28,
-    "serial": "C20 / 028",
+    "id": 27,
+    "serial": "C20 / 027",
     "name": "TAPAS RANJAN BEHERA",
     "role": "EVENT COORDINATOR",
     "division": "EVENT & LOGISTICS",
@@ -784,8 +757,8 @@ export const COORDINATORS: Coordinator[] = [
     }
   },
   {
-    "id": 29,
-    "serial": "C20 / 029",
+    "id": 28,
+    "serial": "C20 / 028",
     "name": "TANISHK KUMARI",
     "role": "PROGRAM LEAD",
     "division": "PROGRAM MANAGEMENT",

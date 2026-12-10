@@ -739,12 +739,12 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
             <div className="footer-caption">
               <span className="footer-caption__title">THE WARRIORS OF THE MISSION</span>
               <span className="footer-caption__range">
-                ROW 01: ID 01–16 &nbsp;&bull;&nbsp; ROW 02: ID 17–29
+                ROW 01: ID 01–{padTwo(rowOneItems.length)} &nbsp;&bull;&nbsp; ROW 02: ID {padTwo(ROW_SIZE + 1)}–{padTwo(COORDINATORS.length)}
               </span>
             </div>
 
             <div className="exhibition-status" aria-label="Gallery Summary">
-              <span className="status-pill">29 ORGANIZERS</span>
+              <span className="status-pill">{COORDINATORS.length} ORGANIZERS</span>
               <span className="status-hint">DRAG, SCROLL, OR USE ARROWS PER ROW</span>
             </div>
           </footer>
