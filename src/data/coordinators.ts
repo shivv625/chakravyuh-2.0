@@ -209,7 +209,7 @@ export const COORDINATORS: Coordinator[] = [
     "socials": {
       "linkedin": "https://www.linkedin.com/in/sambit-pradhan-00ab73286?utm_source=share_via&utm_content=profile&utm_medium=member_android",
       "instagram": "https://www.instagram.com/sambit.01?dlrf=MW00ejBmN2RhMjdjOA==",
-      "portfolio": ""
+      "portfolio": "https://sambit-pradhan-portfolio.netlify.app/"
     },
     "avatar": {
       "gender": "m",
@@ -339,7 +339,7 @@ export const COORDINATORS: Coordinator[] = [
     "division": "PUBLIC RELATIONS",
     "bio": "Shaping external partnerships, campus ambassador networks, and national media outreach.",
     "photoUrl": "/organizers/photos/13.webp",
-    "photoPos": "52% 24%",
+    "photoPos": "48% 34%",
     "photoScale": 1.45,
     "socials": {
       "linkedin": "https://www.linkedin.com/in/swetasneha-parida-89b98a328?utm_source=share_via&utm_content=profile&utm_medium=member_android",
@@ -630,8 +630,8 @@ export const COORDINATORS: Coordinator[] = [
     "division": "OUTREACH & ENGAGEMENT",
     "bio": "Manages external communication, networking, and promotional activities to increase organizational visibility. Builds relationships with potential collaborators and encourages wider participation.",
     "photoUrl": "/organizers/photos/24.webp",
-    "photoPos": "50% 34%",
-    "photoScale": 1.1,
+    "photoPos": "48% 28%",
+    "photoScale": 1.35,
     "socials": {
       "linkedin": "",
       "instagram": "https://www.instagram.com/__._.error.___0?psln=MWs3amlkNmxob29rbA==",
