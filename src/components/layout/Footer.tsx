@@ -63,18 +63,12 @@ export const Footer: React.FC<FooterProps> = ({ onCoordinatorsClick, onRegisterC
             <a href="#community" className="hover:text-gold-highlight transition-colors">
               Community
             </a>
-            <a
-              href="#coordinators"
-              onClick={(e) => {
-                if (onCoordinatorsClick) {
-                  e.preventDefault();
-                  onCoordinatorsClick();
-                }
-              }}
+            <Link
+              href="/organizers"
               className="hover:text-gold-highlight transition-colors cursor-pointer"
             >
               Organizers
-            </a>
+            </Link>
             <a href="#contact" className="hover:text-gold-highlight transition-colors">
               Contact
             </a>

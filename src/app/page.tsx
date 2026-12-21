@@ -11,7 +11,6 @@ import { TimelineSection } from '@/components/sections/TimelineSection';
 import { GlimpseSection } from '@/components/sections/GlimpseSection';
 import { GuidelinesSection } from '@/components/sections/GuidelinesSection';
 import { OrganizedBySection } from '@/components/sections/OrganizedBySection';
-import { CoordinatorsModal } from '@/components/sections/CoordinatorsModal';
 import { PatronageModal } from '@/components/sections/PatronageModal';
 import { CommunitySection } from '@/components/sections/CommunitySection';
 import { ContactSection } from '@/components/sections/ContactSection';
@@ -52,7 +51,6 @@ function PortalReturnWatcher({
 
 export default function PortalPage() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [coordinatorsModalOpen, setCoordinatorsModalOpen] = useState(false);
   const [patronageModalOpen, setPatronageModalOpen] = useState(false);
   const [confirmedTeam, setConfirmedTeam] = useState<ConfirmedRegistration | null>(null);
   const [initialProblemStatementId, setInitialProblemStatementId] = useState<string | undefined>(
@@ -116,7 +114,6 @@ export default function PortalPage() {
       {/* 3. Sticky Responsive Navbar */}
       <Navbar
         onRegisterClick={handleOpenRegistration}
-        onCoordinatorsClick={() => setCoordinatorsModalOpen(true)}
         onPatronageClick={() => setPatronageModalOpen(true)}
       />
 
@@ -134,13 +131,7 @@ export default function PortalPage() {
         <ContactSection />
       </main>
 
-      {/* 5. Coordinators / Commanders Modal Overlay (Opened on navbar click) */}
-      <CoordinatorsModal
-        isOpen={coordinatorsModalOpen}
-        onClose={() => setCoordinatorsModalOpen(false)}
-      />
-
-      {/* 5b. Patronage Showcase Overlay (Opened on navbar click) */}
+      {/* 5. Patronage Showcase Overlay (Opened on navbar click) */}
       <PatronageModal
         isOpen={patronageModalOpen}
         onClose={() => setPatronageModalOpen(false)}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   COORDINATORS,
   Coordinator,
@@ -9,8 +10,9 @@ import {
 import '@/styles/organizers-gallery.css';
 
 interface CoordinatorsModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
+  isStandalonePage?: boolean;
 }
 
 const ROW_SIZE = 16;
@@ -480,8 +482,9 @@ function HangingRow({
 }
 
 export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
-  isOpen,
+  isOpen = true,
   onClose,
+  isStandalonePage = false,
 }) => {
   const [activeModalIndex, setActiveModalIndex] = useState<number>(-1);
   const profileCloseBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -522,20 +525,21 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
     return () => globalThis.clearTimeout(timer);
   }, [isOpen]);
 
-  // Lock body scroll while Organizers interface is open
+  // Lock body scroll while Organizers modal overlay is open
   useEffect(() => {
     if (!isOpen) {
       setActiveModalIndex(-1);
       return;
     }
+    if (isStandalonePage) return;
 
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [isOpen, isStandalonePage]);
 
-  // Keyboard handling (Profile modal Esc / Prev / Next first, then main gallery Esc)
+  // Keyboard handling (Profile modal Esc / Prev / Next first, then modal Esc)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -557,7 +561,7 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
         return;
       }
 
-      if (event.key === 'Escape') {
+      if (!isStandalonePage && event.key === 'Escape' && onClose) {
         event.preventDefault();
         onClose();
       }
@@ -565,7 +569,7 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, activeModalIndex, onClose]);
+  }, [isOpen, isStandalonePage, activeModalIndex, onClose]);
 
   useEffect(() => {
     if (activeModalIndex >= 0) {
@@ -588,9 +592,13 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
   return (
     <div
       className="org-gallery-root"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="warriors-heading"
+      {...(!isStandalonePage
+        ? {
+            role: 'dialog',
+            'aria-modal': true,
+            'aria-labelledby': 'warriors-heading',
+          }
+        : {})}
     >
       {/* Faint Chakravyuh Mandala Backdrop */}
       <div className="page-backdrop" aria-hidden="true">
@@ -638,29 +646,54 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
       {/* Top Brand Header */}
       <header className="site-header">
         <div className="site-header__inner">
-          <a
-            href="#warriors"
-            onClick={(e) => e.preventDefault()}
-            className="brand-lockup"
-            aria-label="CHAKRAVYUH 2.0 Home"
-          >
-            <span className="brand-emblem">
-              <img
-                className="brand-logo"
-                src="/organizers/logo/chakravyuh-logo.jpg"
-                alt="CHAKRAVYUH 2.0 Official Logo"
-                draggable={false}
-              />
-            </span>
-            <span className="brand-text">
-              <span className="brand-title">
-                CHAKRAVYUH <span className="brand-version">2.0</span>
+          {isStandalonePage ? (
+            <Link
+              href="/"
+              className="brand-lockup"
+              aria-label="CHAKRAVYUH 2.0 Home"
+            >
+              <span className="brand-emblem">
+                <img
+                  className="brand-logo"
+                  src="/organizers/logo/chakravyuh-logo.jpg"
+                  alt="CHAKRAVYUH 2.0 Official Logo"
+                  draggable={false}
+                />
               </span>
-              <span className="brand-subtitle">
-                A Flagship National-Level Hackathon Spanning 36 Hours
+              <span className="brand-text">
+                <span className="brand-title">
+                  CHAKRAVYUH <span className="brand-version">2.0</span>
+                </span>
+                <span className="brand-subtitle">
+                  A Flagship National-Level Hackathon Spanning 36 Hours
+                </span>
               </span>
-            </span>
-          </a>
+            </Link>
+          ) : (
+            <a
+              href="#warriors"
+              onClick={(e) => e.preventDefault()}
+              className="brand-lockup"
+              aria-label="CHAKRAVYUH 2.0 Home"
+            >
+              <span className="brand-emblem">
+                <img
+                  className="brand-logo"
+                  src="/organizers/logo/chakravyuh-logo.jpg"
+                  alt="CHAKRAVYUH 2.0 Official Logo"
+                  draggable={false}
+                />
+              </span>
+              <span className="brand-text">
+                <span className="brand-title">
+                  CHAKRAVYUH <span className="brand-version">2.0</span>
+                </span>
+                <span className="brand-subtitle">
+                  A Flagship National-Level Hackathon Spanning 36 Hours
+                </span>
+              </span>
+            </a>
+          )}
 
           <div className="site-header__actions">
             <div className="header-meta">
@@ -672,15 +705,26 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
               <span>EDITION / 02</span>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="org-close-btn"
-              aria-label="Close organizers gallery"
-            >
-              <span>&#10005;</span>
-              <span>Close</span>
-            </button>
+            {isStandalonePage ? (
+              <Link
+                href="/"
+                className="org-close-btn"
+                aria-label="Back to home website"
+              >
+                <span>&#8592;</span>
+                <span>Back Home</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={onClose}
+                className="org-close-btn"
+                aria-label="Close organizers gallery"
+              >
+                <span>&#10005;</span>
+                <span>Close</span>
+              </button>
+            )}
           </div>
         </div>
       </header>

@@ -27,7 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { label: 'PS & Tracks', href: '#tracks' },
     { label: 'Timeline', href: '#timeline' },
     { label: 'Guidelines', href: '#guidelines' },
-    { label: 'Organizers', href: '#coordinators' },
+    { label: 'Organizers', href: '/organizers' },
     { label: 'Patronage', href: '#patronage' },
     { label: 'Contact', href: '#contact' },
   ];
@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     handleScroll();
 
     // IntersectionObserver for active section
-    const sections = ['hero', 'about', 'tracks', 'timeline', 'guidelines', 'coordinators', 'contact'];
+    const sections = ['hero', 'about', 'tracks', 'timeline', 'guidelines', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -73,6 +73,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     } else {
       document.body.style.overflow = '';
     }
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [mobileMenuOpen]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -143,6 +146,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Nav Links */}
           <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-7" aria-label="Primary">
             {navLinks.map((link) => {
+              if (!link.href.startsWith('#')) {
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className="inline-flex items-center whitespace-nowrap font-label text-label-sm uppercase leading-none transition-colors relative py-1.5 text-dark-chocolate hover:text-saffron"
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
               const sectionId = link.href.replace('#', '');
               const isActive = activeSection === sectionId;
               return (
@@ -230,16 +244,27 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <nav className="flex flex-col gap-6 py-8 text-center">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="font-headline text-headline-md text-bronze-brown hover:text-saffron transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) =>
+              !link.href.startsWith('#') ? (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-headline text-headline-md text-bronze-brown hover:text-saffron transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  className="font-headline text-headline-md text-bronze-brown hover:text-saffron transition-colors"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
           </nav>
 
           <div className="pt-6 border-t border-gold-rich flex flex-col items-center gap-3">
