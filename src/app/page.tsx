@@ -16,7 +16,7 @@ import { CommunitySection } from '@/components/sections/CommunitySection';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { RegistrationModal } from '@/components/sections/RegistrationModal';
 import { IntroVideoTransition } from '@/components/common/IntroVideoTransition';
-import { SiteAudioPlayer, useSiteAudio } from '@/components/common/SiteAudioPlayer';
+import { useSiteAudioContext } from '@/components/common/SiteAudioContext';
 import { CustomCursor } from '@/components/common/CustomCursor';
 import { ConfirmedRegistration } from '@/lib/registration';
 
@@ -56,31 +56,56 @@ export default function PortalPage() {
   const [initialProblemStatementId, setInitialProblemStatementId] = useState<string | undefined>(
     undefined
   );
-  const [introActive, setIntroActive] = useState(true);
+
   const {
-    audioRef,
-    isMuted,
-    isPlaying,
+    introCompleted,
+    markIntroCompleted,
+    setIntroPlaying,
     startAudioNow,
-    toggleMute,
-    handleAudioPlay,
-    handleAudioPause,
-  } = useSiteAudio(!introActive);
+    consumeHomeScrollY,
+  } = useSiteAudioContext();
+
+  // Keep intro playing state synced on mount: skip intro immediately if already seen or returning from sub-routes
+  useEffect(() => {
+    setIntroPlaying(!introCompleted);
+  }, [introCompleted, setIntroPlaying]);
+
+  // Restore exact scroll position when returning from /organizers (without jumping back to intro)
+  useEffect(() => {
+    if (!introCompleted) return;
+    const savedY = consumeHomeScrollY();
+    if (savedY === null) return;
+
+    const restore = () => {
+      window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+    };
+    restore();
+    const raf = requestAnimationFrame(restore);
+    const timer = window.setTimeout(restore, 60);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [introCompleted, consumeHomeScrollY]);
 
   const handleIntroComplete = useCallback(
     (triggeredByUser?: boolean) => {
-      setIntroActive(false);
+      markIntroCompleted();
       if (triggeredByUser) {
         startAudioNow();
       }
     },
-    [startAudioNow]
+    [markIntroCompleted, startAudioNow]
   );
 
-  const handleConfirmedReturn = useCallback((data: ConfirmedRegistration) => {
-    setConfirmedTeam(data);
-    setModalOpen(true);
-  }, []);
+  const handleConfirmedReturn = useCallback(
+    (data: ConfirmedRegistration) => {
+      markIntroCompleted();
+      setConfirmedTeam(data);
+      setModalOpen(true);
+    },
+    [markIntroCompleted]
+  );
 
   const handleOpenRegistration = (psId?: string) => {
     setConfirmedTeam(null);
@@ -94,18 +119,10 @@ export default function PortalPage() {
         <PortalReturnWatcher onConfirmedReturn={handleConfirmedReturn} />
       </Suspense>
 
-      {/* 1. Cinematic Intro Video Loading Overlay (Uses video's own audio, then transitions to landing audio) */}
-      <IntroVideoTransition onComplete={handleIntroComplete} />
-
-      {/* 1b. Continuous Battleground Theme Audio + Website Mute/Unmute Control */}
-      <SiteAudioPlayer
-        audioRef={audioRef}
-        isMuted={isMuted}
-        isPlaying={isPlaying}
-        showFloatingButton={!introActive}
-        onToggleMute={toggleMute}
-        onAudioPlay={handleAudioPlay}
-        onAudioPause={handleAudioPause}
+      {/* 1. Cinematic Intro Video Loading Overlay (Skipped automatically when returning from /organizers or payment) */}
+      <IntroVideoTransition
+        onComplete={handleIntroComplete}
+        skipInitial={introCompleted}
       />
 
       {/* 2. Custom Gold Cursor Glow on Desktop */}

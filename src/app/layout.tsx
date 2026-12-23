@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import '@/styles/globals.css';
 import { SITE_CONFIG } from '@/content/site';
 import { FloatingChakraCredits } from '@/components/common/FloatingChakraCredits';
+import { SiteAudioProvider } from '@/components/common/SiteAudioContext';
 
 const cinzelDecorative = localFont({
   src: '../fonts/cinzel_decorative-700.woff2',
@@ -167,8 +168,10 @@ export default function RootLayout({
       <body
         className={`${cinzelDecorative.variable} ${cinzel.variable} ${lato.variable} ${cormorant.variable} ${anton.variable} ${oswald.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} bg-cream-parchment text-navy-ink font-body antialiased selection:bg-gold-highlight selection:text-dark-chocolate overflow-x-clip`}
       >
-        {children}
-        <FloatingChakraCredits />
+        <SiteAudioProvider>
+          {children}
+          <FloatingChakraCredits />
+        </SiteAudioProvider>
       </body>
     </html>
   );

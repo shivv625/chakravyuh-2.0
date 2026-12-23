@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { SITE_CONFIG } from '@/content/site';
 import { RibbonButton } from '@/components/common/RibbonButton';
+import { useSiteAudioContext } from '@/components/common/SiteAudioContext';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 interface NavbarProps {
@@ -21,6 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
+  const { markIntroCompleted, saveHomeScrollY } = useSiteAudioContext();
 
   const navLinks = [
     { label: 'About', href: '#about' },
@@ -151,6 +153,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <Link
                     key={link.label}
                     href={link.href}
+                    onClick={() => {
+                      if (link.href === '/organizers') {
+                        markIntroCompleted();
+                        saveHomeScrollY(window.scrollY);
+                      }
+                    }}
                     className="inline-flex items-center whitespace-nowrap font-label text-label-sm uppercase leading-none transition-colors relative py-1.5 text-dark-chocolate hover:text-saffron"
                   >
                     {link.label}
@@ -249,7 +257,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Link
                   key={link.label}
                   href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => {
+                    if (link.href === '/organizers') {
+                      markIntroCompleted();
+                      saveHomeScrollY(window.scrollY);
+                    }
+                    setMobileMenuOpen(false);
+                  }}
                   className="font-headline text-headline-md text-bronze-brown hover:text-saffron transition-colors"
                 >
                   {link.label}

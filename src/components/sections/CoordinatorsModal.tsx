@@ -7,6 +7,7 @@ import {
   Coordinator,
   buildPortraitSvg,
 } from '@/data/coordinators';
+import { useSiteAudioContext } from '@/components/common/SiteAudioContext';
 import '@/styles/organizers-gallery.css';
 
 interface CoordinatorsModalProps {
@@ -486,6 +487,7 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
   onClose,
   isStandalonePage = false,
 }) => {
+  const { markIntroCompleted } = useSiteAudioContext();
   const [activeModalIndex, setActiveModalIndex] = useState<number>(-1);
   const profileCloseBtnRef = useRef<HTMLButtonElement | null>(null);
   const preloadedRef = useRef(false);
@@ -591,7 +593,7 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
 
   return (
     <div
-      className="org-gallery-root"
+      className={`org-gallery-root${isStandalonePage ? ' org-gallery-standalone' : ''}`}
       {...(!isStandalonePage
         ? {
             role: 'dialog',
@@ -649,6 +651,8 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
           {isStandalonePage ? (
             <Link
               href="/"
+              scroll={false}
+              onClick={() => markIntroCompleted()}
               className="brand-lockup"
               aria-label="CHAKRAVYUH 2.0 Home"
             >
@@ -708,6 +712,8 @@ export const CoordinatorsModal: React.FC<CoordinatorsModalProps> = ({
             {isStandalonePage ? (
               <Link
                 href="/"
+                scroll={false}
+                onClick={() => markIntroCompleted()}
                 className="org-close-btn"
                 aria-label="Back to home website"
               >

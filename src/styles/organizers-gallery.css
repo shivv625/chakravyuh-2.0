@@ -46,6 +46,10 @@
   font-family: var(--font-body);
   line-height: 1.5;
   
+}.org-gallery-root.org-gallery-standalone {
+  z-index: auto;
+}.org-gallery-root.org-gallery-standalone .warriors-section {
+  padding-bottom: 84px;
 }/* Faint Chakravyuh Mandala Background */.org-gallery-root .page-backdrop {
   pointer-events: none;
   position: fixed;
@@ -726,7 +730,7 @@
    ========================================================================== */.org-gallery-root .profile-modal {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 70;
   display: grid;
   place-items: center;
   padding: 20px;

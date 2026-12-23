@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { SITE_CONFIG } from '@/content/site';
 import { ArrowUp, ArrowUpRight, Shield, Award, MapPin } from 'lucide-react';
+import { useSiteAudioContext } from '@/components/common/SiteAudioContext';
 
 interface FooterProps {
   onCoordinatorsClick?: () => void;
@@ -11,6 +12,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onCoordinatorsClick, onRegisterClick }) => {
+  const { markIntroCompleted, saveHomeScrollY } = useSiteAudioContext();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -65,6 +67,10 @@ export const Footer: React.FC<FooterProps> = ({ onCoordinatorsClick, onRegisterC
             </a>
             <Link
               href="/organizers"
+              onClick={() => {
+                markIntroCompleted();
+                saveHomeScrollY(window.scrollY);
+              }}
               className="hover:text-gold-highlight transition-colors cursor-pointer"
             >
               Organizers

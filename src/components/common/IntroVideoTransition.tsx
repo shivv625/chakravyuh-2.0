@@ -5,12 +5,14 @@ import { Volume2, VolumeX, ArrowRight } from 'lucide-react';
 
 interface IntroVideoTransitionProps {
   onComplete?: (triggeredByUser?: boolean) => void;
+  skipInitial?: boolean;
 }
 
 export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
   onComplete,
+  skipInitial = false,
 }) => {
-  const [mounted, setMounted] = useState(true);
+  const [mounted, setMounted] = useState(!skipInitial);
   const [exiting, setExiting] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -49,7 +51,12 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
   }, []);
 
   useEffect(() => {
-    // Only skip intro when returning directly from Razorpay checkout (?registration=success)
+    if (skipInitial) {
+      setMounted(false);
+      return;
+    }
+
+    // Skip intro when returning directly from Razorpay checkout (?registration=success)
     try {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
@@ -101,7 +108,7 @@ export const IntroVideoTransition: React.FC<IntroVideoTransitionProps> = ({
         clearTimeout(safetyTimerRef.current);
       }
     };
-  }, [triggerExit]);
+  }, [skipInitial, triggerExit]);
 
   const handleLoadedMetadata = () => {
     const videoEl = videoRef.current;
