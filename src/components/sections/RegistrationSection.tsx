@@ -162,8 +162,21 @@ export const RegistrationSection: React.FC<RegistrationSectionProps> = ({
                   disabled={quickStatus === 'loading'}
                   variant="primary"
                   size="md"
+                  className="!whitespace-normal"
                 >
-                  {quickStatus === 'loading' ? 'Registering...' : 'Register Now'}
+                  {quickStatus === 'loading' ? (
+                    'Registering...'
+                  ) : (
+                    <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                      <span>Register Now</span>
+                      <span className="text-gold-rich/60 font-normal" aria-hidden="true">|</span>
+                      <span className="line-through opacity-55 text-xs font-normal">₹499</span>
+                      <span className="text-saffron font-black tracking-[0.14em] text-[10px]">
+                        50% OFF
+                      </span>
+                      <span className="font-display font-black text-gold-highlight">₹250</span>
+                    </span>
+                  )}
                 </RibbonButton>
 
                 <RibbonButton

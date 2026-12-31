@@ -383,12 +383,17 @@ export default function PaymentPage() {
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[11px] uppercase text-cream-parchment/70 block">
-                  Amount Payable
+                <span className="text-[11px] uppercase text-gold-highlight font-bold block">
+                  New Year 50% Off · Amount Payable
                 </span>
-                <span className="font-display text-xl sm:text-2xl font-black text-gold-highlight">
-                  ₹{formatInr(totalInr)}
-                </span>
+                <div className="flex items-baseline justify-end gap-2">
+                  <span className="font-display text-sm text-cream-parchment/60 line-through">
+                    ₹499
+                  </span>
+                  <span className="font-display text-xl sm:text-2xl font-black text-gold-highlight">
+                    ₹{formatInr(totalInr)}
+                  </span>
+                </div>
                 {(gstInr > 0 || upfrontFeeInr > 0) && (
                   <span className="text-[11px] text-cream-parchment/80 block">
                     ₹{formatInr(baseFeeInr)} + ₹{formatInr(gstInr)} GST + ₹{formatInr(upfrontFeeInr)} Upfront
@@ -418,18 +423,21 @@ export default function PaymentPage() {
                 </p>
                 <div className="border-t border-gold-rich/30 mt-1.5 pt-2 flex flex-col gap-1 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-navy-ink/80">Registration Fee:</span>
-                    <span className="font-bold">₹{formatInr(baseFeeInr)}</span>
+                    <span className="text-navy-ink/80">Registration Fee (50% Off):</span>
+                    <span className="font-bold">
+                      <span className="line-through text-navy-ink/50 mr-1.5">₹499</span>
+                      ₹{formatInr(baseFeeInr)}
+                    </span>
                   </div>
                   {gstInr > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-navy-ink/80">GST:</span>
+                      <span className="text-navy-ink/80">GST (50% Off):</span>
                       <span className="font-bold">₹{formatInr(gstInr)}</span>
                     </div>
                   )}
                   {upfrontFeeInr > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-navy-ink/80">Upfront Fees:</span>
+                      <span className="text-navy-ink/80">Upfront Fees (50% Off):</span>
                       <span className="font-bold">₹{formatInr(upfrontFeeInr)}</span>
                     </div>
                   )}
@@ -461,7 +469,14 @@ export default function PaymentPage() {
                 ) : (
                   <>
                     <CreditCard className="w-5 h-5" />
-                    <span>Pay ₹{formatInr(totalInr)}</span>
+                    <span className="line-through opacity-55 text-xs font-normal">₹499</span>
+                    <span className="border border-dark-chocolate/40 bg-dark-chocolate text-gold-highlight px-2 py-0.5 text-[10px] font-black tracking-[0.16em]">
+                      50% OFF
+                    </span>
+                    <span className="font-display font-black">₹250</span>
+                    <span className="text-xs font-bold opacity-85">
+                      · Pay ₹{formatInr(totalInr)}
+                    </span>
                     <CheckCircle2 className="w-5 h-5" />
                   </>
                 )}

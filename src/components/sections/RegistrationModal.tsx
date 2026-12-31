@@ -855,15 +855,23 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           <div className="flex flex-col gap-4 sm:gap-5">
             <div className="bg-dark-chocolate text-cream-parchment border-2 border-gold-highlight rounded-xl p-4 sm:p-5 flex flex-col gap-3 shadow-lg min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold-rich/40 pb-3">
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <CreditCard className="w-5 h-5 text-gold-highlight shrink-0" />
                   <span className="font-headline text-sm sm:text-base font-bold uppercase text-gold-highlight">
                     Razorpay Registration Checkout
                   </span>
+                  <span className="px-2 py-0.5 border border-gold-highlight/50 text-gold-highlight font-label text-[10px] font-bold uppercase tracking-[0.16em]">
+                    New Year 50% Off
+                  </span>
                 </div>
-                <span className="font-headline text-xl font-black text-gold-highlight">
-                  ₹{formatInr(totalInr)}
-                </span>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-headline text-sm text-cream-parchment/60 line-through">
+                    ₹499
+                  </span>
+                  <span className="font-headline text-xl font-black text-gold-highlight">
+                    ₹{formatInr(totalInr)}
+                  </span>
+                </div>
               </div>
 
               <div className="text-xs sm:text-sm flex flex-col gap-1.5 text-cream-parchment/90 break-words">
@@ -878,15 +886,18 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 </p>
                 <div className="mt-1 pt-2 border-t border-gold-rich/30 flex flex-col gap-1 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-cream-parchment/80">Registration Fee:</span>
-                    <span className="font-bold">₹{formatInr(baseFeeInr)}</span>
+                    <span className="text-cream-parchment/80">Registration Fee (50% New Year Off):</span>
+                    <span className="font-bold">
+                      <span className="line-through text-cream-parchment/50 mr-1.5">₹499</span>
+                      ₹{formatInr(baseFeeInr)}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-cream-parchment/80">GST:</span>
+                    <span className="text-cream-parchment/80">GST (50% Off):</span>
                     <span className="font-bold">₹{formatInr(gstInr)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-cream-parchment/80">Upfront Fees:</span>
+                    <span className="text-cream-parchment/80">Upfront Fees (50% Off):</span>
                     <span className="font-bold">₹{formatInr(upfrontFeeInr)}</span>
                   </div>
                   <div className="flex justify-between text-sm text-gold-highlight font-black pt-1 border-t border-gold-rich/25">
@@ -897,7 +908,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               </div>
 
               <div className="bg-bronze-brown/40 border border-gold-rich/40 rounded-lg p-3 text-xs text-cream-parchment/85">
-                Clicking <strong>Pay ₹{formatInr(totalInr)}</strong> below redirects you directly to Razorpay (₹{formatInr(baseFeeInr)} + ₹{formatInr(gstInr)} GST + ₹{formatInr(upfrontFeeInr)} Upfront Fees). After payment confirmation, you will return automatically with your unique <strong>Team ID</strong> and personalized emails sent to all participants.
+                <strong>New Year 50% Offer Applied:</strong> Base fee reduced from <span className="line-through">₹499</span> to ₹250 (₹{formatInr(baseFeeInr)} + ₹{formatInr(gstInr)} GST + ₹{formatInr(upfrontFeeInr)} Upfront = <strong>₹{formatInr(totalInr)}</strong>). After Razorpay confirmation, you will receive your unique <strong>Team ID</strong> and confirmation emails.
               </div>
             </div>
 
@@ -918,10 +929,23 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 disabled={isRedirecting}
                 variant="saffron"
                 size="lg"
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto !whitespace-normal"
                 icon={<Shield className="w-5 h-5" />}
               >
-                {isRedirecting ? 'Redirecting to Razorpay...' : `Pay ₹${formatInr(totalInr)}`}
+                {isRedirecting ? (
+                  'Redirecting to Razorpay...'
+                ) : (
+                  <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                    <span className="line-through opacity-60 text-xs font-normal">₹499</span>
+                    <span className="font-label text-[11px] font-black tracking-[0.16em] text-dark-chocolate bg-gold-highlight/90 px-2 py-0.5">
+                      50% OFF
+                    </span>
+                    <span className="font-black">₹250</span>
+                    <span className="text-[11px] font-bold opacity-85">
+                      (Pay ₹{formatInr(totalInr)})
+                    </span>
+                  </span>
+                )}
               </RibbonButton>
             </div>
           </div>

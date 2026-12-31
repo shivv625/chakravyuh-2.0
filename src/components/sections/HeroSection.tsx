@@ -2,11 +2,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import confetti from 'canvas-confetti';
 import { SITE_CONFIG } from '@/content/site';
 import { Countdown } from '@/components/common/Countdown';
 import { RibbonButton } from '@/components/common/RibbonButton';
 import { ChakraWatermark } from '@/components/common/ChakraWatermark';
-import { ChevronDown } from 'lucide-react';
+import { useSiteAudioContext } from '@/components/common/SiteAudioContext';
+import { ChevronDown, X } from 'lucide-react';
 
 interface HeroSectionProps {
   onRegisterClick?: () => void;
@@ -20,6 +22,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
   const centerpieceRef = useRef<HTMLDivElement | null>(null);
   const chakraRef = useRef<HTMLDivElement | null>(null);
   const [isSectionVisible, setIsSectionVisible] = useState(true);
+  const [showOfferPopup, setShowOfferPopup] = useState(false);
+  const { introCompleted } = useSiteAudioContext();
 
   // Mouse position state stored in mutable refs for zero-lag 120Hz/60Hz physics lerp
   const mouseTargetRef = useRef({ x: 0, y: 0 });
@@ -64,6 +68,54 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
     observer.observe(heroRef.current);
     return () => observer.disconnect();
   }, []);
+
+  // Trigger celebratory New Year 50% OFF pop-up & sparkle burst once intro completes
+  useEffect(() => {
+    if (!introCompleted) return;
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem('ckv2_ny_offer_dismissed') === '1';
+    } catch {
+      // Ignore storage access restrictions
+    }
+    if (!dismissed) {
+      const timer = window.setTimeout(() => {
+        setShowOfferPopup(true);
+        const prefersReducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches;
+        let alreadyPopped = false;
+        try {
+          alreadyPopped = sessionStorage.getItem('ckv2_ny_confetti_popped') === '1';
+        } catch {
+          // Ignore
+        }
+        if (!prefersReducedMotion && !alreadyPopped) {
+          try {
+            sessionStorage.setItem('ckv2_ny_confetti_popped', '1');
+            confetti({
+              particleCount: 65,
+              spread: 70,
+              origin: { x: 0.5, y: 0.42 },
+              colors: ['#F2B84B', '#D9961F', '#E8761E', '#FFF6E3'],
+            });
+          } catch {
+            // Ignore confetti failures
+          }
+        }
+      }, 280);
+      return () => window.clearTimeout(timer);
+    }
+  }, [introCompleted]);
+
+  const dismissOfferPopup = () => {
+    setShowOfferPopup(false);
+    try {
+      sessionStorage.setItem('ckv2_ny_offer_dismissed', '1');
+    } catch {
+      // Ignore
+    }
+  };
 
   // Unified 60-120fps render loop: Gold dust particles + Immersive 3D Parallax Camera
   useEffect(() => {
@@ -275,15 +327,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
         <Countdown targetDate={SITE_CONFIG.REGISTRATION_DEADLINE} />
 
         {/* CTAs */}
-        <div className="relative z-30 flex flex-wrap items-center justify-center gap-4 pt-3">
+        <div className="relative z-30 flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-3">
           <RibbonButton
             type="button"
             onClick={onRegisterClick}
             variant="primary"
             size="lg"
-            className="shadow-lg"
+            className="shadow-lg !px-6 sm:!px-8 !whitespace-normal max-w-full"
           >
-            Register Now
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+              <span>Register Now</span>
+              <span className="text-gold-rich/60 font-normal" aria-hidden="true">|</span>
+              <span className="line-through opacity-55 text-xs font-normal">₹499</span>
+              <span className="text-saffron font-black tracking-[0.14em] text-[11px]">50% OFF</span>
+              <span className="font-display font-black text-gold-highlight">₹250</span>
+            </span>
           </RibbonButton>
           <RibbonButton
             href="#timeline"
@@ -294,6 +352,70 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRegisterClick }) => 
           </RibbonButton>
         </div>
       </div>
+
+      {/* Royal New Year Decree Pop-Up anchored cleanly inside Hero */}
+      {showOfferPopup && (
+        <div
+          role="region"
+          aria-label="New Year 50% Off Registration Offer"
+          className="absolute bottom-20 right-3 sm:bottom-8 sm:right-8 z-40 w-[calc(100vw-2rem)] max-w-[276px] sm:max-w-[310px] animate-seal-unfurl"
+        >
+          <div className="relative bg-gradient-to-b from-[#2A1307]/95 via-[#200D04]/95 to-[#160802]/95 backdrop-blur-md border border-gold-rich/80 p-4 sm:p-5 shadow-[0_18px_42px_rgba(20,9,3,0.72),inset_0_0_0_1px_rgba(242,184,75,0.2)] text-cream-parchment overflow-hidden animate-gold-shimmer">
+            {/* Corner Brass Brackets */}
+            <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t border-l border-gold-highlight/70" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t border-r border-gold-highlight/70" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b border-l border-gold-highlight/70" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b border-r border-gold-highlight/70" />
+
+            <button
+              type="button"
+              onClick={dismissOfferPopup}
+              aria-label="Dismiss New Year offer"
+              className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-gold-highlight/70 hover:text-gold-highlight transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="flex items-center gap-2 pr-6">
+              <span className="w-4 h-px bg-gold-rich/70" />
+              <span className="font-label text-[10px] uppercase tracking-[0.22em] text-gold-highlight/90 font-bold">
+                New Year Privilege
+              </span>
+              <span className="w-4 h-px bg-gold-rich/70" />
+            </div>
+
+            <h2 className="font-headline text-sm sm:text-base font-bold text-cream-parchment tracking-wide mt-1.5 leading-snug">
+              50% Off Registration Fees
+            </h2>
+
+            <div className="flex items-baseline gap-2.5 mt-2 pb-2.5 border-b border-gold-rich/30">
+              <span className="font-headline text-xs text-cream-parchment/50 line-through">
+                ₹499
+              </span>
+              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-saffron font-black">
+                50% OFF
+              </span>
+              <span className="font-display text-xl font-black text-gold-highlight tracking-wide">
+                ₹250
+              </span>
+              <span className="font-body text-[11px] text-cream-parchment/65 ml-auto">
+                ₹263.47 incl. GST
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                dismissOfferPopup();
+                onRegisterClick?.();
+              }}
+              className="mt-3 w-full py-2 px-4 bg-dark-chocolate hover:bg-bronze-brown text-gold-highlight border border-gold-rich/80 ribbon-pill font-label text-[11px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer"
+            >
+              Enter Arena · ₹250
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 6. Bottom Arrow Scroll Indicator */}
       <div className="relative z-20 max-w-7xl w-full mx-auto px-4 md:px-6 flex items-center justify-center">

@@ -490,7 +490,7 @@ export const SITE_CONFIG = {
     {
       id: "faq-8",
       question: "Is there an entry fee to apply for CHAKRAVYUH 2.0?",
-      answer: "Yes, the registration fee is ₹499. Selected teams attending the on-campus round receive accommodation, meals, drinks, high-speed WiFi, and 36-hour campus facilities.",
+      answer: "Yes, under our New Year 50% Off Offer, the registration fee is ₹250 (half of the original ₹499, plus nominal taxes totaling ₹263.47). Selected teams attending the on-campus round receive accommodation, meals, drinks, high-speed WiFi, and 36-hour campus facilities.",
     },
     {
       id: "faq-9",

@@ -97,9 +97,9 @@ export interface FeeBreakdown {
   totalPaise: number;
 }
 
-export const REGISTRATION_FEE_PAISE = 49900; // ₹499.00
-export const REGISTRATION_GST_PAISE = 1178; // ₹11.78
-export const REGISTRATION_UPFRONT_PAISE = 1616; // ₹16.16
+export const REGISTRATION_FEE_PAISE = 24950; // ₹249.50 (50% New Year Offer on ₹499.00)
+export const REGISTRATION_GST_PAISE = 589; // ₹5.89 (50% of ₹11.78)
+export const REGISTRATION_UPFRONT_PAISE = 808; // ₹8.08 (50% of ₹16.16)
 
 export function formatInr(amount: number): string {
   return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
@@ -109,7 +109,7 @@ export function getRegistrationFeeBreakdown(): FeeBreakdown {
   const baseFeePaise = REGISTRATION_FEE_PAISE;
   const gstPaise = REGISTRATION_GST_PAISE;
   const upfrontFeePaise = REGISTRATION_UPFRONT_PAISE;
-  const totalPaise = baseFeePaise + gstPaise + upfrontFeePaise; // 52694 paise = ₹526.94
+  const totalPaise = baseFeePaise + gstPaise + upfrontFeePaise; // 26347 paise = ₹263.47
 
   return {
     baseFeeInr: Number((baseFeePaise / 100).toFixed(2)),

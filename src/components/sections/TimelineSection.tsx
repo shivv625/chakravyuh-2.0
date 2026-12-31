@@ -34,7 +34,7 @@ export const TimelineSection: React.FC = () => {
       objectives: [
         'Squad formation: 3 to 5 members per team',
         'Cross-department & inter-college squads welcome',
-        'Registration fee is ₹499',
+        'Registration fee is ₹250 (50% New Year Offer — was ₹499)',
       ],
       status: 'active',
       x: 200,
